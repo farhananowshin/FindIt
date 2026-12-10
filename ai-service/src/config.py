@@ -20,11 +20,13 @@ _env_uploads = os.getenv("UPLOADS_DIR", "../backend/uploads")
 UPLOADS_DIR = (BASE_DIR / _env_uploads).resolve()
 
 # Pretrained AI Models
-CLIP_MODEL_NAME = os.getenv("CLIP_MODEL", "ViT-B-32")
+CLIP_MODEL_NAME = os.getenv("CLIP_MODEL", "ViT-B-32-quickgelu")
 CLIP_PRETRAINED = os.getenv("CLIP_PRETRAINED", "openai")
 SBERT_MODEL_NAME = os.getenv("SBERT_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
-# 5-Factor Initial Matching Weights (Optimized via Grid Search: P@5=0.20, R@5=1.00, MRR=1.00)
+# 5-Factor Matching Weights. See README "Validation Dataset" for measured results:
+# on the research data the grid search could not beat these defaults, and
+# location / time are not covered by that dataset (their values are unknown).
 INITIAL_WEIGHTS = {
     "visual": 0.20,
     "textual": 0.30,

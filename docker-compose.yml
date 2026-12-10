@@ -39,7 +39,7 @@ services:
       - HOST=0.0.0.0
       - MONGODB_URI=mongodb://mongodb:27017/findit
       - UPLOADS_DIR=/app/uploads
-      - CLIP_MODEL=ViT-B-32
+      - CLIP_MODEL=ViT-B-32-quickgelu
       - CLIP_PRETRAINED=openai
       - SBERT_MODEL=sentence-transformers/all-MiniLM-L6-v2
       - DEFAULT_TOP_K=5

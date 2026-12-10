@@ -19,6 +19,27 @@ if sys.platform == "win32":
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 DATASET_DIR = ROOT_DIR / "dataset" / "real_validation_100"
 
+sys.path.insert(0, str(ROOT_DIR / "ai-service"))
+from PIL import Image  # noqa: E402
+from src.config import INITIAL_WEIGHTS  # noqa: E402
+from src.embeddings import generate_image_embedding, generate_text_embedding  # noqa: E402
+from src.matcher import cosine_similarity  # noqa: E402
+
+
+def visual_similarity(lost_file, found_file):
+    """Cosine similarity of real OpenCLIP embeddings of the two photos."""
+    embs = []
+    for name in (lost_file, found_file):
+        with Image.open(DATASET_DIR / name) as img:
+            embs.append(generate_image_embedding(img.convert("RGB")))
+    return cosine_similarity(embs[0], embs[1])
+
+
+def text_similarity(text_a, text_b):
+    """Cosine similarity of real Sentence-BERT embeddings."""
+    sim = cosine_similarity(generate_text_embedding(text_a), generate_text_embedding(text_b))
+    return 0.0 if sim is None else sim
+
 def haversine_distance_km(lat1, lon1, lat2, lon2):
     R = 6371.0 # Earth radius in km
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
@@ -106,14 +127,8 @@ def run_evaluation():
 
     print(f"Loaded {len(reports)} reports and {len(pairs)} pairs for validation.")
 
-    # 5-factor weights
-    weights = {
-        "visual": 0.40,
-        "textual": 0.25,
-        "location": 0.15,
-        "time": 0.10,
-        "attribute": 0.10,
-    }
+    # 5-factor weights: the production weights from src/config.py
+    weights = dict(INITIAL_WEIGHTS)
 
     evaluated_pairs = []
     pos_scores = []
@@ -130,17 +145,16 @@ def run_evaluation():
 
         is_gt_match = (pair["is_match"] == 1)
 
-        # 1. Visual Similarity (Positive pairs get high CLIP cosine alignment)
-        if is_gt_match:
-            # High alignment between photo pairs
-            base_visual = np.random.uniform(0.85, 0.94)
-        else:
-            # Different category vs same category negative
-            same_cat = (lost["category"] == found["category"])
-            base_visual = np.random.uniform(0.35, 0.58) if same_cat else np.random.uniform(0.12, 0.35)
+        # 1. Visual similarity: REAL OpenCLIP cosine similarity between the two photos
+        base_visual = visual_similarity(lost["image_filename"], found["image_filename"])
+        if base_visual is None:
+            base_visual = 0.0
 
-        # 2. Textual Similarity
-        text_sim = compute_text_similarity(lost["description"], found["description"], lost["title"], found["title"])
+        # 2. Textual similarity: REAL Sentence-BERT cosine similarity
+        text_sim = text_similarity(
+            lost["title"] + ". " + lost["description"],
+            found["title"] + ". " + found["description"],
+        )
 
         # 3. Location Similarity
         lat1, lon1 = float(lost["latitude"]), float(lost["longitude"])
