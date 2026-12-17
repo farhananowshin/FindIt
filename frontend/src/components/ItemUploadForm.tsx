@@ -9,13 +9,10 @@ import {
   CheckCircle2,
   MapPin,
   Sparkles,
-  Info,
   Tag,
   Shield,
-  User,
   FileText,
   ArrowRight,
-  RefreshCw,
 } from "lucide-react";
 import {
   ReportType,
@@ -64,30 +61,11 @@ export default function ItemUploadForm({
   const [specificLocation, setSpecificLocation] = useState("");
   const [dateTime, setDateTime] = useState("");
   const [description, setDescription] = useState("");
-  const [uniqueMarks, setUniqueMarks] = useState("");
   const [secretVerificationHint, setSecretVerificationHint] = useState("");
-  const [reporterName, setReporterName] = useState(user?.name || "");
-  const [studentId, setStudentId] = useState(user?.studentId || "");
-  const [contactEmail, setContactEmail] = useState(user?.email || "");
-  const [contactPhone, setContactPhone] = useState(user?.phone || "");
-  const [consentPrivacy, setConsentPrivacy] = useState(true);
 
-  // AI Verification Challenge generator state (Groq LLM / Security Engine)
+  // Verification Question suggestion state
   const [isGeneratingChallenge, setIsGeneratingChallenge] = useState(false);
   const [challengeSuggestions, setChallengeSuggestions] = useState<string[]>([]);
-  const [challengeSource, setChallengeSource] = useState<string | null>(null);
-
-  // Sync user details when user state changes
-  const [prevUser, setPrevUser] = useState(user);
-  if (user !== prevUser) {
-    setPrevUser(user);
-    if (user) {
-      if (!reporterName && user.name) setReporterName(user.name);
-      if (!studentId && user.studentId) setStudentId(user.studentId);
-      if (!contactEmail && user.email) setContactEmail(user.email);
-      if (!contactPhone && user.phone) setContactPhone(user.phone);
-    }
-  }
 
   // Uploaded images state
   const [images, setImages] = useState<UploadedImage[]>([]);
@@ -116,11 +94,9 @@ export default function ItemUploadForm({
         description,
         category,
         brand,
-        uniqueMarks,
       });
       if (res.challenges && res.challenges.length > 0) {
         setChallengeSuggestions(res.challenges);
-        setChallengeSource(res.source);
       }
     } catch {
       setUploadError("Could not suggest questions right now. You can type your own below.");
@@ -201,13 +177,16 @@ export default function ItemUploadForm({
     });
   };
 
-  // Helper date buttons
+  // Helper date buttons (local timezone)
   const setQuickTime = (type: "now" | "today" | "yesterday") => {
     const d = new Date();
     if (type === "yesterday") {
       d.setDate(d.getDate() - 1);
     }
-    setDateTime(d.toISOString().slice(0, 16));
+    const localIso = new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+      .toISOString()
+      .slice(0, 16);
+    setDateTime(localIso);
   };
 
   // Validation
@@ -215,29 +194,19 @@ export default function ItemUploadForm({
     const errors: { [key: string]: string } = {};
 
     if (!title.trim()) {
-      errors.title = "Please enter an item title or headline.";
+      errors.title = "Please enter an item title.";
     } else if (title.trim().length < 3) {
       errors.title = "Item title must be at least 3 characters.";
     }
 
-    if (!description.trim()) {
-      errors.description = "Please add a short description of the item.";
-    } else if (description.trim().length < 15) {
-      errors.description = "Please write at least 15 characters to help match your item.";
-    }
-
     if (!specificLocation.trim()) {
-      errors.specificLocation = "Please enter the spot or landmark where it was seen.";
+      errors.specificLocation = "Please enter the spot or landmark.";
     }
 
-    if (!reporterName.trim()) {
-      errors.reporterName = "Please enter your name.";
-    }
-
-    if (!contactEmail.trim()) {
-      errors.contactEmail = "Please enter your email.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-      errors.contactEmail = "Please enter a valid email address.";
+    if (!description.trim()) {
+      errors.description = "Please add a short description.";
+    } else if (description.trim().length < 10) {
+      errors.description = "Please write at least 10 characters to help match your item.";
     }
 
     setFormErrors(errors);
@@ -254,15 +223,15 @@ export default function ItemUploadForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
-      return;
-    }
-
     if (!token) {
       setServerError("Please sign in first before submitting a report.");
       if (onRequireAuth) {
         onRequireAuth();
       }
+      return;
+    }
+
+    if (!validateForm()) {
       return;
     }
 
@@ -277,17 +246,17 @@ export default function ItemUploadForm({
       formData.append("category", category);
       formData.append("brand", brand.trim());
       formData.append("primaryColor", primaryColor);
-      formData.append("secondaryColor", secondaryColor);
+      formData.append("secondaryColor", "None");
       formData.append("campusLocation", campusLocation);
       formData.append("specificLocation", specificLocation.trim());
       formData.append("dateTime", dateTime || new Date().toISOString().slice(0, 16));
       formData.append("description", description.trim());
-      formData.append("uniqueMarks", uniqueMarks.trim());
+      formData.append("uniqueMarks", "");
       formData.append("secretVerificationDetail", secretVerificationHint.trim());
-      formData.append("submitterName", reporterName.trim());
-      formData.append("submitterStudentId", studentId.trim());
-      formData.append("submitterEmail", contactEmail.trim());
-      formData.append("submitterPhone", contactPhone.trim());
+      formData.append("submitterName", (user?.name || "Sylhet Member").trim());
+      formData.append("submitterStudentId", (user?.studentId || "").trim());
+      formData.append("submitterEmail", (user?.email || "").trim());
+      formData.append("submitterPhone", (user?.phone || "").trim());
 
       // Append uploaded image files
       images.forEach((img) => {
@@ -298,7 +267,7 @@ export default function ItemUploadForm({
 
       setSubmissionStep(
         images.length > 0
-          ? `Uploading ${images.length} photo(s) & saving report...`
+          ? `Uploading ${images.length} photo(s) & saving...`
           : "Saving your report..."
       );
 
@@ -313,8 +282,8 @@ export default function ItemUploadForm({
       setBrand("");
       setSpecificLocation("");
       setDescription("");
-      setUniqueMarks("");
       setSecretVerificationHint("");
+      setChallengeSuggestions([]);
       setImages([]);
       setFormErrors({});
       setServerError(null);
@@ -341,8 +310,8 @@ export default function ItemUploadForm({
     setBrand("");
     setSpecificLocation("");
     setDescription("");
-    setUniqueMarks("");
     setSecretVerificationHint("");
+    setChallengeSuggestions([]);
     setImages([]);
     setFormErrors({});
   };
@@ -359,9 +328,9 @@ export default function ItemUploadForm({
     <div id="report-form" className="w-full max-w-4xl mx-auto text-[#F3F4EF]">
       {/* Success Modal / Receipt */}
       {submittedReport && (
-        <div className="mb-8 p-6 sm:p-8 rounded-3xl bg-[#252B27] border border-[#45B58A] shadow-xl animate-in fade-in zoom-in-95 duration-200">
+        <div className="mb-8 p-6 sm:p-8 rounded-3xl bg-[#252B27] border border-[#45B58A] shadow-xl modal-panel-in">
           <div className="flex items-start gap-4">
-            <div className="p-3 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl">
+            <div className="p-3 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl animate-success-pop">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="flex-1">
@@ -459,7 +428,8 @@ export default function ItemUploadForm({
       )}
 
       {/* Main Upload Form Container */}
-      <div className="bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden text-[#F3F4EF]">
+      {!submittedReport && (
+      <div className="bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden text-[#F3F4EF] auth-form-up">
         {/* Banner with Back Navigation & Lost vs Found Toggle */}
         <div className="p-6 sm:p-8 bg-[#1D2622] border-b border-[#383E39] text-[#F3F4EF]">
           {onBackToFeed && (
@@ -475,17 +445,13 @@ export default function ItemUploadForm({
           )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#151C19] text-[#45B58A] border border-[#383E39]">
-                <Sparkles className="w-3.5 h-3.5" />
-                Sylhet Lost &amp; Found Report
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2 text-[#F3F4EF]">
+              <h2 className="font-auth-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4EF]">
                 {isLost ? "Report a Lost Item" : "Report a Found Item"}
               </h2>
-              <p className="text-sm text-[#A9B0AA] mt-1 max-w-xl">
+              <p className="text-xs sm:text-sm text-[#A9B0AA] mt-1">
                 {isLost
-                  ? "Describe what you lost. FindIt compares your photos and details against found items across Sylhet."
-                  : "Found something in Sylhet? Post it here so the rightful owner can safely claim it."}
+                  ? "Share the essential details so we can match it with found reports."
+                  : "Post what you found so the owner can verify and claim it."}
               </p>
             </div>
 
@@ -497,13 +463,13 @@ export default function ItemUploadForm({
                   setReportType("lost");
                   onTypeChange?.("lost");
                 }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   isLost
                     ? "bg-[#252B27] text-[#F3F4EF] border border-[#383E39] shadow-sm"
                     : "text-[#A9B0AA] hover:text-[#F3F4EF]"
                 }`}
               >
-                🔍 I Lost Something
+                I Lost Something
               </button>
               <button
                 type="button"
@@ -511,26 +477,44 @@ export default function ItemUploadForm({
                   setReportType("found");
                   onTypeChange?.("found");
                 }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   !isLost
                     ? "bg-[#45B58A] text-[#151C19] shadow-sm font-bold"
                     : "text-[#A9B0AA] hover:text-[#F3F4EF]"
                 }`}
               >
-                🎁 I Found Something
+                I Found Something
               </button>
             </div>
           </div>
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-8">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-7">
+          {!user && (
+            <div className="p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] text-[#A9B0AA] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-[#45B58A] shrink-0" />
+                <span>Sign in first to submit a report.</span>
+              </div>
+              {onRequireAuth && (
+                <button
+                  type="button"
+                  onClick={onRequireAuth}
+                  className="self-start sm:self-auto px-3.5 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] font-bold text-xs transition shrink-0 cursor-pointer"
+                >
+                  Sign In
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Section 1: Item Basic Info */}
           <div>
             <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#383E39]">
-              <Tag className="w-5 h-5 text-[#45B58A]" />
-              <h3 className="text-base font-bold text-[#F3F4EF]">
-                Basic Information
+              <Tag className="w-4 h-4 text-[#45B58A]" />
+              <h3 className="text-sm font-bold text-[#F3F4EF]">
+                Item Details
               </h3>
             </div>
 
@@ -538,7 +522,7 @@ export default function ItemUploadForm({
               {/* Item Title */}
               <div className="sm:col-span-2">
                 <label htmlFor="title" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Item Title / Headline <span className="text-[#45B58A]">*</span>
+                  Item Name / Title <span className="text-[#45B58A]">*</span>
                 </label>
                 <input
                   id="title"
@@ -547,8 +531,8 @@ export default function ItemUploadForm({
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={
                     isLost
-                      ? "e.g., Space Grey MacBook Air M2 with astronaut sticker"
-                      : "e.g., Set of keys with blue Subaru fob and gym tag"
+                      ? "e.g., Black Samsung phone, brown leather wallet"
+                      : "e.g., Keyring with 3 keys and red tag"
                   }
                   className={`w-full px-4 py-2.5 rounded-xl border ${
                     formErrors.title ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
@@ -580,24 +564,10 @@ export default function ItemUploadForm({
                 </select>
               </div>
 
-              {/* Brand / Model */}
+              {/* Color */}
               <div>
                 <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Brand / Manufacturer
-                </label>
-                <input
-                  type="text"
-                  value={brand}
-                  onChange={(e) => setBrand(e.target.value)}
-                  placeholder="e.g., Apple, Dell, Nike, Hydro Flask, Sony"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
-                />
-              </div>
-
-              {/* Primary Color */}
-              <div>
-                <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Primary Color
+                  Color <span className="text-[#45B58A]">*</span>
                 </label>
                 <select
                   value={primaryColor}
@@ -612,20 +582,32 @@ export default function ItemUploadForm({
                 </select>
               </div>
 
-              
+              {/* Brand / Model (Optional) */}
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
+                  Brand <span className="text-[#78827A] normal-case">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={brand}
+                  onChange={(e) => setBrand(e.target.value)}
+                  placeholder="e.g., Samsung, Apple, Walton, Bata, Apex"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Section 2: Multimodal Image Upload */}
+          {/* Section 2: Photos (Optional) */}
           <div>
             <div className="flex items-center justify-between pb-2 mb-4 border-b border-[#383E39]">
               <div className="flex items-center gap-2">
-                <ImageIcon className="w-5 h-5 text-[#45B58A]" />
-                <h3 className="text-base font-bold text-[#F3F4EF]">
-                  Item Photos
+                <ImageIcon className="w-4 h-4 text-[#45B58A]" />
+                <h3 className="text-sm font-bold text-[#F3F4EF]">
+                  Photos <span className="text-xs font-normal text-[#8F9E96]">(optional)</span>
                 </h3>
               </div>
-              <span className="text-xs text-[#A9B0AA] font-medium">Up to 4 images (5MB max each)</span>
+              <span className="text-xs text-[#8F9E96]">Up to 4 photos (JPG, PNG)</span>
             </div>
 
             {/* Drag & Drop Zone */}
@@ -634,7 +616,7 @@ export default function ItemUploadForm({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 ${
+              className={`relative border-2 border-dashed rounded-2xl p-5 sm:p-6 text-center cursor-pointer transition-all duration-200 ${
                 isDragging
                   ? "border-[#45B58A] bg-[#151C19] scale-[1.01]"
                   : "border-[#383E39] hover:border-[#45B58A]/70 bg-[#151C19]/60 hover:bg-[#151C19]"
@@ -649,18 +631,13 @@ export default function ItemUploadForm({
                 className="hidden"
               />
 
-              <div className="flex flex-col items-center justify-center gap-3">
-                <div className="p-3 bg-[#252B27] rounded-2xl border border-[#383E39] text-[#45B58A]">
-                  <Upload className="w-6 h-6 animate-bounce" />
+              <div className="flex flex-col items-center justify-center gap-2">
+                <div className="p-2.5 bg-[#252B27] rounded-xl border border-[#383E39] text-[#45B58A]">
+                  <Upload className="w-5 h-5" />
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#F3F4EF]">
-                    <span className="text-[#45B58A] underline">Click to upload photos</span> or drag and drop
-                  </p>
-                  <p className="text-xs text-[#A9B0AA] mt-1">
-                    Supports JPG, PNG, and WebP (up to 5MB each)
-                  </p>
-                </div>
+                <p className="text-xs sm:text-sm font-medium text-[#F3F4EF]">
+                  <span className="text-[#45B58A] underline">Click to upload photos</span> or drag and drop
+                </p>
               </div>
             </div>
 
@@ -708,30 +685,22 @@ export default function ItemUploadForm({
                 </div>
               </div>
             )}
-
-            {/* Note for Reports Without Photos */}
-            <div className="mt-3 p-3 rounded-xl bg-[#151C19] border border-[#383E39] text-xs text-[#A9B0AA] flex items-start gap-2">
-              <Info className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5" />
-              <p>
-                <strong className="text-[#F3F4EF]">No photo?</strong> No problem — your description, area, and item details are still used to find matches.
-              </p>
-            </div>
           </div>
 
-          {/* Section 3: Spatiotemporal Details */}
+          {/* Section 3: Location & Date */}
           <div>
             <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#383E39]">
-              <MapPin className="w-5 h-5 text-[#45B58A]" />
-              <h3 className="text-base font-bold text-[#F3F4EF]">
-                Location &amp; Date
+              <MapPin className="w-4 h-4 text-[#45B58A]" />
+              <h3 className="text-sm font-bold text-[#F3F4EF]">
+                Where &amp; When
               </h3>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {/* Sylhet Hub / Campus Zone */}
+              {/* Sylhet Area */}
               <div>
                 <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Sylhet Area / Neighborhood / Landmark <span className="text-[#45B58A]">*</span>
+                  Area in Sylhet <span className="text-[#45B58A]">*</span>
                 </label>
                 <select
                   value={campusLocation}
@@ -740,23 +709,23 @@ export default function ItemUploadForm({
                 >
                   {CAMPUS_LOCATIONS.map((loc) => (
                     <option key={loc.id} value={loc.id} className="bg-[#151C19] text-[#F3F4EF]">
-                      {loc.name} ({loc.zone})
+                      {loc.name.split(" (")[0]}
                     </option>
                   ))}
                 </select>
               </div>
 
-              {/* Exact Spot / Landmark */}
+              {/* Exact Spot */}
               <div>
                 <label htmlFor="specificLocation" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Exact Spot / Landmark / Room <span className="text-[#45B58A]">*</span>
+                  Exact Spot / Landmark <span className="text-[#45B58A]">*</span>
                 </label>
                 <input
                   id="specificLocation"
                   type="text"
                   value={specificLocation}
                   onChange={(e) => setSpecificLocation(e.target.value)}
-                  placeholder="e.g., Outside Al-Hamra Shopping City or Amberkhana stand"
+                  placeholder="e.g., Outside Al-Hamra or Amberkhana point"
                   className={`w-full px-4 py-2.5 rounded-xl border ${
                     formErrors.specificLocation ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
@@ -773,65 +742,63 @@ export default function ItemUploadForm({
               <div className="sm:col-span-2">
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider">
-                    {isLost ? "Date & Time Last Seen" : "Date & Time Found"} <span className="text-[#45B58A]">*</span>
+                    {isLost ? "When Was It Lost?" : "When Was It Found?"} <span className="text-[#45B58A]">*</span>
                   </label>
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => setQuickTime("now")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="interactive-pill px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] cursor-pointer"
                     >
                       Now
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime("today")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="interactive-pill px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] cursor-pointer"
                     >
                       Today
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime("yesterday")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="interactive-pill px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] cursor-pointer"
                     >
                       Yesterday
                     </button>
                   </div>
                 </div>
-                <div className="relative">
-                  <input
-                    type="datetime-local"
-                    value={dateTime}
-                    onChange={(e) => setDateTime(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
-                  />
-                </div>
+                <input
+                  type="datetime-local"
+                  value={dateTime}
+                  onChange={(e) => setDateTime(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
+                />
               </div>
             </div>
           </div>
 
-          {/* Section 4: Detailed Description & Verification Attributes */}
+          {/* Section 4: Description & Optional Private Detail */}
           <div>
             <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#383E39]">
-              <FileText className="w-5 h-5 text-[#45B58A]" />
-              <h3 className="text-base font-bold text-[#F3F4EF]">
-                Description &amp; Identifying Details
+              <FileText className="w-4 h-4 text-[#45B58A]" />
+              <h3 className="text-sm font-bold text-[#F3F4EF]">
+                Description &amp; Verification
               </h3>
             </div>
 
             <div className="space-y-4">
-              {/* Detailed Description */}
+              {/* Description */}
               <div>
                 <label htmlFor="description" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Detailed Description <span className="text-[#45B58A]">*</span>
+                  Description <span className="text-[#45B58A]">*</span>
                 </label>
                 <textarea
                   id="description"
                   rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe the item in natural language. Mention materials, size, condition, contents, or any context."
+                  placeholder="Describe size, condition, marks, or anything helpful to identify it."
                   className={`w-full px-4 py-2.5 rounded-xl border ${
                     formErrors.description ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
@@ -844,207 +811,47 @@ export default function ItemUploadForm({
                 )}
               </div>
 
-              {/* Unique Marks */}
+              {/* Private Verification Detail (Optional) */}
               <div>
-                <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Distinguishing Features & Marks
-                </label>
-                <input
-                  type="text"
-                  value={uniqueMarks}
-                  onChange={(e) => setUniqueMarks(e.target.value)}
-                  placeholder="e.g., Scratch on bottom-left, GitHub sticker on lid, broken zipper pull"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
-                />
-              </div>
-
-              {/* Secret Verification Hint & AI Challenge Generator */}
-              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                  <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#45B58A]" />
-                    <label className="text-xs font-bold text-[#F3F4EF] uppercase tracking-wider">
-                      Private Verification Detail
-                    </label>
-                  </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <label className="text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider">
+                    Private Verification Detail <span className="text-[#78827A] normal-case">(optional)</span>
+                  </label>
                   <button
                     type="button"
                     onClick={handleGenerateChallenges}
                     disabled={isGeneratingChallenge}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold bg-[#45B58A]/15 hover:bg-[#45B58A]/25 text-[#45B58A] border border-[#45B58A]/30 transition disabled:opacity-50 cursor-pointer self-start sm:self-auto"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#45B58A]/12 hover:bg-[#45B58A]/20 text-[#45B58A] border border-[#45B58A]/30 transition disabled:opacity-50 cursor-pointer"
                   >
-                    {isGeneratingChallenge ? (
-                      <>
-                        <span className="w-3 h-3 border-2 border-[#45B58A]/30 border-t-[#45B58A] rounded-full animate-spin" />
-                        <span>Suggesting...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-3.5 h-3.5 text-[#45B58A]" />
-                        <span>Suggest Questions</span>
-                      </>
-                    )}
+                    <Sparkles className="w-3 h-3 text-[#45B58A]" />
+                    <span>{isGeneratingChallenge ? "Suggesting..." : "Suggest ideas"}</span>
                   </button>
                 </div>
-                <p className="text-xs text-[#A9B0AA] mb-2">
-                  {isLost
-                    ? "Provide a private detail only the true owner would know (e.g. lock screen photo, interior pocket contents, engraving initials)."
-                    : "If the found item contains hidden details (e.g., specific ID/card name, distinct keychain), note what a claimer must identify."}
-                </p>
                 <input
                   type="text"
                   value={secretVerificationHint}
                   onChange={(e) => setSecretVerificationHint(e.target.value)}
-                  placeholder="e.g., Phone wallpaper is a golden retriever named Max; 3 silver coins in front pocket"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#252B27] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
-                />
-
-                {/* AI Generated Verification Questions */}
-                {challengeSuggestions.length > 0 && (
-                  <div className="mt-3 p-3 rounded-xl bg-[#252B27] border border-[#383E39] animate-fadeIn">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-bold text-[#45B58A] flex items-center gap-1.5">
-                        <Sparkles className="w-3 h-3 text-[#45B58A]" />
-                        Suggested Verification Questions:
-                      </span>
-                      <span className="text-[10px] text-[#A9B0AA]">Click question to apply</span>
-                    </div>
-                    <div className="space-y-1.5">
-                      {challengeSuggestions.map((suggestion, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setSecretVerificationHint(suggestion)}
-                          className="w-full text-left p-2 rounded-lg bg-[#151C19] hover:bg-[#1D2622] border border-[#383E39] hover:border-[#45B58A]/40 text-xs text-[#C4CBC5] hover:text-[#F3F4EF] transition cursor-pointer flex items-start gap-2 group"
-                        >
-                          <span className="w-4 h-4 rounded-full bg-[#45B58A]/20 text-[#45B58A] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                            {idx + 1}
-                          </span>
-                          <span className="flex-1 leading-snug group-hover:text-[#45B58A] transition">
-                            {suggestion}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Section 5: Submitter Contact Information */}
-          <div>
-            <div className="flex items-center gap-2 pb-2 mb-4 border-b border-[#383E39]">
-              <User className="w-5 h-5 text-[#45B58A]" />
-              <h3 className="text-base font-bold text-[#F3F4EF]">
-                Contact Information
-              </h3>
-            </div>
-
-            {user ? (
-              <div className="mb-4 p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#45B58A] animate-pulse" />
-                  <span className="text-xs text-[#A9B0AA]">
-                    Verified session: Submitting as <strong className="text-[#F3F4EF]">{user.name}</strong> ({user.email})
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
-                  {user.role === "admin" ? "ADMIN" : "MEMBER"}
-                </span>
-              </div>
-            ) : (
-              <div className="mb-4 p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] text-[#A9B0AA] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start sm:items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5 sm:mt-0" />
-                  <span>You must be logged in to register an item in the system.</span>
-                </div>
-                {onRequireAuth && (
-                  <button
-                    type="button"
-                    onClick={onRequireAuth}
-                    className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] font-bold text-xs transition shrink-0"
-                  >
-                    Log In / Register
-                  </button>
-                )}
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* Full Name */}
-              <div>
-                <label htmlFor="reporterName" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Your Full Name <span className="text-[#45B58A]">*</span>
-                </label>
-                <input
-                  id="reporterName"
-                  type="text"
-                  value={reporterName}
-                  onChange={(e) => setReporterName(e.target.value)}
-                  placeholder="e.g., Tanvir Ahmed"
-                  className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.reporterName ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
-                  } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
-                />
-                {formErrors.reporterName && (
-                  <p className="mt-1 text-xs text-rose-400 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {formErrors.reporterName}
-                  </p>
-                )}
-              </div>
-
-              {/* Email */}
-              <div>
-                <label htmlFor="contactEmail" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Contact Email <span className="text-[#45B58A]">*</span>
-                </label>
-                <input
-                  id="contactEmail"
-                  type="email"
-                  value={contactEmail}
-                  onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.contactEmail ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
-                  } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
-                />
-                {formErrors.contactEmail && (
-                  <p className="mt-1 text-xs text-rose-400 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" />
-                    {formErrors.contactEmail}
-                  </p>
-                )}
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
-                  Phone Number
-                </label>
-                <input
-                  type="tel"
-                  value={contactPhone}
-                  onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="01711-000000"
+                  placeholder="e.g., Lockscreen wallpaper, sticker inside, or card/keychain detail (hidden from public)"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
                 />
-              </div>
 
-              {/* Privacy consent checkbox */}
-              <div className="sm:col-span-3 pt-2">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={consentPrivacy}
-                    onChange={(e) => setConsentPrivacy(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-[#383E39] bg-[#151C19] text-[#45B58A] focus:ring-[#45B58A]"
-                  />
-                  <span className="text-xs text-[#A9B0AA] leading-relaxed">
-                    I agree to let FindIt match this report with other Sylhet listings. My phone and email stay private until a claim is verified.
-                  </span>
-                </label>
+                {challengeSuggestions.length > 0 && (
+                  <div className="mt-2.5 p-3 rounded-xl bg-[#151C19] border border-[#383E39] space-y-1.5 animate-slide-up">
+                    <span className="text-[11px] font-semibold text-[#45B58A] block">
+                      Click one to use:
+                    </span>
+                    {challengeSuggestions.map((suggestion, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSecretVerificationHint(suggestion)}
+                        className="interactive-pill w-full text-left px-2.5 py-1.5 rounded-lg bg-[#1D2622] hover:bg-[#252B27] border border-[#2B3731] text-xs text-[#C4CBC5] hover:text-[#45B58A] cursor-pointer"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -1063,8 +870,12 @@ export default function ItemUploadForm({
           {/* Submission Bar */}
           <div className="pt-4 border-t border-[#383E39] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-[#A9B0AA]">
-              <Shield className="w-4 h-4 text-[#45B58A]" />
-              <span>Your contact details stay private until ownership is verified</span>
+              <Shield className="w-4 h-4 text-[#45B58A] shrink-0" />
+              <span>
+                {user
+                  ? `Posting as ${user.name} (${user.email}) · stays private`
+                  : "Your contact details stay private until ownership is verified"}
+              </span>
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -1077,12 +888,12 @@ export default function ItemUploadForm({
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || !consentPrivacy}
-                className={`w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${theme.buttonPrimary} cursor-pointer`}
+                disabled={isSubmitting}
+                className={`interactive-pill w-full sm:w-auto px-6 py-2.5 rounded-xl text-sm font-bold shadow-md flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${theme.buttonPrimary} cursor-pointer`}
               >
                 {isSubmitting ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span className="w-4 h-4 border-2 border-[#151C19]/30 border-t-[#151C19] rounded-full animate-spin" />
                     <span>{submissionStep || "Processing..."}</span>
                   </>
                 ) : (
@@ -1096,6 +907,7 @@ export default function ItemUploadForm({
           </div>
         </form>
       </div>
+      )}
     </div>
   );
 }

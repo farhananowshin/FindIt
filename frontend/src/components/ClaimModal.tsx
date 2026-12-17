@@ -9,11 +9,13 @@ import {
   Calendar,
   MapPin,
   Tag,
+  LogIn,
 } from "lucide-react";
-import { StoredItemReport, CAMPUS_LOCATIONS } from "../types/item";
+import { StoredItemReport, formatSylhetLocation } from "../types/item";
 import { submitClaim, resolveImageUrl } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import SafeItemImage from "./SafeItemImage";
+import AuthModal from "./AuthModal";
 
 interface ClaimModalProps {
   item: StoredItemReport | null;
@@ -34,12 +36,14 @@ export default function ClaimModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const handleClose = () => {
     setSecretAnswer("");
     setProofDetails("");
     setError(null);
     setIsSuccess(false);
+    setAuthModalOpen(false);
     onClose();
   };
 
@@ -55,25 +59,22 @@ export default function ClaimModal({
 
   if (!isOpen || !item) return null;
 
-  const getLocationName = (id?: string) => {
-    if (!id) return "Sylhet";
-    return CAMPUS_LOCATIONS.find((l) => l.id === id)?.name?.split(" (")[0] || id;
-  };
-
   const rawUrl =
     (item.imageUrls && item.imageUrls.length > 0 && item.imageUrls[0]) || null;
   const imageUrl = resolveImageUrl(rawUrl);
-  const locationLabel = getLocationName(item.location?.campusZone || item.campusLocation);
+  const locationLabel = formatSylhetLocation(
+    item.location?.campusZone || item.campusLocation
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) {
-      setError("Please sign in first to submit a claim.");
+      setAuthModalOpen(true);
       return;
     }
 
-    if (!secretAnswer.trim() || !proofDetails.trim()) {
-      setError("Please fill in both fields before submitting.");
+    if (secretAnswer.trim().length < 3) {
+      setError("Please describe at least one identifying detail (3+ characters).");
       return;
     }
 
@@ -85,7 +86,7 @@ export default function ClaimModal({
         {
           itemId: item._id || item.id,
           secretVerificationAnswer: secretAnswer.trim(),
-          proofDetails: proofDetails.trim(),
+          proofDetails: proofDetails.trim() || undefined,
         },
         token
       );
@@ -106,14 +107,14 @@ export default function ClaimModal({
   return (
     <div
       onClick={handleClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm modal-backdrop-in overflow-y-auto"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Claim this item"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg bg-[#1D2622] rounded-2xl border border-[#2B3731] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#F3F4EF]"
+        className="relative w-full max-w-lg bg-[#1D2622] rounded-2xl border border-[#2B3731] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col text-[#F3F4EF] modal-panel-in"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
@@ -122,7 +123,7 @@ export default function ClaimModal({
               Claim this item
             </h3>
             <p className="text-xs text-[#8F9E96] mt-0.5">
-              Verify ownership before pickup
+              Quick ownership check before handover
             </p>
           </div>
           <button
@@ -166,17 +167,38 @@ export default function ClaimModal({
             </div>
           </div>
 
-          {/* Success State */}
-          {isSuccess ? (
-            <div className="py-6 text-center space-y-3">
-              <div className="w-11 h-11 rounded-full bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30 flex items-center justify-center mx-auto">
+          {/* Auth Prompt when signed out */}
+          {!token ? (
+            <div className="py-5 text-center space-y-3 bg-[#151C19] rounded-xl border border-[#2B3731] px-4">
+              <div className="w-10 h-10 rounded-full bg-[#45B58A]/12 text-[#45B58A] border border-[#45B58A]/30 flex items-center justify-center mx-auto">
+                <LogIn className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-sm font-semibold text-[#F3F4EF]">
+                  Sign in to submit your claim
+                </h4>
+                <p className="text-xs text-[#8F9E96] max-w-xs mx-auto">
+                  You only need to verify one private detail about your item once signed in.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAuthModalOpen(true)}
+                className="px-5 py-2 bg-[#45B58A] hover:bg-[#4EC497] text-[#0B120E] font-semibold text-xs rounded-xl transition cursor-pointer"
+              >
+                Sign In to Continue
+              </button>
+            </div>
+          ) : isSuccess ? (
+            <div className="py-6 text-center space-y-3 animate-linear-up">
+              <div className="w-11 h-11 rounded-full bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30 flex items-center justify-center mx-auto animate-success-pop">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h4 className="text-base font-semibold text-[#F3F4EF]">
                 Claim submitted
               </h4>
               <p className="text-[13px] text-[#9BA6A0] max-w-sm mx-auto leading-relaxed">
-                Staff will review your details shortly. You can track the status under{" "}
+                We&apos;ll notify you once approved. Track your status anytime in{" "}
                 <strong className="text-[#F3F4EF]">My Claims</strong>.
               </p>
               <div className="pt-2">
@@ -198,45 +220,41 @@ export default function ClaimModal({
                 </div>
               )}
 
-              {/* Unique details */}
+              {/* Primary Identifying Detail */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[13px] font-medium text-[#F3F4EF]">
-                    Identifying details
+                    How do we know it&apos;s yours?
                   </label>
-                  <span className="text-[11px] text-[#86928B]">Required</span>
+                  <span className="text-[11px] text-[#45B58A]">Required</span>
                 </div>
                 <p className="text-xs text-[#8F9E96] mb-2">
-                  Share private details only the owner would know (marks, contents, or case).
+                  Mention a private mark, sticker, keychain, wallpaper, or what&apos;s inside.
                 </p>
                 <textarea
                   required
-                  rows={2}
+                  rows={3}
                   value={secretAnswer}
                   onChange={(e) => setSecretAnswer(e.target.value)}
-                  placeholder="e.g. Small scratch on the side, came inside a dark zip pouch"
+                  placeholder="e.g. Small dent on the bottom corner, or green zip pouch with a student card inside"
                   className="w-full p-3 bg-[#121916] border border-white/[0.1] rounded-xl text-[13px] text-[#F3F4EF] placeholder:text-[#6F7D76] focus:outline-none focus:border-[#45B58A] focus:shadow-[0_0_0_3px_rgba(69,181,138,0.18)] transition-all"
                 />
               </div>
 
-              {/* Additional proof */}
+              {/* Optional Proof */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[13px] font-medium text-[#F3F4EF]">
-                    Proof of ownership
+                    Receipt, serial no., or extra note
                   </label>
-                  <span className="text-[11px] text-[#86928B]">Required</span>
+                  <span className="text-[11px] text-[#86928B]">Optional</span>
                 </div>
-                <p className="text-xs text-[#8F9E96] mb-2">
-                  Receipt, serial number, or where and when you got it.
-                </p>
-                <textarea
-                  required
-                  rows={2}
+                <input
+                  type="text"
                   value={proofDetails}
                   onChange={(e) => setProofDetails(e.target.value)}
-                  placeholder="e.g. Bought from Al-Hamra last month, have receipt photo"
-                  className="w-full p-3 bg-[#121916] border border-white/[0.1] rounded-xl text-[13px] text-[#F3F4EF] placeholder:text-[#6F7D76] focus:outline-none focus:border-[#45B58A] focus:shadow-[0_0_0_3px_rgba(69,181,138,0.18)] transition-all"
+                  placeholder="e.g. Bought from Al-Hamra last month, or serial #..."
+                  className="w-full px-3 py-2.5 bg-[#121916] border border-white/[0.1] rounded-xl text-[13px] text-[#F3F4EF] placeholder:text-[#6F7D76] focus:outline-none focus:border-[#45B58A] focus:shadow-[0_0_0_3px_rgba(69,181,138,0.18)] transition-all"
                 />
               </div>
 
@@ -244,8 +262,8 @@ export default function ClaimModal({
               <div className="flex items-center gap-2 text-xs text-[#86928B] pt-0.5">
                 <Lock className="w-3.5 h-3.5 text-[#45B58A] shrink-0" />
                 <span>
-                  Private to reviewing staff
-                  {user?.name ? ` · Submitting as ${user.name}` : ""}
+                  Kept private during review
+                  {user?.name ? ` · Claiming as ${user.name}` : ""}
                 </span>
               </div>
 
@@ -277,6 +295,12 @@ export default function ClaimModal({
           )}
         </div>
       </div>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        defaultTab="login"
+      />
     </div>
   );
 }

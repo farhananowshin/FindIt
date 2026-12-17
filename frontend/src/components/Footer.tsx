@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Compass, X, Lock, FileText } from "lucide-react";
 import WeightsModal from "./WeightsModal";
+import ScrollReveal from "./ScrollReveal";
 
 interface FooterProps {
   onOpenProposal?: () => void;
@@ -25,7 +26,7 @@ export default function Footer({ onOpenWeights }: FooterProps) {
   return (
     <>
       <footer className="w-full border-t border-[#2B3731] bg-[#111714] text-[#C4CBC5] pt-10 pb-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main Footer Row */}
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-10">
             {/* Brand Summary */}
@@ -157,20 +158,20 @@ export default function Footer({ onOpenWeights }: FooterProps) {
               </button>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </footer>
 
       {/* Privacy & Terms Modal */}
       {legalModal && (
         <div
           onClick={() => setLegalModal(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md modal-backdrop-in"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            className="relative w-full max-w-lg bg-[#1D2622] text-[#F3F4EF] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[85vh]"
+            className="relative w-full max-w-lg bg-[#1D2622] text-[#F3F4EF] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[85vh] modal-panel-in"
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
               <div className="flex items-center gap-2.5">

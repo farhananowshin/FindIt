@@ -147,14 +147,14 @@ export default function MatchesModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm modal-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Matching Items"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[88vh]"
+        className="relative w-full max-w-2xl bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[88vh] modal-panel-in"
       >
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
@@ -264,7 +264,7 @@ export default function MatchesModal({
                 </span>
               </div>
 
-              {visibleMatches.map((match: MatchCandidate) => {
+              {visibleMatches.map((match: MatchCandidate, idx: number) => {
                 const rawUrl =
                   match.imageUrls && match.imageUrls.length > 0 ? match.imageUrls[0] : null;
                 const imageUrl = resolveImageUrl(rawUrl);
@@ -285,7 +285,8 @@ export default function MatchesModal({
                 return (
                   <div
                     key={match.itemId}
-                    className="p-4 rounded-xl border border-[#2B3731] bg-[#151C19] hover:border-[#38483B] transition-colors space-y-3"
+                    style={{ animationDelay: `${Math.min(idx, 6) * 60}ms` }}
+                    className="p-4 rounded-xl border border-[#2B3731] bg-[#151C19] hover:border-[#45B58A]/45 transition-all duration-300 space-y-3 animate-linear-up"
                   >
                     <div className="flex items-start gap-3.5">
                       {/* Thumbnail */}

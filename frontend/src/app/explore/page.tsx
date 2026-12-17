@@ -177,7 +177,7 @@ export default function ExplorePage() {
       />
 
       {/* Hero Sub-header / Explorer Banner */}
-      <div className="border-b border-[#2B3731] bg-[#1D2622] py-8 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-[#2B3731] bg-[#1D2622] py-8 px-4 sm:px-6 lg:px-8 page-enter">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs text-[#A9B0AA]">
@@ -216,7 +216,7 @@ export default function ExplorePage() {
       <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Left Column: Filter Sidebar */}
-          <aside className="lg:col-span-1 space-y-6">
+          <aside className="lg:col-span-1 space-y-6 animate-linear-up">
             <div className="p-5 rounded-2xl bg-[#1D2622] border border-[#2B3731] space-y-5 sticky top-24">
               <div className="flex items-center justify-between pb-3 border-b border-[#2B3731]">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F3F4EF] flex items-center gap-1.5">

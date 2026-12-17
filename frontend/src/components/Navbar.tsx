@@ -128,7 +128,7 @@ export default function Navbar({
           <nav className="hidden md:flex xl:absolute xl:left-1/2 xl:-translate-x-1/2 items-center gap-1 lg:gap-2.5 xl:gap-6">
             <Link
               href="/explore"
-              className={`px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl transition-colors whitespace-nowrap ${
+              className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
                 pathname === "/explore"
                   ? "text-[#F3F4EF] bg-white/[0.08]"
                   : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
@@ -140,7 +140,7 @@ export default function Navbar({
             {user?.role !== "admin" && (
               <button
                 onClick={() => scrollTo("how-it-works")}
-                className="px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                className="interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl cursor-pointer whitespace-nowrap"
               >
                 How It Works
               </button>
@@ -148,7 +148,7 @@ export default function Navbar({
 
             <Link
               href="/map"
-              className={`px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl transition-colors whitespace-nowrap ${
+              className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
                 pathname === "/map"
                   ? "text-[#F3F4EF] bg-white/[0.08]"
                   : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
@@ -161,7 +161,7 @@ export default function Navbar({
             {user && user.role !== "admin" && (
               <Link
                 href="/my-claims"
-                className={`px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl transition-colors whitespace-nowrap ${
+                className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
                   pathname === "/my-claims"
                     ? "text-[#F3F4EF] bg-white/[0.08]"
                     : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
@@ -174,7 +174,7 @@ export default function Navbar({
             {user?.role === "admin" && (
               <Link
                 href="/admin"
-                className="flex items-center gap-1.5 px-3 xl:px-4 py-2 text-[14px] font-semibold text-[#45B58A] bg-[#45B58A]/15 hover:bg-[#45B58A]/25 rounded-xl transition border border-[#45B58A]/35 whitespace-nowrap"
+                className="interactive-pill flex items-center gap-1.5 px-3 xl:px-4 py-2 text-[14px] font-semibold text-[#45B58A] bg-[#45B58A]/15 hover:bg-[#45B58A]/25 rounded-xl border border-[#45B58A]/35 whitespace-nowrap"
               >
                 <Shield className="w-4 h-4 text-[#45B58A]" />
                 Admin Dashboard
@@ -233,13 +233,13 @@ export default function Navbar({
               <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => handleOpenAuth("login")}
-                  className="px-4 py-2 text-[14px] lg:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer whitespace-nowrap"
+                  className="interactive-pill px-4 py-2 text-[14px] lg:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl cursor-pointer whitespace-nowrap"
                 >
                   Sign In
                 </button>
                 <button
                   onClick={() => handleOpenAuth("register")}
-                  className="inline-flex items-center justify-center px-4 xl:px-5 py-2.5 text-[14px] font-semibold text-[#0B120E] bg-[#45B58A] hover:bg-[#4ed09e] rounded-xl shadow-sm hover:shadow-[0_0_18px_rgba(69,181,138,0.35)] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                  className="interactive-pill inline-flex items-center justify-center px-4 xl:px-5 py-2.5 text-[14px] font-semibold text-[#0B120E] bg-[#45B58A] hover:bg-[#4ed09e] rounded-xl shadow-sm hover:shadow-[0_0_18px_rgba(69,181,138,0.35)] cursor-pointer whitespace-nowrap"
                 >
                   Create Account
                 </button>
@@ -270,7 +270,7 @@ export default function Navbar({
 
       {/* Mobile dropdown drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#383E39] bg-[#151C19] p-4 space-y-3 animate-in slide-in-from-top-2 duration-150">
+        <div className="md:hidden border-b border-[#383E39] bg-[#151C19] p-4 space-y-3 animate-slide-down">
           <div className="pt-2 space-y-1">
             <Link
               href="/explore"

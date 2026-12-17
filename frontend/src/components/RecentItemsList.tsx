@@ -28,6 +28,7 @@ import {
 import { StoredItemReport, CAMPUS_LOCATIONS, formatSylhetLocation } from "../types/item";
 import { resolveImageUrl } from "../services/api";
 import SafeItemImage from "./SafeItemImage";
+import ScrollReveal from "./ScrollReveal";
 
 const CampusMapView = dynamic(() => import("./CampusMapView"), {
   ssr: false,
@@ -204,6 +205,7 @@ export default function RecentItemsList({
       {/* ======================================================== */}
       {/* 1. CLEAN AIRBNB / LINEAR STYLE HEADER                    */}
       {/* ======================================================== */}
+      <ScrollReveal>
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#252B27]">
         {/* Left: Prominent Clean Title */}
         <div className="space-y-1.5">
@@ -250,7 +252,7 @@ export default function RecentItemsList({
             <button
               type="button"
               onClick={() => setFilterType("all")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
                 filterType === "all"
                   ? "bg-[#28322A] text-[#F3F4EF] shadow-sm"
                   : "text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-[#1C231F]"
@@ -262,7 +264,7 @@ export default function RecentItemsList({
             <button
               type="button"
               onClick={() => setFilterType("lost")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
                 filterType === "lost"
                   ? "bg-amber-950/70 text-amber-300 border border-amber-800/60 shadow-sm"
                   : "text-[#8F9E96] hover:text-amber-300 hover:bg-[#1C231F]"
@@ -275,7 +277,7 @@ export default function RecentItemsList({
             <button
               type="button"
               onClick={() => setFilterType("found")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
                 filterType === "found"
                   ? "bg-[#45B58A] text-[#111714] font-bold shadow-sm shadow-[#45B58A]/20"
                   : "text-[#8F9E96] hover:text-[#45B58A] hover:bg-[#1C231F]"
@@ -288,10 +290,12 @@ export default function RecentItemsList({
           </div>
         </div>
       </div>
+      </ScrollReveal>
 
       {/* ======================================================== */}
       {/* 2. REFINED HORIZONTAL CATEGORY BAR (No 0-item clutter)   */}
       {/* ======================================================== */}
+      <ScrollReveal delayMs={80}>
       <div className="mt-5 flex items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2 pb-1">
           {activeCategories.map((pill) => {
@@ -306,7 +310,7 @@ export default function RecentItemsList({
                 key={pill.id}
                 type="button"
                 onClick={() => setSelectedCategory(pill.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-2 ${
+                className={`interactive-pill px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap flex items-center gap-2 ${
                   isSelected
                     ? "bg-[#45B58A] text-[#111714] font-bold shadow-md shadow-[#45B58A]/15 scale-102"
                     : "bg-[#151C19] text-[#A9B0AA] border border-[#262F29] hover:border-[#45B58A]/40 hover:text-[#F3F4EF]"
@@ -330,6 +334,7 @@ export default function RecentItemsList({
           <strong className="text-[#F3F4EF]">{filteredItems.length}</strong>
         </span>
       </div>
+      </ScrollReveal>
 
       {/* Backend fallback notice */}
       {error && (

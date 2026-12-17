@@ -19,10 +19,12 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
+  MessageSquare,
 } from "lucide-react";
 import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import AuthModal from "../../components/AuthModal";
+import AnonymousChatModal from "../../components/AnonymousChatModal";
 import { useAuth } from "../../context/AuthContext";
 import { fetchMyClaims, resolveImageUrl } from "../../services/api";
 import { Claim, StoredItemReport, formatSylhetLocation } from "../../types/item";
@@ -41,6 +43,7 @@ export default function MyClaimsPage() {
   const [filterStatus, setFilterStatus] = useState<"all" | "approved" | "pending" | "rejected">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [activePassClaim, setActivePassClaim] = useState<Claim | null>(null);
+  const [chatClaim, setChatClaim] = useState<Claim | null>(null);
   const [expandedClaims, setExpandedClaims] = useState<{ [id: string]: boolean }>({});
 
   const toggleDetails = (id: string) => {
@@ -131,7 +134,7 @@ export default function MyClaimsPage() {
         }}
       />
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 page-enter">
         {/* Simple Top Navigation */}
         <div className="flex items-center justify-between">
           <Link
@@ -267,7 +270,7 @@ export default function MyClaimsPage() {
         ) : (
           /* Simplified, Clean Cards */
           <div className="space-y-4">
-            {filteredClaims.map((claim) => {
+            {filteredClaims.map((claim, index) => {
               const claimId = claim._id || (claim as unknown as { id: string }).id;
               const item =
                 typeof claim.itemId === "object" && claim.itemId ? (claim.itemId as StoredItemReport) : null;
@@ -286,7 +289,8 @@ export default function MyClaimsPage() {
               return (
                 <div
                   key={claimId}
-                  className="rounded-xl bg-[#1D2622] border border-[#27352B] p-5 space-y-4 hover:border-[#38483B] transition-colors"
+                  style={{ animationDelay: `${(index % 8) * 60}ms` }}
+                  className="animate-linear-up linear-card-interactive rounded-xl bg-[#1D2622] border border-[#27352B] p-5 space-y-4"
                 >
                   {/* Top Item Summary Row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -383,16 +387,27 @@ export default function MyClaimsPage() {
                     </div>
                   )}
 
-                  {/* Collapsible Accordion: Clean Submission Details */}
+                  {/* Collapsible Accordion & Handover Chat */}
                   <div className="pt-2 border-t border-[#232D26]">
-                    <button
-                      type="button"
-                      onClick={() => toggleDetails(claimId)}
-                      className="text-xs text-[#8F9E96] hover:text-[#F3F4EF] transition flex items-center gap-1 cursor-pointer font-medium"
-                    >
-                      <span>{isExpanded ? "Hide my submitted details" : "View what I submitted"}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleDetails(claimId)}
+                        className="text-xs text-[#8F9E96] hover:text-[#F3F4EF] transition flex items-center gap-1 cursor-pointer font-medium"
+                      >
+                        <span>{isExpanded ? "Hide my submitted details" : "View what I submitted"}</span>
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setChatClaim(claim)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151C19] hover:bg-[#232D26] border border-[#2F3E33] text-xs font-semibold text-[#45B58A] transition cursor-pointer"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>Handover Chat</span>
+                      </button>
+                    </div>
 
                     {isExpanded && (
                       <div className="mt-2.5 p-3 rounded-lg bg-[#151C19] border border-[#242E27] space-y-2 text-xs">
@@ -418,8 +433,8 @@ export default function MyClaimsPage() {
 
       {/* Clean, Simple Pickup Slip Modal */}
       {activePassClaim && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="relative w-full max-w-sm rounded-xl bg-[#1D2622] border border-[#2B3731] p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs modal-backdrop-in">
+          <div className="relative w-full max-w-sm rounded-xl bg-[#1D2622] border border-[#2B3731] p-5 shadow-2xl space-y-4 modal-panel-in">
             <button
               onClick={() => setActivePassClaim(null)}
               className="absolute top-4 right-4 p-1 rounded-md text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-[#253027] transition cursor-pointer"
@@ -494,6 +509,19 @@ export default function MyClaimsPage() {
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
         defaultTab={authModalTab}
+      />
+
+      <AnonymousChatModal
+        isOpen={!!chatClaim}
+        onClose={() => setChatClaim(null)}
+        claimId={chatClaim ? (chatClaim._id || (chatClaim as unknown as { id: string }).id) : ""}
+        itemTitle={
+          chatClaim && typeof chatClaim.itemId === "object" && chatClaim.itemId
+            ? (chatClaim.itemId as StoredItemReport).title
+            : "Claimed Item"
+        }
+        token={token || ""}
+        currentUserRole="student"
       />
 
       <Footer />

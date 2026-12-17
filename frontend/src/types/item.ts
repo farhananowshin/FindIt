@@ -201,6 +201,14 @@ export function formatItemCategory(category?: string): string {
   return CATEGORY_LABELS[key] || category.replace(/_/g, " ");
 }
 
+export function formatMatchExplanation(text?: string): string {
+  if (!text) return "";
+  return text.replace(
+    /\b(syl_[a-z0-9_]+|lib_main|sci_eng|dining_hall|stu_union|sports_rec|dorm_east|dorm_west|auditorium|admin_bldg|bus_stop|parking)\b/gi,
+    (match) => formatSylhetLocation(match)
+  );
+}
+
 export const COMMON_COLORS = [
   { name: "Black", hex: "#000000" },
   { name: "White", hex: "#ffffff" },
@@ -289,7 +297,7 @@ export interface Claim {
   claimantId: UserProfile | string;
   itemId: StoredItemReport | string;
   secretVerificationAnswer: string;
-  proofDetails: string;
+  proofDetails?: string;
   status: ClaimStatus;
   reviewedBy?: UserProfile | string | null;
   reviewedAt?: string | null;
@@ -301,7 +309,7 @@ export interface Claim {
 export interface CreateClaimPayload {
   itemId: string;
   secretVerificationAnswer: string;
-  proofDetails: string;
+  proofDetails?: string;
 }
 
 // ==========================================

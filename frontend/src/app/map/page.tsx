@@ -216,7 +216,7 @@ export default function MapPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("all")}
-                  className={`py-1 rounded-lg font-semibold transition cursor-pointer text-center ${
+                  className={`interactive-pill py-1 rounded-lg font-semibold cursor-pointer text-center ${
                     filterType === "all"
                       ? "bg-[#252E27] text-[#F3F4EF] shadow-xs"
                       : "text-[#8F9E96] hover:text-[#F3F4EF]"
@@ -227,7 +227,7 @@ export default function MapPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("lost")}
-                  className={`py-1 rounded-lg font-semibold transition cursor-pointer text-center ${
+                  className={`interactive-pill py-1 rounded-lg font-semibold cursor-pointer text-center ${
                     filterType === "lost"
                       ? "bg-amber-950/70 text-amber-300 border border-amber-800/60"
                       : "text-[#8F9E96] hover:text-amber-300"
@@ -238,7 +238,7 @@ export default function MapPage() {
                 <button
                   type="button"
                   onClick={() => setFilterType("found")}
-                  className={`py-1 rounded-lg font-semibold transition cursor-pointer text-center ${
+                  className={`interactive-pill py-1 rounded-lg font-semibold cursor-pointer text-center ${
                     filterType === "found"
                       ? "bg-[#45B58A] text-[#111714] font-bold"
                       : "text-[#8F9E96] hover:text-[#45B58A]"
@@ -283,7 +283,7 @@ export default function MapPage() {
                 </button>
               </div>
             ) : (
-              filteredItems.map((item) => {
+              filteredItems.map((item, idx) => {
                 const isLost = (item.type || item.reportType) === "lost";
                 const isFocused = (item._id || item.id) === focusedItemId;
                 const rawUrl =
@@ -300,7 +300,8 @@ export default function MapPage() {
                   <div
                     key={item._id || item.id}
                     onClick={() => setFocusedItemId(item._id || item.id)}
-                    className={`p-2.5 rounded-xl transition-all cursor-pointer flex gap-3 ${
+                    style={{ animationDelay: `${Math.min(idx, 10) * 35}ms` }}
+                    className={`animate-linear-up p-2.5 rounded-xl transition-all duration-200 cursor-pointer flex gap-3 hover:-translate-y-0.5 ${
                       isFocused
                         ? "bg-[#1E2520] border-l-4 border-l-[#45B58A] border-t border-r border-b border-[#36443A] shadow-md ring-1 ring-[#45B58A]/30"
                         : "bg-[#151C19]/80 hover:bg-[#151C19] border border-[#252B27]"

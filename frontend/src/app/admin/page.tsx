@@ -34,7 +34,7 @@ import AnonymousChatModal from "../../components/AnonymousChatModal";
 import { QrCode, MessageSquare, Printer } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { fetchAdminClaims, updateClaimStatus, fetchClaimAiExplanation, ClaimAiExplanationResponse } from "../../services/api";
-import { Claim, StoredItemReport, UserProfile, CAMPUS_LOCATIONS, formatSylhetLocation } from "../../types/item";
+import { Claim, StoredItemReport, UserProfile, CAMPUS_LOCATIONS, formatSylhetLocation, formatItemCategory, formatMatchExplanation } from "../../types/item";
 
 export default function AdminDashboardPage() {
   const { user, token, isLoading: authLoading } = useAuth();
@@ -216,7 +216,7 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF]">
       <Navbar onOpenAuth={() => setAuthModalOpen(true)} />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 page-enter">
         {/* Streamlined Admin Verification Portal Header */}
         <div className="bg-[#252B27] rounded-3xl border border-[#383E39] p-5 sm:p-6 shadow-xl mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -261,7 +261,7 @@ export default function AdminDashboardPage() {
         {/* Quick Stats KPI Cockpit */}
         {user?.role === "admin" && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-            <div className="bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
+            <div style={{ animationDelay: "0ms" }} className="animate-linear-up linear-card bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <span className="text-xs text-[#A9B0AA] font-semibold block">Total Claims</span>
                 <span className="text-2xl font-black text-[#F3F4EF]">{claims.length}</span>
@@ -271,7 +271,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
+            <div style={{ animationDelay: "60ms" }} className="animate-linear-up linear-card bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <span className="text-xs text-amber-400 font-semibold block">Pending Review</span>
                 <span className="text-2xl font-black text-amber-400">{pendingCount}</span>
@@ -281,7 +281,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
+            <div style={{ animationDelay: "120ms" }} className="animate-linear-up linear-card bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <span className="text-xs text-[#45B58A] font-semibold block">Approved</span>
                 <span className="text-2xl font-black text-[#45B58A]">{approvedCount}</span>
@@ -291,7 +291,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
+            <div style={{ animationDelay: "180ms" }} className="animate-linear-up linear-card bg-[#252B27] border border-[#383E39] rounded-2xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <span className="text-xs text-rose-400 font-semibold block">Rejected</span>
                 <span className="text-2xl font-black text-rose-400">{rejectedCount}</span>
@@ -305,7 +305,7 @@ export default function AdminDashboardPage() {
 
         {/* Success Alert Banner */}
         {successBanner && (
-          <div className="mb-6 p-4 rounded-2xl bg-[#151C19] border border-[#45B58A]/40 text-[#45B58A] text-sm flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 rounded-2xl bg-[#151C19] border border-[#45B58A]/40 text-[#45B58A] text-sm flex items-center justify-between animate-slide-down">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-[#45B58A] shrink-0" />
               <span className="font-semibold">{successBanner}</span>
@@ -472,7 +472,7 @@ export default function AdminDashboardPage() {
                           </span>
 
                           <span className="text-xs text-[#A9B0AA] font-mono">
-                            Claim #{claimId.slice(-8)}
+                            Claim #{claimId.slice(-6).toUpperCase()}
                           </span>
                         </div>
 
@@ -550,12 +550,12 @@ export default function AdminDashboardPage() {
                                 <div className="flex items-center justify-between">
                                   <h4 className="text-sm font-bold text-[#F3F4EF]">{item.title}</h4>
                                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#252B27] border border-[#383E39] text-[#A9B0AA]">
-                                    {item.category}
+                                    {formatItemCategory(item.category)}
                                   </span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[#A9B0AA]">
                                   <MapPin className="w-3.5 h-3.5 text-[#45B58A]" />
-                                  <span>{getLocationName(item.campusLocation)}</span>
+                                  <span>{getLocationName(item.location?.campusZone || item.campusLocation)}</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-[#A9B0AA]">
                                   <Calendar className="w-3.5 h-3.5 text-[#A9B0AA]" />
@@ -690,7 +690,7 @@ export default function AdminDashboardPage() {
                                             </span>
                                           </div>
                                           <div className="text-[11px] text-[#A9B0AA] max-w-xs leading-relaxed text-right">
-                                            {ai.explanation}
+                                            {formatMatchExplanation(ai.explanation)}
                                           </div>
                                         </div>
 
@@ -872,8 +872,8 @@ export default function AdminDashboardPage() {
 
       {/* Confirmation & Review Notes Modal */}
       {selectedClaim && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="bg-[#252B27] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#383E39] space-y-4 animate-in zoom-in-95 text-[#F3F4EF]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md modal-backdrop-in">
+          <div className="bg-[#252B27] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#383E39] space-y-4 text-[#F3F4EF] modal-panel-in">
             <div className="flex items-center justify-between pb-3 border-b border-[#383E39]">
               <div className="flex items-center gap-2">
                 {actionType === "approve" ? (

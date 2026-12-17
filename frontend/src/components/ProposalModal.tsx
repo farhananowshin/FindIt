@@ -92,8 +92,8 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden flex flex-col max-h-[92vh] text-[#F3F4EF]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#151C19]/80 backdrop-blur-md modal-backdrop-in">
+      <div className="relative w-full max-w-4xl bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden flex flex-col max-h-[92vh] text-[#F3F4EF] modal-panel-in">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#383E39] bg-[#1D2622]">
           <div className="flex items-center gap-3">

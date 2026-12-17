@@ -165,12 +165,12 @@ export default function SearchModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75 backdrop-blur-md modal-backdrop-in">
       {/* Click outside backdrop */}
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Spotlight Command Dialog */}
-      <div className="relative w-full max-w-xl bg-[#161917] border border-[#2E3630] rounded-2xl shadow-2xl shadow-black/90 overflow-hidden z-10 flex flex-col max-h-[76vh]">
+      <div className="relative w-full max-w-xl bg-[#161917] border border-[#2E3630] rounded-2xl shadow-2xl shadow-black/90 overflow-hidden z-10 flex flex-col max-h-[76vh] modal-panel-in">
         
         {/* Top Search Input */}
         <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-[#2A312B] bg-[#151C19]">

@@ -684,6 +684,60 @@ body {
   }
 }
 
+@keyframes successPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.modal-backdrop-in {
+  animation: authBackdropIn 0.22s ease-out both;
+}
+
+.modal-panel-in {
+  animation: authModalIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-success-pop {
+  animation: successPop 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.interactive-pill {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.interactive-pill:hover {
+  transform: translateY(-1px);
+}
+
+.interactive-pill:active {
+  transform: scale(0.96);
+}
+
 .auth-backdrop-in {
   animation: authBackdropIn 0.22s ease-out both;
 }
@@ -727,10 +781,20 @@ body {
   .hero-findit-shimmer,
   .hero-findit-underline,
   .hero-sub-reveal,
-  .hero-cta-reveal {
+  .hero-cta-reveal,
+  .page-enter,
+  .modal-backdrop-in,
+  .modal-panel-in,
+  .animate-success-pop,
+  .animate-linear-up,
+  .animate-linear-blur,
+  .animate-slide-down,
+  .animate-slide-up,
+  .animate-scale-in {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
+    transition: none !important;
   }
 }

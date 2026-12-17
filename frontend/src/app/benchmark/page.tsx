@@ -613,7 +613,7 @@ export default function BenchmarkEvaluationPage() {
     <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF]">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 page-enter">
         {/* Breadcrumb */}
         <div className="mb-6">
           <Link
@@ -683,7 +683,7 @@ export default function BenchmarkEvaluationPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 shrink-0 cursor-pointer border ${
+                className={`interactive-pill px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
                   isActive
                     ? "bg-[#45B58A] text-[#151C19] border-[#45B58A]"
                     : "text-[#A9B0AA] border-transparent hover:text-[#F3F4EF] hover:bg-[#1D2622]"
@@ -698,7 +698,7 @@ export default function BenchmarkEvaluationPage() {
 
         {/* TAB 0: REAL VALIDATION SAMPLE PAIRS */}
         {activeTab === "real_dataset" && (
-          <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="space-y-6 animate-linear-up">
             <div className="p-5 rounded-2xl bg-[#1D2622] border border-[#2B3731] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-[#F3F4EF]">

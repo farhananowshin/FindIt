@@ -130,8 +130,8 @@ export default function AnonymousChatModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-[#151C19] border border-[#2B3731] rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden max-h-[92vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md modal-backdrop-in">
+      <div className="relative w-full max-w-2xl bg-[#151C19] border border-[#2B3731] rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden max-h-[92vh] modal-panel-in">
         
         {/* Top Header */}
         <div className="p-4 sm:p-5 border-b border-[#252E27] bg-[#171D19] flex items-center justify-between gap-3">

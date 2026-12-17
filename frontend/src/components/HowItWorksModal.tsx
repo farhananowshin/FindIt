@@ -150,13 +150,13 @@ export default function HowItWorksModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm modal-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-lg bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden text-[#F3F4EF]"
+        className="relative w-full max-w-lg bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden text-[#F3F4EF] modal-panel-in"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
