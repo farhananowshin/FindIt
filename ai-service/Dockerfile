@@ -16,8 +16,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy requirements
 COPY requirements.txt .
 
-# Install python dependencies
-RUN pip install --no-cache-dir -r requirements.txt
+# Install CPU-only PyTorch first to avoid multi-GB CUDA dependencies on cloud CPU hosts
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.4.0" "torchvision>=0.19.0" \
+    && pip install --no-cache-dir -r requirements.txt
 
 # Copy service source code
 COPY . .
