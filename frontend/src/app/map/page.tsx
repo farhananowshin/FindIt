@@ -386,6 +386,8 @@ export default function MapPage() {
         {/* RIGHT: EXPANSIVE FULL-HEIGHT LEAFLET MAP CANVAS          */}
         {/* ======================================================== */}
         <main className="flex-1 h-full relative overflow-hidden bg-[#111714]">
+          {/* Soft shadow divider blending dark sidebar into map canvas */}
+          <div className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-[#0B100D]/45 to-transparent z-10" />
           <DynamicLeafletMap
             items={filteredItems}
             focusedItemId={focusedItemId}

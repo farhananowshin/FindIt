@@ -622,6 +622,47 @@ body {
   display: none !important;
 }
 
+/* Custom Dark Styling for Leaflet Zoom Controls & Pins */
+.leaflet-control-zoom {
+  border: 1px solid #2B3731 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4) !important;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(21, 28, 25, 0.92) !important;
+  color: #F3F4EF !important;
+  border-bottom: 1px solid #2B3731 !important;
+  backdrop-filter: blur(10px);
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 30px !important;
+  font-size: 16px !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.leaflet-control-zoom a:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: #1D2622 !important;
+  color: #45B58A !important;
+}
+
+.custom-map-pin {
+  overflow: visible !important;
+}
+
+.custom-map-pin:hover {
+  z-index: 1200 !important;
+}
+
+.custom-map-pin:hover > div {
+  transform: scale(1.12) translateY(-2px);
+}
+
 /* Auth Modal: Typography & Refined Motion */
 .font-auth-display {
   font-family: var(--font-bricolage), var(--font-inter), sans-serif;
