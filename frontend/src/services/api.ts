@@ -7,9 +7,22 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
  */
 export function resolveImageUrl(url?: string | null): string | null {
   if (!url || typeof url !== "string") return null;
-  const trimmed = url.trim();
+  let trimmed = url.trim();
   if (!trimmed) return null;
+
+  // Rewrite legacy localhost/127.0.0.1 upload or dataset URLs to relative paths
+  const localMatch = trimmed.match(
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:uploads|dataset_images)\/.*)$/i
+  );
+  if (localMatch) {
+    trimmed = localMatch[1];
+  }
+
   if (trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("data:")) {
+    // Upgrade http://onrender.com links to https:// to avoid mixed-content blocking
+    if (/^http:\/\/[^/]+\.onrender\.com\//i.test(trimmed)) {
+      return trimmed.replace(/^http:\/\//i, "https://");
+    }
     return trimmed;
   }
   const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
