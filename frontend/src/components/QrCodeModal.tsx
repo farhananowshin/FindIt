@@ -77,6 +77,15 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
     };
   }, [isOpen, item, verifyUrl]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !item) return null;
 
   const handlePrint = () => {
@@ -92,7 +101,12 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/85 backdrop-blur-md modal-backdrop-in">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/85 backdrop-blur-md modal-backdrop-in"
+    >
       <div className="bg-[#1D2622] rounded-3xl max-w-md w-full border border-[#2B3731] shadow-2xl overflow-hidden flex flex-col text-[#F3F4EF] modal-panel-in">
         {/* Modal Header */}
         <div className="p-4 sm:p-5 border-b border-[#2B3731] flex items-center justify-between">

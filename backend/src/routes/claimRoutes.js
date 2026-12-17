@@ -284,11 +284,96 @@ router.get("/:id/ai-explanation", authenticateToken, requireRole(["admin"]), asy
         message: aiData.detail || aiData.message || "AI explanation service returned an error.",
       });
     } catch (aiErr) {
-      console.warn("⚠️ FastAPI match-pair unavailable:", aiErr.message);
-      return res.status(503).json({
-        success: false,
-        message:
-          "The AI matching service is offline, so this claim has no live sub-scores yet. Start the FastAPI service and open the explanation again.",
+      console.warn("⚠️ FastAPI match-pair unavailable, returning database fallback explanation:", aiErr.message);
+
+      const normalizeTokens = (str) =>
+        String(str || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length > 2);
+
+      const cosineSim = (a, b) => {
+        if (!Array.isArray(a) || !Array.isArray(b) || a.length === 0 || a.length !== b.length) return null;
+        let dot = 0;
+        let normA = 0;
+        let normB = 0;
+        for (let i = 0; i < a.length; i += 1) {
+          dot += a[i] * b[i];
+          normA += a[i] * a[i];
+          normB += b[i] * b[i];
+        }
+        const denom = Math.sqrt(normA) * Math.sqrt(normB);
+        return denom > 0 ? Math.max(0, Math.min(1, dot / denom)) : null;
+      };
+
+      const foundText = [foundItem.title, foundItem.description, foundItem.brand, foundItem.primaryColor].join(" ");
+      const claimSecret = decryptField(claim.secretVerificationAnswer) || "";
+      const claimProof = decryptField(claim.proofDetails) || "";
+      const queryText = lostItem
+        ? [lostItem.title, lostItem.description, lostItem.brand, lostItem.primaryColor].join(" ")
+        : [foundItem.title, claimSecret, claimProof].join(" ");
+
+      const foundTokens = new Set(normalizeTokens(foundText));
+      const queryTokens = new Set(normalizeTokens(queryText));
+      const sharedTokens = [...queryTokens].filter((t) => foundTokens.has(t));
+      const unionSize = new Set([...foundTokens, ...queryTokens]).size;
+      const textual = unionSize > 0 ? Math.min(1, (sharedTokens.length / Math.max(1, Math.min(foundTokens.size, queryTokens.size))) * 0.85 + 0.15) : 0.65;
+
+      const visual = lostItem ? cosineSim(lostItem.imageEmbedding, foundItem.imageEmbedding) : null;
+      const sbertText = lostItem ? cosineSim(lostItem.textEmbedding, foundItem.textEmbedding) : null;
+      const finalText = sbertText !== null ? sbertText : textual;
+
+      const foundZone = (foundItem.location?.campusZone || "").trim().toLowerCase();
+      const lostZone = (lostItem?.location?.campusZone || foundItem.location?.campusZone || "").trim().toLowerCase();
+      const location = foundZone && lostZone ? (foundZone === lostZone ? 1.0 : 0.45) : 0.7;
+
+      const foundTime = foundItem.dateTime ? new Date(foundItem.dateTime).getTime() : Date.now();
+      const lostTime = lostItem?.dateTime ? new Date(lostItem.dateTime).getTime() : new Date(claim.createdAt).getTime();
+      const daysDiff = Math.abs(foundTime - lostTime) / (1000 * 60 * 60 * 24);
+      const time = Number(Math.exp(-0.1 * daysDiff).toFixed(4));
+
+      let attrScore = 0.6;
+      if (lostItem?.category && foundItem.category && lostItem.category === foundItem.category) attrScore += 0.25;
+      if (lostItem?.primaryColor && foundItem.primaryColor && lostItem.primaryColor.toLowerCase() === foundItem.primaryColor.toLowerCase()) attrScore += 0.15;
+      const attribute = Math.min(1, attrScore);
+
+      const baseWeights = { visual: 0.20, textual: 0.30, location: 0.15, time: 0.15, attribute: 0.20 };
+      const rawScores = { visual, textual: finalText, location, time, attribute };
+      const activeKeys = Object.keys(rawScores).filter((k) => rawScores[k] !== null);
+      const weightSum = activeKeys.reduce((acc, k) => acc + baseWeights[k], 0) || 1;
+      const effectiveWeights = {};
+      let total = 0;
+      for (const k of activeKeys) {
+        effectiveWeights[k] = Number((baseWeights[k] / weightSum).toFixed(4));
+        total += effectiveWeights[k] * rawScores[k];
+      }
+      const matchScore = Number((Math.max(0, Math.min(1, total)) * 100).toFixed(1));
+
+      return res.status(200).json({
+        success: true,
+        claimId: claim._id,
+        matchedLostReport: lostItem ? { id: lostItem._id, title: lostItem.title } : null,
+        isSynthesizedFromProof: !lostItem,
+        fallback: true,
+        matchScore,
+        matchScoreNormalized: Number((matchScore / 100).toFixed(4)),
+        subScores: {
+          visual: visual !== null ? Number((visual * 100).toFixed(1)) : null,
+          textual: Number((finalText * 100).toFixed(1)),
+          location: Number((location * 100).toFixed(1)),
+          time: Number((time * 100).toFixed(1)),
+          attribute: Number((attribute * 100).toFixed(1)),
+        },
+        effectiveWeights,
+        visualCues: [
+          foundItem.category ? `Category: ${foundItem.category.replace("_", " ")}` : null,
+          foundItem.primaryColor ? `Color: ${foundItem.primaryColor}` : null,
+        ].filter(Boolean),
+        textualCues: sharedTokens.length > 0 ? [`Shared keywords: ${sharedTokens.slice(0, 6).join(", ")}`] : ["Compared against report description & secret verification detail."],
+        topKeywordsShared: sharedTokens.slice(0, 8),
+        explanation: `Match score ${matchScore}% based on description overlap (${Math.round(finalText * 100)}%), location (${Math.round(location * 100)}%), and item details.`,
+        humanVerificationGuidance: "Compare the claimant's secret answer and physical proof against the intake record before confirming pickup.",
       });
     }
   } catch (err) {

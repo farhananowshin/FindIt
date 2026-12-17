@@ -537,7 +537,10 @@ export default function AdminDashboardPage() {
                             </div>
 
                             <h2 className="text-sm sm:text-base font-semibold text-[#F3F4EF] truncate">
-                              {item?.title || `Item #${String(claim.itemId)}`}
+                              {item?.title ||
+                                (claim.itemId
+                                  ? `Item #${String(claim.itemId)}`
+                                  : "Removed Item Report")}
                             </h2>
 
                             {item && (
@@ -648,6 +651,7 @@ export default function AdminDashboardPage() {
                         )}
 
                         {/* Match Score Breakdown */}
+                        {item && (
                         <div className="rounded-xl bg-[#141B17] border border-[#242D26] px-3.5 py-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
@@ -772,6 +776,7 @@ export default function AdminDashboardPage() {
                             </div>
                           )}
                         </div>
+                        )}
                       </div>
 
                       {/* Bottom Footer: Direct Actions or Status */}
@@ -837,23 +842,24 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <QrCodeModal
-          isOpen={Boolean(qrModalItem)}
-          onClose={() => setQrModalItem(null)}
-          item={qrModalItem}
-        />
-
-        {chatModalClaim && token && (
-          <AnonymousChatModal
-            isOpen={Boolean(chatModalClaim)}
-            onClose={() => setChatModalClaim(null)}
-            claimId={chatModalClaim.id}
-            itemTitle={chatModalClaim.title}
-            token={token}
-            currentUserRole="admin"
-          />
-        )}
       </main>
+
+      <QrCodeModal
+        isOpen={Boolean(qrModalItem)}
+        onClose={() => setQrModalItem(null)}
+        item={qrModalItem}
+      />
+
+      {chatModalClaim && token && (
+        <AnonymousChatModal
+          isOpen={Boolean(chatModalClaim)}
+          onClose={() => setChatModalClaim(null)}
+          claimId={chatModalClaim.id}
+          itemTitle={chatModalClaim.title}
+          token={token}
+          currentUserRole="admin"
+        />
+      )}
 
       {/* Review Decision Modal */}
       {selectedClaim && actionType && (
