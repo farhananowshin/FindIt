@@ -39,9 +39,9 @@ const PROPOSAL_FEATURES = [
   },
   {
     num: 4,
-    title: "AI-Powered Multimodal Matching",
-    desc: "The system analyzes image (OpenCLIP ViT-B-32), text (Sentence Transformers), location, time, and item attributes to identify and rank potential matches.",
-    section: "Module 4: Neural Matching Core",
+    title: "Photo & Text Item Matching",
+    desc: "Compares uploaded photos (OpenCLIP ViT-B/32), item descriptions (Sentence-BERT), Sylhet location, time gap, and brand/color details to rank likely matches.",
+    section: "Module 4: Multimodal Matching",
     status: "Completed",
   },
   {
@@ -92,12 +92,12 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#171A18]/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-4xl bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden flex flex-col max-h-[92vh] text-[#F3F4EF]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#383E39] bg-[#1E2320]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#383E39] bg-[#1D2622]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-2xl">
+            <div className="p-2.5 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl">
               <FileText className="w-5 h-5" />
             </div>
             <div>
@@ -123,7 +123,7 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
         </div>
 
         {/* System Architecture Metadata Card */}
-        <div className="px-6 py-4 bg-[#171A18] border-b border-[#383E39]">
+        <div className="px-6 py-4 bg-[#151C19] border-b border-[#383E39]">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <span className="text-[10px] uppercase font-bold tracking-wider text-[#45B58A] block">
@@ -139,28 +139,44 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
 
             <div className="flex flex-wrap items-center gap-4 text-xs text-[#A9B0AA] bg-[#252B27] p-3 rounded-2xl border border-[#383E39]">
               <div>
-                <span className="text-[10px] text-[#A9B0AA] block font-semibold">Lead Developer</span>
-                <strong className="text-[#F3F4EF] text-xs">Farhana Nowshin</strong>
-                <div className="flex items-center gap-2 mt-0.5 text-[11px]">
-                  <a
-                    href="https://github.com/farhananowshin"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#45B58A] hover:underline font-semibold flex items-center gap-0.5"
-                  >
-                    GitHub
-                    <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
-                  <span className="text-[#383E39]">&bull;</span>
-                  <a
-                    href="https://www.linkedin.com/in/farhana-nowshin-b36413298/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#45B58A] hover:underline font-semibold flex items-center gap-0.5"
-                  >
-                    LinkedIn
-                    <ExternalLink className="w-2.5 h-2.5" />
-                  </a>
+                <span className="text-[10px] text-[#A9B0AA] block font-semibold">Developers</span>
+                <div className="space-y-1.5 mt-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-[#F3F4EF] text-xs">Farhana Nowshin</strong>
+                    <span className="text-[#383E39]">&bull;</span>
+                    <a
+                      href="https://github.com/farhananowshin"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#45B58A] hover:underline font-semibold inline-flex items-center gap-0.5 text-[11px]"
+                    >
+                      GitHub
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                    <span className="text-[#383E39]">&bull;</span>
+                    <a
+                      href="https://www.linkedin.com/in/farhana-nowshin-b36413298/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#45B58A] hover:underline font-semibold inline-flex items-center gap-0.5 text-[11px]"
+                    >
+                      LinkedIn
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <strong className="text-[#F3F4EF] text-xs">Adrita Chakraborty</strong>
+                    <span className="text-[#383E39]">&bull;</span>
+                    <a
+                      href="https://github.com/24-adrita"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#45B58A] hover:underline font-semibold inline-flex items-center gap-0.5 text-[11px]"
+                    >
+                      GitHub
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
+                  </div>
                 </div>
               </div>
               <div className="h-8 w-px bg-[#383E39] hidden sm:block" />
@@ -190,7 +206,7 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
             {PROPOSAL_FEATURES.map((feat) => (
               <div
                 key={feat.num}
-                className="p-4 rounded-2xl border border-[#383E39] bg-[#171A18] hover:border-[#45B58A]/50 transition space-y-2 flex flex-col justify-between"
+                className="p-4 rounded-2xl border border-[#383E39] bg-[#151C19] hover:border-[#45B58A]/50 transition space-y-2 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -219,25 +235,25 @@ export default function ProposalModal({ isOpen, onClose }: ProposalModalProps) {
             ))}
           </div>
 
-          {/* Multimodal Formula Box (Section 7) */}
-          <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39] space-y-2">
+          {/* Multimodal Formula Box */}
+          <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39] space-y-2">
             <span className="text-xs font-bold text-[#F3F4EF] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-[#45B58A]" />
-              Proposal Section 7: Multimodal Weighted Formula
+              5-Factor Weighted Matching Formula
             </span>
             <div className="bg-[#252B27] p-3 rounded-xl border border-[#383E39] font-mono text-xs text-[#45B58A] text-center font-bold">
               Match Score = w₁·S_image + w₂·S_text + w₃·S_location + w₄·S_time + w₅·S_attributes
             </div>
             <p className="text-xs text-[#A9B0AA] leading-relaxed">
-              Weights (initially 0.40, 0.25, 0.15, 0.10, 0.10) sum to 1.0. Evaluated against 350 benchmark item pairs with empirical Information Retrieval metrics (P@k, R@k, MRR = 1.0000).
+              Default weights (0.20, 0.30, 0.15, 0.15, 0.20) sum to 1.0 and re-normalize automatically when a photo or timestamp is missing. Evaluated on a 500-item Open Images V7 benchmark (MRR 0.986 on full-gallery hard retrieval) and real-world multi-angle photo pairs.
             </p>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#383E39] bg-[#1E2320] flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-[#383E39] bg-[#1D2622] flex items-center justify-between">
           <span className="text-xs text-[#A9B0AA]">
-            CSE 300 Project Proposal &bull; Metropolitan University
+            FindIt &bull; Explainable Lost &amp; Found Platform
           </span>
           <button
             onClick={onClose}

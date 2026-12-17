@@ -32,12 +32,12 @@ interface WeightsModalProps {
 export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
   const [activeTab, setActiveTab] = useState<"tune" | "specs">("tune");
 
-  // Dynamic Weights State (percentages 0-100)
-  const [visualWeight, setVisualWeight] = useState(40);
-  const [textualWeight, setTextualWeight] = useState(25);
+  // Dynamic Weights State (percentages 0-100, matches ai-service defaults)
+  const [visualWeight, setVisualWeight] = useState(20);
+  const [textualWeight, setTextualWeight] = useState(30);
   const [locationWeight, setLocationWeight] = useState(15);
-  const [timeWeight, setTimeWeight] = useState(10);
-  const [attributeWeight, setAttributeWeight] = useState(10);
+  const [timeWeight, setTimeWeight] = useState(15);
+  const [attributeWeight, setAttributeWeight] = useState(20);
 
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
@@ -104,7 +104,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
         time: timeWeight / 100,
         attribute: attributeWeight / 100,
       });
-      setStatusMessage({ text: "Multimodal AI weights successfully tuned in real-time!", type: "success" });
+      setStatusMessage({ text: "Matching weights updated.", type: "success" });
       refreshTelemetry();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to update weights.";
@@ -119,12 +119,12 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
     setStatusMessage(null);
     try {
       await resetAIWeights();
-      setVisualWeight(40);
-      setTextualWeight(25);
+      setVisualWeight(20);
+      setTextualWeight(30);
       setLocationWeight(15);
-      setTimeWeight(10);
-      setAttributeWeight(10);
-      setStatusMessage({ text: "Weights restored to academic default baseline (40/25/15/10/10).", type: "success" });
+      setTimeWeight(15);
+      setAttributeWeight(20);
+      setStatusMessage({ text: "Weights restored to default (20 / 30 / 15 / 15 / 20).", type: "success" });
       refreshTelemetry();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Failed to reset weights.";
@@ -137,34 +137,34 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
   const weightsSpec = [
     {
       factor: "Visual Similarity (W_img)",
-      weight: "0.40 (40%)",
+      weight: "0.20 (20%)",
       icon: ImageIcon,
-      model: "OpenCLIP ViT-B/32",
+      model: "Photo Feature Matching (OpenCLIP ViT-B/32)",
       description:
         "Cosine similarity between normalized image embedding vectors. Evaluates shape, texture, color patterns, and visual appearance.",
       fallback: "When no image is provided, weights dynamically re-normalize to text and attributes.",
     },
     {
       factor: "Semantic Description (W_txt)",
-      weight: "0.25 (25%)",
+      weight: "0.30 (30%)",
       icon: FileText,
-      model: "all-MiniLM-L6-v2 (Sentence Transformers)",
+      model: "Text Meaning Matching (all-MiniLM-L6-v2)",
       description:
         "Dense semantic vector similarity across titles, descriptions, and distinctive notes. Captures synonyms (e.g. 'rucksack' ≈ 'backpack').",
-      fallback: "Zero-shot text-only fallback.",
+      fallback: "Text-only fallback when photos are missing.",
     },
     {
-      factor: "Spatiotemporal Location (W_loc)",
+      factor: "Location Proximity (W_loc)",
       weight: "0.15 (15%)",
       icon: MapPin,
-      model: "Sylhet Geographic Zone & Landmark Proximity",
+      model: "Sylhet Area & Landmark Proximity",
       description:
-        "Proximity between the reported lost location and found location across Sylhet metropolitan hubs.",
-      fallback: "Zone-level match score.",
+        "Checks how close the lost and found locations are across Sylhet neighborhoods.",
+      fallback: "Area-level match score.",
     },
     {
       factor: "Time Proximity (W_time)",
-      weight: "0.10 (10%)",
+      weight: "0.15 (15%)",
       icon: Clock,
       model: "Exponential Time-Decay Function",
       description:
@@ -173,7 +173,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
     },
     {
       factor: "Attributes & Brand (W_attr)",
-      weight: "0.10 (10%)",
+      weight: "0.20 (20%)",
       icon: Tag,
       model: "Exact / Fuzzy Categorical Overlap",
       description:
@@ -183,20 +183,20 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171A18]/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden flex flex-col max-h-[92vh] text-[#F3F4EF]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#383E39] bg-[#1E2320]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#383E39] bg-[#1D2622]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-2xl">
+            <div className="p-2.5 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-[#F3F4EF]">
-                Multimodal AI Weighting & Tuning Console
+                How Matching Works
               </h3>
               <p className="text-xs text-[#A9B0AA]">
-                Dynamic Weight Fine-Tuning &bull; In-Memory LRU Cache &bull; Explainable Breakdown
+                Adjust how photo, text, location, time, and details affect match scores
               </p>
             </div>
           </div>
@@ -209,7 +209,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
         </div>
 
         {/* Tab Selector */}
-        <div className="flex border-b border-[#383E39] bg-[#171A18] px-6 pt-2">
+        <div className="flex border-b border-[#383E39] bg-[#151C19] px-6 pt-2">
           <button
             onClick={() => setActiveTab("tune")}
             className={`pb-2.5 px-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center gap-2 ${
@@ -252,7 +252,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
           {activeTab === "tune" ? (
             <div className="space-y-4">
               {/* Formula & Sum Badge */}
-              <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-semibold uppercase text-[#45B58A] block">
                     Active Formula
@@ -273,7 +273,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
               </div>
 
               {/* Sliders */}
-              <div className="space-y-3.5 p-4 rounded-2xl bg-[#171A18] border border-[#383E39]">
+              <div className="space-y-3.5 p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
                 {/* Visual */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
@@ -376,7 +376,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   type="button"
                   onClick={handleResetBaseline}
                   disabled={isLoading}
-                  className="px-3.5 py-2 text-xs font-bold text-[#A9B0AA] hover:text-[#F3F4EF] bg-[#171A18] hover:bg-[#1E2320] border border-[#383E39] rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 text-xs font-bold text-[#A9B0AA] hover:text-[#F3F4EF] bg-[#151C19] hover:bg-[#1D2622] border border-[#383E39] rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to Baseline</span>
@@ -386,7 +386,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   type="button"
                   onClick={handleApplyTuning}
                   disabled={isLoading || !isNormalized}
-                  className="px-4 py-2 text-xs font-bold text-[#171A18] bg-[#45B58A] hover:bg-[#45B58A]/90 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                  className="px-4 py-2 text-xs font-bold text-[#151C19] bg-[#45B58A] hover:bg-[#45B58A]/90 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
                 >
                   {isLoading ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -399,7 +399,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
 
               {/* Cache & Architecture Telemetry Box */}
               {telemetry && (
-                <div className="p-3.5 rounded-2xl bg-[#171A18] border border-[#383E39] text-xs text-[#A9B0AA] space-y-2">
+                <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#383E39] text-xs text-[#A9B0AA] space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-[#F3F4EF] flex items-center gap-1.5">
                       <Cpu className="w-3.5 h-3.5 text-[#45B58A]" />
@@ -433,15 +433,15 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
           ) : (
             <div className="space-y-4">
               {/* Formula Display */}
-              <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39]">
+              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
                 <span className="text-[11px] font-semibold tracking-wider uppercase text-[#45B58A] block mb-1">
-                  Baseline Academic Formulation
+                  Default Scoring Formula
                 </span>
                 <code className="text-sm font-mono block text-[#45B58A]">
-                  Score = 0.40(S_img) + 0.25(S_txt) + 0.15(S_loc) + 0.10(S_time) + 0.10(S_attr)
+                  Score = 0.20(Photo) + 0.30(Text) + 0.15(Location) + 0.15(Time) + 0.20(Details)
                 </code>
                 <p className="text-xs text-[#A9B0AA] mt-2">
-                  Tested and validated on 350 ground-truth lost & found pairs in the Sylhet campus benchmark dataset.
+                  Used across FindIt to rank possible lost-and-found matches. If an item has no photo, its weight is redistributed to text and details.
                 </p>
               </div>
 
@@ -452,7 +452,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   return (
                     <div
                       key={index}
-                      className="p-3.5 rounded-2xl border border-[#383E39] bg-[#171A18] flex flex-col sm:flex-row sm:items-start gap-3"
+                      className="p-3.5 rounded-2xl border border-[#383E39] bg-[#151C19] flex flex-col sm:flex-row sm:items-start gap-3"
                     >
                       <div className="flex items-center gap-2 sm:gap-3 min-w-[200px]">
                         <div className="p-2 rounded-xl bg-[#252B27] border border-[#383E39] text-[#45B58A]">
@@ -477,10 +477,10 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
               </div>
 
               {/* Ethics / Verification Notice */}
-              <div className="p-3.5 rounded-2xl bg-[#171A18] border border-[#383E39] text-[#A9B0AA] flex items-start gap-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#383E39] text-[#A9B0AA] flex items-start gap-2.5">
                 <ShieldAlert className="w-5 h-5 text-[#45B58A] shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <span className="font-semibold text-[#F3F4EF]">Human-in-the-Loop Safeguard:</span>
+                  <span className="font-semibold text-[#F3F4EF]">Ownership Verification Safeguard:</span>
                   <p className="mt-0.5 leading-relaxed">
                     The AI system ranks candidates and explains why they match. By design,{" "}
                     <strong>the AI will NEVER automatically confirm ownership or release an item</strong>. Final release requires manual review by authorized verification administrators.
@@ -492,7 +492,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#383E39] bg-[#1E2320] flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-[#383E39] bg-[#1D2622] flex items-center justify-between">
           <span className="text-[11px] text-[#A9B0AA] flex items-center gap-1.5">
             <Database className="w-3.5 h-3.5 text-[#45B58A]" />
             MongoDB Vector Persistent Cache &bull; Resilient Fallbacks

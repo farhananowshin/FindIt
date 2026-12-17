@@ -26,6 +26,7 @@ import {
   Lock,
   ShieldCheck,
   Search,
+  ChevronDown,
 } from "lucide-react";
 
 export default function Home() {
@@ -52,34 +53,19 @@ export default function Home() {
   const [heroSearch, setHeroSearch] = useState("");
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
-  // Step-by-step AI matching simulation states for the live showcase card
-  const [isSimulatingScan, setIsSimulatingScan] = useState(false);
-  const [scanStep, setScanStep] = useState<number>(3); // 0: laser sweep, 1: visual match, 2: semantic match, 3: completed
-  const [visualProgress, setVisualProgress] = useState<number>(98.2);
-  const [semanticProgress, setSemanticProgress] = useState<number>(94.5);
-
-  const triggerLiveMatchSimulation = useCallback(() => {
-    if (isSimulatingScan) return;
-    setIsSimulatingScan(true);
-    setScanStep(0);
-    setVisualProgress(0);
-    setSemanticProgress(0);
-
-    setTimeout(() => {
-      setScanStep(1);
-      setVisualProgress(98.2);
-    }, 850);
-
-    setTimeout(() => {
-      setScanStep(2);
-      setSemanticProgress(94.5);
-    }, 1800);
-
-    setTimeout(() => {
-      setScanStep(3);
-      setIsSimulatingScan(false);
-    }, 2700);
-  }, [isSimulatingScan]);
+  // Open report form directly when navigated with ?report=lost or ?report=found
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const reportParam = params.get("report");
+    if (reportParam === "lost" || reportParam === "found") {
+      const timer = window.setTimeout(() => {
+        setReportFormType(reportParam);
+        setActiveTab("report");
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
 
   // Global Ctrl+K / Cmd+K listener to open Search modal
   useEffect(() => {
@@ -144,11 +130,8 @@ export default function Home() {
   const handleReportCreated = (newReport: StoredItemReport) => {
     setItems((prev) => [newReport, ...prev]);
     setIsLive(true);
-    // Switch to feed so user immediately sees their report!
-    setActiveTab("feed");
-    setTimeout(() => {
-      contentRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
+    // Keep ItemUploadForm mounted so user sees their confirmation receipt & match CTA
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const scrollToSection = (id: string) => {
@@ -191,7 +174,7 @@ export default function Home() {
 
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-[#F3F4EF] selection:bg-[#45B58A] selection:text-[#141715]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#F3F4EF] selection:bg-[#45B58A] selection:text-[#151C19]">
       {/* Navigation Header */}
       <Navbar
         onOpenWeights={() => setIsWeightsOpen(true)}
@@ -207,70 +190,83 @@ export default function Home() {
 
       {/* Hero Section: Centered, Focused Sylhet Lost & Found Network (Visible on Feed Tab) */}
       {activeTab === "feed" && (
-        <section className="relative min-h-[calc(100vh-4.5rem)] flex flex-col justify-center overflow-hidden py-16 lg:py-24 border-b border-[#2C342E] bg-transparent">
-          {/* Real Sylhet Cityscape Skyline Backdrop with Calm Ambient Glow (No mouse movement aura) */}
+        <section className="relative min-h-[580px] sm:min-h-[640px] lg:min-h-[calc(100vh-3.75rem)] flex flex-col justify-center overflow-hidden py-20 lg:py-24 bg-[#151C19]">
+          {/* Sylhet Cityscape Skyline Backdrop */}
           <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-            {/* Real Sylhet Cityscape Skyline - Clearer & brighter opacity */}
             <img
               src="/images/sylhet_city_hero.jpg"
               alt="Sylhet Keane Bridge Cityscape"
-              className="w-full h-full object-cover object-center opacity-65 transform scale-100 transition-opacity duration-700"
+              className="hero-backdrop-drift w-full h-full object-cover object-center opacity-70"
             />
-            
-            {/* Lighter, balanced gradient overlays (less muddy black, more vibrant visual flow) */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121513] via-[#121513]/40 to-[#121513]/25" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,#121513_85%)] opacity-60" />
-
-            {/* Central Emerald Radiant Ambient Glow - Gives life and eliminates flat heavy dark */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[750px] h-[450px] rounded-full bg-[#45B58A]/16 blur-[140px] pointer-events-none" />
-            <div className="absolute top-1/4 right-1/4 w-[420px] h-[420px] rounded-full bg-[#45B58A]/12 blur-[110px] pointer-events-none" />
-            <div className="absolute top-1/3 left-10 w-[360px] h-[360px] rounded-full bg-[#45B58A]/10 blur-[100px] pointer-events-none" />
+            {/* Center Radial Spotlight Scrim: keeps Keane Bridge visible while giving text 10/10 contrast */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_66%_56%_at_50%_50%,rgba(14,20,17,0.82)_0%,rgba(17,24,21,0.48)_58%,rgba(21,28,25,0.86)_100%)]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#151C19]/55 via-transparent to-[#151C19]" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[380px] rounded-full bg-[#45B58A]/12 blur-[130px]" />
           </div>
 
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-            {/* 1. Top Pill: Linear Staggered Blur Entrance & Shimmer */}
-            <div>
-              <div className="animate-linear-blur animation-delay-100 linear-shimmer-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1C221E]/90 text-[#45B58A] border border-[#313A33] hover:border-[#45B58A]/50 backdrop-blur-md shadow-sm transition-colors cursor-default">
+          <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+            <div className="hero-word-reveal">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#121916]/75 border border-white/[0.12] backdrop-blur-md text-[11px] font-semibold uppercase tracking-[0.14em] text-[#45B58A] shadow-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A] animate-pulse" />
                 <span>Sylhet Lost &amp; Found Network</span>
-              </div>
+              </span>
             </div>
 
-            {/* 2. Headline: Linear Blur Entrance + Trademark Flowing Light Shimmer */}
-            <h1 className="animate-linear-blur animation-delay-200 text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] select-none">
-              <span className="animate-headline-shimmer transition-transform duration-300 hover:scale-[1.02]">
-                Lost it?
-              </span>{" "}
-              <span className="relative inline-block">
-                <span className="animate-linear-text-shimmer font-black transition-transform duration-300 hover:scale-[1.03]">
+            <h1 className="font-auth-display text-5xl sm:text-6xl lg:text-[4.75rem] font-bold tracking-tight leading-[1.05] text-balance text-[#F3F4EF] select-none drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+              <span className="hero-word-reveal">Lost it?</span>{" "}
+              <span className="relative inline-block hero-findit-reveal group">
+                <span className="hero-findit-shimmer inline-block transition-transform duration-200 group-hover:-translate-y-0.5">
                   FindIt.
                 </span>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 210 14"
+                  fill="none"
+                  className="absolute left-0 -bottom-2 sm:-bottom-2.5 w-full h-3 sm:h-3.5 pointer-events-none drop-shadow-[0_2px_10px_rgba(69,181,138,0.45)]"
+                >
+                  <path
+                    d="M3 10.5C58 2.5 148 2 207 9.5"
+                    stroke="#45B58A"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    className="hero-findit-underline"
+                  />
+                </svg>
               </span>
             </h1>
 
-            {/* 3. Subtitle: Linear Staggered Blur Entrance */}
-            <p className="animate-linear-blur animation-delay-300 text-sm sm:text-base text-[#C4CBC5] max-w-lg mx-auto leading-relaxed">
-              Report lost or found items across Sylhet and get instant community matches.
+            <p className="text-base sm:text-[17px] text-[#D0D7D3] max-w-xl mx-auto leading-relaxed hero-sub-reveal drop-shadow-[0_1px_12px_rgba(0,0,0,0.5)]">
+              Report lost or found belongings across Sylhet and discover verified AI-assisted matches.
             </p>
 
-            {/* 4. Action Buttons: Linear Staggered Blur Entrance + Tactile Micro-Interactions */}
-            <div className="animate-linear-blur animation-delay-400 flex flex-wrap items-center justify-center gap-3.5 pt-4">
+            <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2 hero-cta-reveal">
               <button
                 type="button"
                 onClick={handleOpenFoundReport}
-                className="linear-btn-primary px-7 py-3.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer shadow-lg shadow-[#45B58A]/25"
+                className="linear-btn-primary px-7 py-3.5 rounded-xl text-[15px] cursor-pointer"
               >
                 Report Found Item
               </button>
               <button
                 type="button"
                 onClick={handleOpenLostReport}
-                className="linear-btn-secondary px-7 py-3.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer"
+                className="px-7 py-3.5 rounded-xl text-[15px] font-semibold text-[#F3F4EF] bg-[#151C19]/75 hover:bg-[#1D2622]/95 border border-white/[0.2] hover:border-[#45B58A]/55 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_16px_rgba(0,0,0,0.35)] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer"
               >
                 Report Lost Item
               </button>
             </div>
           </div>
+
+          {/* Subtle Bottom Scroll Cue */}
+          <button
+            type="button"
+            onClick={() => scrollToSection("how-it-works")}
+            aria-label="Scroll down to learn how it works"
+            className="hero-scroll-cue hidden sm:inline-flex items-center gap-1.5 absolute bottom-6 left-1/2 -translate-x-1/2 z-10 px-3 py-1.5 text-xs font-medium text-[#A9B0AA] hover:text-[#F3F4EF] transition cursor-pointer"
+          >
+            <span>Explore items</span>
+            <ChevronDown className="w-3.5 h-3.5 text-[#45B58A]" />
+          </button>
         </section>
       )}
 
@@ -286,7 +282,7 @@ export default function Home() {
       )}
 
       {/* Main Content Area */}
-      <main ref={contentRef} className="flex-1 pb-16 pt-8 bg-[#171A18]">
+      <main ref={contentRef} className="flex-1 pb-20 pt-10 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* Tab 1: Live Feed and Map */}
           {activeTab === "feed" && (
@@ -316,7 +312,7 @@ export default function Home() {
                 </h2>
                 <button
                   onClick={() => setActiveTab("feed")}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F3F4EF] bg-[#171A18] border border-[#383E39] hover:bg-[#252B27] transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F3F4EF] bg-[#151C19] border border-[#383E39] hover:bg-[#252B27] transition cursor-pointer"
                 >
                   &larr; Back to Items Feed
                 </button>
@@ -326,6 +322,12 @@ export default function Home() {
                 initialType={reportFormType}
                 onReportCreated={handleReportCreated}
                 onFindMatches={(item) => setSelectedLostItem(item)}
+                onBackToFeed={() => {
+                  setActiveTab("feed");
+                  setTimeout(() => {
+                    contentRef.current?.scrollIntoView({ behavior: "smooth" });
+                  }, 80);
+                }}
                 onRequireAuth={() => {
                   setAuthModalTab("login");
                   setAuthModalOpen(true);
@@ -349,7 +351,7 @@ export default function Home() {
                 </div>
                 <button
                   onClick={() => setActiveTab("feed")}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F3F4EF] bg-[#171A18] border border-[#383E39] hover:bg-[#252B27] transition cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#F3F4EF] bg-[#151C19] border border-[#383E39] hover:bg-[#252B27] transition cursor-pointer"
                 >
                   &larr; Back to Items Feed
                 </button>
@@ -394,6 +396,29 @@ export default function Home() {
         lostItem={selectedLostItem}
         isOpen={Boolean(selectedLostItem)}
         onClose={() => setSelectedLostItem(null)}
+        onClaimCandidate={(candidate) => {
+          const existing = items.find((it) => (it._id || it.id) === candidate.itemId);
+          const fallbackItem: StoredItemReport = {
+            id: candidate.itemId,
+            _id: candidate.itemId,
+            reportType: "found",
+            title: candidate.title,
+            category: candidate.category as StoredItemReport["category"],
+            brand: candidate.brand || "",
+            primaryColor: candidate.primaryColor || "",
+            secondaryColor: "",
+            campusLocation: candidate.campusZone,
+            specificLocation: candidate.specificLocation,
+            dateTime: candidate.dateTime,
+            description: candidate.explanation || "",
+            images: [],
+            imageUrls: candidate.imageUrls || [],
+            createdAt: candidate.dateTime,
+            status: "open",
+          };
+          setSelectedLostItem(null);
+          setClaimItem(existing || fallbackItem);
+        }}
       />
 
       {/* User Authentication Modal (Login / Register) */}

@@ -31,18 +31,17 @@ export default function HowItWorksModal({
     {
       id: 0,
       tab: "1. Snap & Post",
-      title: "Take a photo & tag your location",
+      title: "Add a photo & tag the Sylhet area",
       description:
-        "Lost or found something in Sylhet? Snap a picture, select the landmark, and publish in 30 seconds.",
-      // Clean, daylight visual card
+        "Lost or found something in Sylhet? Upload a picture, select the area, and post in seconds.",
       visual: (
-        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3">
+        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731] shadow-sm space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <Camera className="w-3.5 h-3.5 text-sky-500" />
+            <span className="font-semibold text-[#C4CBC5] flex items-center gap-1.5">
+              <Camera className="w-3.5 h-3.5 text-[#45B58A]" />
               New Report
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-200">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
               Lost Item
             </span>
           </div>
@@ -51,15 +50,15 @@ export default function HowItWorksModal({
             <img
               src="/images/sylhet_cng_wallet.jpg"
               alt="Wallet"
-              className="w-14 h-14 rounded-xl object-cover border border-slate-100 shadow-xs shrink-0"
+              className="w-14 h-14 rounded-xl object-cover border border-[#2B3731] shrink-0"
             />
             <div className="overflow-hidden space-y-0.5 text-left">
-              <p className="text-xs font-bold text-slate-900 truncate">Black Leather Wallet</p>
-              <p className="text-[11px] text-slate-500 flex items-center gap-1 truncate">
-                <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
-                Amberkhana CNG Stand
+              <p className="text-xs font-bold text-[#F3F4EF] truncate">Black Leather Wallet</p>
+              <p className="text-[11px] text-[#8F9E96] flex items-center gap-1 truncate">
+                <MapPin className="w-3 h-3 text-[#45B58A] shrink-0" />
+                Amberkhana Point
               </p>
-              <p className="text-[10px] text-emerald-600 font-semibold">Active &bull; Sylhet Network</p>
+              <p className="text-[10px] text-[#45B58A] font-semibold">Active · Sylhet</p>
             </div>
           </div>
         </div>
@@ -67,34 +66,33 @@ export default function HowItWorksModal({
     },
     {
       id: 1,
-      tab: "2. AI Match",
-      title: "AI scans & connects the reports",
+      tab: "2. Smart Match",
+      title: "FindIt compares photos & details",
       description:
-        "Our OpenCLIP vision and text matching algorithms automatically detect when lost and found reports match.",
-      // Clean, daylight visual card
+        "Lost and found listings with matching photos, descriptions, and nearby areas are ranked automatically.",
       visual: (
-        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3">
+        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731] shadow-sm space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-              AI Match Detection
+            <span className="font-semibold text-[#C4CBC5] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#45B58A]" />
+              Match Found
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              96.4% Match
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+              96% Match
             </span>
           </div>
 
           <div className="space-y-2 text-left">
-            <div className="flex justify-between text-[11px] text-slate-600">
-              <span>Image &amp; Description Similarity</span>
-              <span className="font-bold text-indigo-600">High Confidence</span>
+            <div className="flex justify-between text-[11px] text-[#9BA6A0]">
+              <span>Photo &amp; Description Similarity</span>
+              <span className="font-bold text-[#45B58A]">Strong Match</span>
             </div>
-            <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-sky-400 to-indigo-500 rounded-full w-[96%]" />
+            <div className="w-full h-2 bg-[#151C19] rounded-full overflow-hidden">
+              <div className="h-full bg-[#45B58A] rounded-full w-[96%]" />
             </div>
-            <p className="text-[11px] text-slate-500 flex items-center justify-between pt-1 border-t border-slate-100">
-              <span>Lost #402 &bull; Found #518</span>
-              <span className="text-emerald-600 font-bold">Instant Alert Sent ✓</span>
+            <p className="text-[11px] text-[#8F9E96] flex items-center justify-between pt-1 border-t border-[#2B3731]">
+              <span>Lost #402 · Found #518</span>
+              <span className="text-[#45B58A] font-semibold">Notification sent</span>
             </p>
           </div>
         </div>
@@ -103,29 +101,28 @@ export default function HowItWorksModal({
     {
       id: 2,
       tab: "3. Safe Return",
-      title: "Confirm ownership & get reunited",
+      title: "Verify ownership & recover safely",
       description:
-        "Claimants answer a private security proof check to ensure zero fraud. Handover happens safely at verified Sylhet hubs.",
-      // Clean, daylight visual card
+        "Claimants answer private verification details checked by staff before meeting at a safe Sylhet pickup spot.",
       visual: (
-        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-3 text-left">
+        <div className="w-full max-w-sm mx-auto p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731] shadow-sm space-y-3 text-left">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-slate-700 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="font-semibold text-[#C4CBC5] flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#45B58A]" />
               Ownership Verified
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-              Approved ✓
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+              Approved
             </span>
           </div>
 
-          <div className="space-y-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
-            <div className="flex items-center gap-1.5 text-slate-700 font-medium">
-              <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span>Secret Proof: Verified Details Confirmed</span>
+          <div className="space-y-1.5 p-2.5 rounded-xl bg-[#151C19] border border-[#2B3731] text-xs">
+            <div className="flex items-center gap-1.5 text-[#F3F4EF] font-medium">
+              <Lock className="w-3.5 h-3.5 text-[#45B58A] shrink-0" />
+              <span>Private verification details confirmed</span>
             </div>
-            <p className="text-[11px] text-emerald-700 font-semibold pl-5">
-              Ready for Handover &bull; Amberkhana Hub
+            <p className="text-[11px] text-[#45B58A] font-semibold pl-5">
+              Ready for handover · Zindabazar Point
             </p>
           </div>
         </div>
@@ -151,34 +148,48 @@ export default function HowItWorksModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden text-slate-900">
-        {/* Header: Clean, White, Airy */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-lg bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden text-[#F3F4EF]"
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
           <div>
-            <h3 className="text-base font-bold text-slate-900">How FindIt Works</h3>
-            <p className="text-xs text-slate-500">Simple 3-step recovery guide for Sylhet</p>
+            <h3 className="font-auth-display text-base font-bold text-[#F3F4EF]">
+              How FindIt Works
+            </h3>
+            <p className="text-xs text-[#8F9E96]">
+              Simple 3-step recovery guide for Sylhet
+            </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-white/[0.06] transition cursor-pointer"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Clean Segmented Track: 3 Light Tabs */}
+        {/* Tabs */}
         <div className="px-6 pt-5">
-          <div className="flex items-center gap-1 p-1 bg-slate-100/80 rounded-2xl border border-slate-200/60">
+          <div className="flex items-center gap-1 p-1 bg-[#151C19] rounded-xl border border-[#2B3731]">
             {steps.map((s, idx) => (
               <button
                 key={s.id}
+                type="button"
                 onClick={() => setActiveStep(idx)}
-                className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
+                className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
                   activeStep === idx
-                    ? "bg-white text-slate-900 shadow-xs border border-slate-200/60"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-[#45B58A] text-[#0B120E]"
+                    : "text-[#8F9E96] hover:text-[#F3F4EF]"
                 }`}
               >
                 {s.tab}
@@ -187,41 +198,37 @@ export default function HowItWorksModal({
           </div>
         </div>
 
-        {/* Stage: Visual Showcase Box */}
+        {/* Stage */}
         <div className="px-6 py-6 space-y-5 text-center">
-          {/* Visual Showcase Card */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100/80 flex items-center justify-center">
+          <div className="p-4 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center justify-center">
             {current.visual}
           </div>
 
-          {/* Clean 1-Line Explanation */}
-          <div className="space-y-1 max-w-sm mx-auto">
-            <h4 className="text-base font-bold text-slate-900">{current.title}</h4>
-            <p className="text-xs text-slate-500 leading-relaxed">{current.description}</p>
+          <div className="space-y-1.5 max-w-sm mx-auto">
+            <h4 className="text-base font-bold text-[#F3F4EF]">{current.title}</h4>
+            <p className="text-xs text-[#9BA6A0] leading-relaxed">{current.description}</p>
           </div>
         </div>
 
-        {/* Footer Controls: Calm & Pleasant */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between">
-          {/* Step dots */}
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-[#2B3731] bg-[#151C19] flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             {[0, 1, 2].map((i) => (
               <span
                 key={i}
                 className={`h-1.5 rounded-full transition-all duration-300 ${
-                  activeStep === i ? "w-5 bg-slate-900" : "w-1.5 bg-slate-300"
+                  activeStep === i ? "w-5 bg-[#45B58A]" : "w-1.5 bg-[#2B3731]"
                 }`}
               />
             ))}
           </div>
 
-          {/* Navigation Buttons */}
           <div className="flex items-center gap-2">
             {activeStep > 0 && (
               <button
                 type="button"
                 onClick={handlePrev}
-                className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg border border-[#2B3731] text-xs font-semibold text-[#C4CBC5] hover:bg-[#252B27] transition cursor-pointer"
               >
                 Back
               </button>
@@ -229,9 +236,9 @@ export default function HowItWorksModal({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#4EC497] text-[#0B120E] text-xs font-semibold transition cursor-pointer"
             >
-              <span>{activeStep === 2 ? "Got It, Explore Feed" : "Next Step"}</span>
+              <span>{activeStep === 2 ? "Explore Items" : "Next"}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

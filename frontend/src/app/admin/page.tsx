@@ -34,7 +34,7 @@ import AnonymousChatModal from "../../components/AnonymousChatModal";
 import { QrCode, MessageSquare, Printer } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { fetchAdminClaims, updateClaimStatus, fetchClaimAiExplanation, ClaimAiExplanationResponse } from "../../services/api";
-import { Claim, StoredItemReport, UserProfile, CAMPUS_LOCATIONS } from "../../types/item";
+import { Claim, StoredItemReport, UserProfile, CAMPUS_LOCATIONS, formatSylhetLocation } from "../../types/item";
 
 export default function AdminDashboardPage() {
   const { user, token, isLoading: authLoading } = useAuth();
@@ -88,10 +88,8 @@ export default function AdminDashboardPage() {
     setIsFetchingClaims(true);
     setError(null);
     try {
-      const result = await fetchAdminClaims(
-        token,
-        statusFilter === "all" ? undefined : statusFilter
-      );
+      // Fetch all claims so KPI counters remain accurate across tabs
+      const result = await fetchAdminClaims(token);
       setClaims(result.data || []);
     } catch (err: unknown) {
       const message =
@@ -102,35 +100,19 @@ export default function AdminDashboardPage() {
     } finally {
       setIsFetchingClaims(false);
     }
-  }, [token, user, statusFilter]);
+  }, [token, user]);
 
   useEffect(() => {
-    let isMounted = true;
     if (!authLoading && token && user?.role === "admin") {
-      fetchAdminClaims(token, statusFilter === "all" ? undefined : statusFilter)
-        .then((result) => {
-          if (isMounted) {
-            setClaims(result.data || []);
-          }
-        })
-        .catch((err: unknown) => {
-          if (isMounted) {
-            const message =
-              err instanceof Error
-                ? err.message
-                : "Failed to load administrative claim records.";
-            setError(message);
-          }
-        });
+      const timer = setTimeout(() => {
+        void loadClaims();
+      }, 0);
+      return () => clearTimeout(timer);
     }
-
-    return () => {
-      isMounted = false;
-    };
-  }, [authLoading, token, user, statusFilter]);
+  }, [authLoading, token, user, loadClaims]);
 
   const getLocationName = (locId: string) => {
-    return CAMPUS_LOCATIONS.find((l) => l.id === locId)?.name || locId;
+    return formatSylhetLocation(locId);
   };
 
   const formatDate = (dateStr?: string | null) => {
@@ -203,8 +185,9 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Filtered by search query
+  // Filtered by status tab and search query
   const filteredClaims = claims.filter((c) => {
+    if (statusFilter !== "all" && c.status !== statusFilter) return false;
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     const claimant = typeof c.claimantId === "object" ? c.claimantId : null;
@@ -230,7 +213,7 @@ export default function AdminDashboardPage() {
   const rejectedCount = claims.filter((c) => c.status === "rejected").length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#171A18] text-[#F3F4EF]">
+    <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF]">
       <Navbar onOpenAuth={() => setAuthModalOpen(true)} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -238,7 +221,7 @@ export default function AdminDashboardPage() {
         <div className="bg-[#252B27] rounded-3xl border border-[#383E39] p-5 sm:p-6 shadow-xl mb-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-2xl shrink-0">
+              <div className="p-3 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl shrink-0">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
@@ -257,15 +240,15 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="flex items-center gap-2.5 self-start md:self-center shrink-0">
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#171A18] border border-[#383E39] text-[11px] text-[#A9B0AA]">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#151C19] border border-[#383E39] text-[11px] text-[#A9B0AA]">
                 <ShieldAlert className="w-3.5 h-3.5 text-[#45B58A]" />
-                Human Verification Gate
+                Staff Verification
               </span>
               {user?.role === "admin" && (
                 <button
                   onClick={loadClaims}
                   disabled={isLoading}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#383E39] bg-[#171A18] hover:bg-[#383E39] text-xs font-semibold text-[#F3F4EF] transition shadow-xs disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#383E39] bg-[#151C19] hover:bg-[#383E39] text-xs font-semibold text-[#F3F4EF] transition shadow-xs disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 text-[#45B58A] ${isLoading ? "animate-spin" : ""}`} />
                   Refresh Claims
@@ -283,7 +266,7 @@ export default function AdminDashboardPage() {
                 <span className="text-xs text-[#A9B0AA] font-semibold block">Total Claims</span>
                 <span className="text-2xl font-black text-[#F3F4EF]">{claims.length}</span>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-[#171A18] border border-[#383E39] flex items-center justify-center text-[#45B58A]">
+              <div className="w-10 h-10 rounded-xl bg-[#151C19] border border-[#383E39] flex items-center justify-center text-[#45B58A]">
                 <ShieldCheck className="w-5 h-5" />
               </div>
             </div>
@@ -322,7 +305,7 @@ export default function AdminDashboardPage() {
 
         {/* Success Alert Banner */}
         {successBanner && (
-          <div className="mb-6 p-4 rounded-2xl bg-[#171A18] border border-[#45B58A]/40 text-[#45B58A] text-sm flex items-center justify-between animate-in fade-in slide-in-from-top-2">
+          <div className="mb-6 p-4 rounded-2xl bg-[#151C19] border border-[#45B58A]/40 text-[#45B58A] text-sm flex items-center justify-between animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-[#45B58A] shrink-0" />
               <span className="font-semibold">{successBanner}</span>
@@ -344,7 +327,7 @@ export default function AdminDashboardPage() {
           </div>
         ) : !user ? (
           <div className="bg-[#252B27] rounded-3xl border border-[#383E39] p-10 text-center shadow-xl text-[#F3F4EF]">
-            <div className="w-14 h-14 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-14 h-14 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Lock className="w-7 h-7" />
             </div>
             <h2 className="text-xl font-bold text-[#F3F4EF] mb-2">Administrator Sign-In Required</h2>
@@ -353,7 +336,7 @@ export default function AdminDashboardPage() {
             </p>
             <button
               onClick={() => setAuthModalOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#45B58A] hover:bg-[#3ca37c] text-[#171A18] font-bold text-sm shadow-sm transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] font-bold text-sm shadow-sm transition"
             >
               <Lock className="w-4 h-4" />
               Sign In to Administrator Console
@@ -366,13 +349,13 @@ export default function AdminDashboardPage() {
             </div>
             <h2 className="text-xl font-bold text-[#F3F4EF] mb-2">Access Denied: Administrator Privileges Required</h2>
             <p className="text-sm text-[#A9B0AA] max-w-md mx-auto mb-6">
-              Your account (<strong>{user.email}</strong>) has the <strong>citizen</strong> role. Ownership verification and administrative claim inspection are restricted to authorized city staff.
+              Your account (<strong>{user.email}</strong>) has the <strong>member</strong> role. Ownership verification is restricted to reviewing staff.
             </p>
             <Link
               href="/"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#171A18] border border-[#383E39] hover:bg-[#383E39] text-[#F3F4EF] font-bold text-sm shadow-sm transition"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#151C19] border border-[#383E39] hover:bg-[#383E39] text-[#F3F4EF] font-bold text-sm shadow-sm transition"
             >
-              Return to City Feed
+              Return to Feed
             </Link>
           </div>
         ) : (
@@ -388,7 +371,7 @@ export default function AdminDashboardPage() {
                     onClick={() => setStatusFilter(tab)}
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-bold capitalize transition flex items-center gap-1.5 shrink-0 ${
                       statusFilter === tab
-                        ? "bg-[#45B58A] text-[#171A18] shadow-sm font-bold"
+                        ? "bg-[#45B58A] text-[#151C19] shadow-sm font-bold"
                         : "text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39]"
                     }`}
                   >
@@ -397,8 +380,8 @@ export default function AdminDashboardPage() {
                       <span
                         className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
                           statusFilter === tab
-                            ? "bg-[#171A18] text-[#45B58A]"
-                            : "bg-[#171A18] text-[#A9B0AA] border border-[#383E39]"
+                            ? "bg-[#151C19] text-[#45B58A]"
+                            : "bg-[#151C19] text-[#A9B0AA] border border-[#383E39]"
                         }`}
                       >
                         {pendingCount}
@@ -416,7 +399,7 @@ export default function AdminDashboardPage() {
                   placeholder="Search by claimant, email, item..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#383E39] text-xs bg-[#171A18] text-[#F3F4EF] placeholder:text-[#A9B0AA]/50 focus:outline-none focus:border-[#45B58A] transition"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl border border-[#383E39] text-xs bg-[#151C19] text-[#F3F4EF] placeholder:text-[#A9B0AA]/50 focus:outline-none focus:border-[#45B58A] transition"
                 />
               </div>
             </div>
@@ -467,7 +450,7 @@ export default function AdminDashboardPage() {
                       style={{ animationDelay: `${(index % 8) * 50}ms` }} className="animate-linear-up linear-card-interactive rounded-3xl overflow-hidden text-[#F3F4EF]"
                     >
                       {/* Claim Header Bar */}
-                      <div className="px-6 py-3.5 bg-[#1E2320] border-b border-[#383E39] flex flex-wrap items-center justify-between gap-3">
+                      <div className="px-6 py-3.5 bg-[#1D2622] border-b border-[#383E39] flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
                           <span
                             className={`px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${
@@ -475,7 +458,7 @@ export default function AdminDashboardPage() {
                                 ? "bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30"
                                 : claim.status === "rejected"
                                 ? "bg-rose-950/40 text-rose-300 border border-rose-800/40"
-                                : "bg-[#171A18] text-[#F3F4EF] border border-[#383E39]"
+                                : "bg-[#151C19] text-[#F3F4EF] border border-[#383E39]"
                             }`}
                           >
                             {claim.status === "approved" ? (
@@ -494,17 +477,17 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div className="flex items-center gap-2 flex-wrap">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (item) setQrModalItem(item);
-                            }}
-                            className="px-2.5 py-1 rounded-xl bg-[#1E2721] hover:bg-[#28352D] text-[#D8E4DC] border border-[#38483D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                            title="Print intake QR sticker for this item"
-                          >
-                            <QrCode className="w-3.5 h-3.5 text-[#45B58A]" />
-                            <span>Print QR Tag</span>
-                          </button>
+                          {item && (
+                            <button
+                              type="button"
+                              onClick={() => setQrModalItem(item)}
+                              className="px-2.5 py-1 rounded-xl bg-[#1E2721] hover:bg-[#28352D] text-[#D8E4DC] border border-[#38483D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                              title="Print QR label for this item"
+                            >
+                              <QrCode className="w-3.5 h-3.5 text-[#45B58A]" />
+                              <span>Print QR Tag</span>
+                            </button>
+                          )}
 
                           <button
                             type="button"
@@ -532,7 +515,7 @@ export default function AdminDashboardPage() {
                         {/* Upper Grid: Claimant Profile & Item Information */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {/* Claimant Profile */}
-                          <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39]">
+                          <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA] block mb-2">
                               Claimant Profile
                             </span>
@@ -545,7 +528,7 @@ export default function AdminDashboardPage() {
                                 <div className="pl-6 space-y-0.5">
                                   <div>Email: <span className="font-medium text-[#F3F4EF]">{claimant.email}</span></div>
                                   {claimant.studentId && (
-                                    <div>National ID / Member ID: <span className="font-medium text-[#F3F4EF]">{claimant.studentId}</span></div>
+                                    <div>Member ID: <span className="font-medium text-[#F3F4EF]">{claimant.studentId}</span></div>
                                   )}
                                   {claimant.phone && (
                                     <div>Phone: <span className="font-medium text-[#F3F4EF]">{claimant.phone}</span></div>
@@ -558,7 +541,7 @@ export default function AdminDashboardPage() {
                           </div>
 
                           {/* Item Under Claim */}
-                          <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39]">
+                          <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
                             <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA] block mb-2">
                               Recovered Item
                             </span>
@@ -596,7 +579,7 @@ export default function AdminDashboardPage() {
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {/* Left: Finder's Confidential Record */}
-                            <div className="rounded-2xl border border-[#45B58A]/50 bg-[#171A18] p-4 space-y-2">
+                            <div className="rounded-2xl border border-[#45B58A]/50 bg-[#151C19] p-4 space-y-2">
                               <span className="text-xs font-bold text-[#45B58A] flex items-center gap-1.5">
                                 <Lock className="w-3.5 h-3.5 text-[#45B58A]" />
                                 Finder&apos;s Secret Detail
@@ -611,7 +594,7 @@ export default function AdminDashboardPage() {
                             </div>
 
                             {/* Right: Claimant's Secret Answer */}
-                            <div className="rounded-2xl border border-[#383E39] bg-[#171A18] p-4 space-y-2">
+                            <div className="rounded-2xl border border-[#383E39] bg-[#151C19] p-4 space-y-2">
                               <span className="text-xs font-bold text-[#F3F4EF] flex items-center gap-1.5">
                                 <KeyRound className="w-3.5 h-3.5 text-[#45B58A]" />
                                 Claimant&apos;s Answer
@@ -624,7 +607,7 @@ export default function AdminDashboardPage() {
 
                           {/* Claimant Proof Details */}
                           {claim.proofDetails && (
-                            <div className="mt-3 p-3 rounded-2xl bg-[#171A18] border border-[#383E39]">
+                            <div className="mt-3 p-3 rounded-2xl bg-[#151C19] border border-[#383E39]">
                               <span className="text-xs font-bold text-[#F3F4EF] block mb-1.5">
                                 Physical Proof Description:
                               </span>
@@ -635,13 +618,18 @@ export default function AdminDashboardPage() {
                           )}
 
                           {/* AI Match Score (Compact) */}
-                          <div className="mt-3 p-3 rounded-2xl bg-[#171A18] border border-[#383E39]">
+                          <div className="mt-3 p-3 rounded-2xl bg-[#151C19] border border-[#383E39]">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <Sparkles className="w-4 h-4 text-[#45B58A]" />
                                 <span className="text-xs font-bold text-[#F3F4EF]">
                                   AI Match Score
                                 </span>
+                                {aiExplanations[claimId] && (
+                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+                                    {aiExplanations[claimId]!.matchScore}%
+                                  </span>
+                                )}
                               </div>
 
                               <button
@@ -726,7 +714,7 @@ export default function AdminDashboardPage() {
                                                     {f.score !== null ? `${f.score}%` : "N/A"}
                                                   </span>
                                                 </div>
-                                                <div className="w-full bg-[#171A18] h-1.5 rounded-full overflow-hidden">
+                                                <div className="w-full bg-[#151C19] h-1.5 rounded-full overflow-hidden">
                                                   <div
                                                     className="h-full bg-[#45B58A] transition-all"
                                                     style={{ width: `${f.score || 0}%` }}
@@ -794,7 +782,7 @@ export default function AdminDashboardPage() {
                         {/* Admin Decision Bar */}
                         <div className="pt-4 border-t border-[#383E39]">
                           {claim.status === "pending" ? (
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#171A18] p-4 rounded-2xl border border-[#383E39]">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#151C19] p-4 rounded-2xl border border-[#383E39]">
                               <div className="text-xs text-[#A9B0AA]">
                                 <strong className="text-[#F3F4EF] block mb-0.5">Decision Required</strong>
                                 <span>Compare the intake record against the claimant proof to verify ownership.</span>
@@ -812,9 +800,9 @@ export default function AdminDashboardPage() {
                                 <button
                                   type="button"
                                   onClick={() => openActionModal(claim, "approve")}
-                                  className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3ca37c] text-[#171A18] text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md"
+                                  className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md"
                                 >
-                                  <Check className="w-4 h-4 text-[#171A18]" />
+                                  <Check className="w-4 h-4 text-[#151C19]" />
                                   Approve Ownership
                                 </button>
                               </div>
@@ -822,7 +810,7 @@ export default function AdminDashboardPage() {
                           ) : (
                             /* Already Reviewed */
                             <div
-                              className={`p-4 rounded-2xl text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#171A18] border ${
+                              className={`p-4 rounded-2xl text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-[#151C19] border ${
                                 claim.status === "approved"
                                   ? "border-[#45B58A]/40 text-[#45B58A]"
                                   : "border-rose-900/40 text-rose-300"
@@ -884,12 +872,12 @@ export default function AdminDashboardPage() {
 
       {/* Confirmation & Review Notes Modal */}
       {selectedClaim && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#171A18]/80 backdrop-blur-md animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md animate-in fade-in duration-150">
           <div className="bg-[#252B27] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#383E39] space-y-4 animate-in zoom-in-95 text-[#F3F4EF]">
             <div className="flex items-center justify-between pb-3 border-b border-[#383E39]">
               <div className="flex items-center gap-2">
                 {actionType === "approve" ? (
-                  <div className="p-2 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-xl">
+                  <div className="p-2 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-xl">
                     <CheckCircle2 className="w-5 h-5" />
                   </div>
                 ) : (
@@ -937,7 +925,7 @@ export default function AdminDashboardPage() {
                 value={actionNotes}
                 onChange={(e) => setActionNotes(e.target.value)}
                 placeholder="Enter pickup details, desk hours, or rejection reason..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-xs text-[#F3F4EF] placeholder:text-[#A9B0AA]/50 focus:outline-none focus:border-[#45B58A] leading-relaxed"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-xs text-[#F3F4EF] placeholder:text-[#A9B0AA]/50 focus:outline-none focus:border-[#45B58A] leading-relaxed"
               />
               <span className="text-[10px] text-[#A9B0AA] block mt-1">
                 These notes will be visible to the claimant in their &ldquo;My Claims&rdquo; dashboard.
@@ -959,7 +947,7 @@ export default function AdminDashboardPage() {
                 disabled={isSubmittingAction || !actionNotes.trim()}
                 className={`px-5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 disabled:opacity-50 ${
                   actionType === "approve"
-                    ? "bg-[#45B58A] hover:bg-[#3ca37c] text-[#171A18] shadow-md"
+                    ? "bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] shadow-md"
                     : "bg-rose-700 hover:bg-rose-800 text-white shadow-sm"
                 }`}
               >

@@ -25,6 +25,7 @@ import {
   ITEM_CATEGORIES,
   COMMON_COLORS,
   StoredItemReport,
+  formatSylhetLocation,
 } from "../types/item";
 import { submitItemReport, generateVerificationChallenges } from "../services/api";
 import { useAuth } from "../context/AuthContext";
@@ -101,10 +102,10 @@ export default function ItemUploadForm({
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [serverError, setServerError] = useState<string | null>(null);
 
-  // Synthesize AI-Powered Verification Challenges via Groq LLM / Security Engine
+  // Suggest verification questions
   const handleGenerateChallenges = async () => {
     if (!title.trim() && !description.trim()) {
-      setUploadError("Please enter an item title or description first so AI can analyze it.");
+      setUploadError("Please enter an item title or description first.");
       return;
     }
     setIsGeneratingChallenge(true);
@@ -121,8 +122,8 @@ export default function ItemUploadForm({
         setChallengeSuggestions(res.challenges);
         setChallengeSource(res.source);
       }
-    } catch (err: unknown) {
-      console.warn("Failed to generate challenge questions:", err);
+    } catch {
+      setUploadError("Could not suggest questions right now. You can type your own below.");
     } finally {
       setIsGeneratingChallenge(false);
     }
@@ -220,27 +221,33 @@ export default function ItemUploadForm({
     }
 
     if (!description.trim()) {
-      errors.description = "Please provide a detailed description to assist multimodal matching.";
+      errors.description = "Please add a short description of the item.";
     } else if (description.trim().length < 15) {
-      errors.description = "Description should be at least 15 characters for accurate S-BERT embeddings.";
+      errors.description = "Please write at least 15 characters to help match your item.";
     }
 
     if (!specificLocation.trim()) {
-      errors.specificLocation = "Please specify a room, desk, landmark, or specific spot.";
+      errors.specificLocation = "Please enter the spot or landmark where it was seen.";
     }
 
     if (!reporterName.trim()) {
-      errors.reporterName = "Please provide your name.";
+      errors.reporterName = "Please enter your name.";
     }
 
     if (!contactEmail.trim()) {
-      errors.contactEmail = "Please provide your contact email.";
+      errors.contactEmail = "Please enter your email.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
       errors.contactEmail = "Please enter a valid email address.";
     }
 
     setFormErrors(errors);
-    return Object.keys(errors).length === 0;
+    const firstKey = Object.keys(errors)[0];
+    if (firstKey) {
+      const el = document.getElementById(firstKey);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    return true;
   };
 
   // Form Submission
@@ -248,16 +255,11 @@ export default function ItemUploadForm({
     e.preventDefault();
 
     if (!validateForm()) {
-      const firstError = Object.keys(formErrors)[0];
-      if (firstError) {
-        const el = document.getElementById(firstError);
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
       return;
     }
 
     if (!token) {
-      setServerError("Authentication required: Please log in or register your account before submitting an item report.");
+      setServerError("Please sign in first before submitting a report.");
       if (onRequireAuth) {
         onRequireAuth();
       }
@@ -268,7 +270,7 @@ export default function ItemUploadForm({
     setServerError(null);
 
     try {
-      setSubmissionStep("Preparing multimodal payload & images...");
+      setSubmissionStep("Preparing report...");
       const formData = new FormData();
       formData.append("type", reportType);
       formData.append("title", title.trim());
@@ -296,8 +298,8 @@ export default function ItemUploadForm({
 
       setSubmissionStep(
         images.length > 0
-          ? `Uploading ${images.length} photo(s) & indexing in MongoDB...`
-          : "Indexing report in MongoDB..."
+          ? `Uploading ${images.length} photo(s) & saving report...`
+          : "Saving your report..."
       );
 
       // Submit to Express REST backend (POST /api/items) with JWT token
@@ -327,7 +329,7 @@ export default function ItemUploadForm({
       const message =
         err instanceof Error
           ? err.message
-          : "Could not connect to the backend server. Please verify Express is running on port 5000 and MongoDB is active.";
+          : "Could not submit your report right now. Please try again.";
       setServerError(message);
     }
   };
@@ -348,9 +350,9 @@ export default function ItemUploadForm({
   // Theme accents
   const isLost = reportType === "lost";
   const theme = {
-    badge: isLost ? "bg-[#171A18] text-[#F3F4EF] border-[#383E39]" : "bg-[#45B58A]/15 text-[#45B58A] border-[#45B58A]/30",
+    badge: isLost ? "bg-[#151C19] text-[#F3F4EF] border-[#383E39]" : "bg-[#45B58A]/15 text-[#45B58A] border-[#45B58A]/30",
     ringFocus: "focus:ring-1 focus:ring-[#45B58A] focus:border-[#45B58A]",
-    buttonPrimary: "bg-[#45B58A] hover:bg-[#3ca37c] text-[#171A18] font-bold shadow-md",
+    buttonPrimary: "bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] font-bold shadow-md",
   };
 
   return (
@@ -359,7 +361,7 @@ export default function ItemUploadForm({
       {submittedReport && (
         <div className="mb-8 p-6 sm:p-8 rounded-3xl bg-[#252B27] border border-[#45B58A] shadow-xl animate-in fade-in zoom-in-95 duration-200">
           <div className="flex items-start gap-4">
-            <div className="p-3 bg-[#171A18] text-[#45B58A] border border-[#383E39] rounded-2xl">
+            <div className="p-3 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <div className="flex-1">
@@ -374,13 +376,13 @@ export default function ItemUploadForm({
                 </div>
                 <div className="text-right">
                   <span className="text-xs text-[#A9B0AA] block">System Tracking Code</span>
-                  <span className="text-sm font-mono font-bold text-[#45B58A] bg-[#171A18] px-2.5 py-1 rounded-md border border-[#383E39]">
+                  <span className="text-sm font-mono font-bold text-[#45B58A] bg-[#151C19] px-2.5 py-1 rounded-md border border-[#383E39]">
                     {submittedReport.id}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-4 p-4 rounded-xl bg-[#171A18] border border-[#383E39] grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              <div className="mt-4 p-4 rounded-xl bg-[#151C19] border border-[#383E39] grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                 <div>
                   <span className="text-xs text-[#A9B0AA] block font-medium">Item Title</span>
                   <p className="font-semibold text-[#F3F4EF]">{submittedReport.title}</p>
@@ -392,23 +394,22 @@ export default function ItemUploadForm({
                   </p>
                 </div>
                 <div>
-                  <span className="text-xs text-[#A9B0AA] block font-medium">Sylhet Location Hub</span>
+                  <span className="text-xs text-[#A9B0AA] block font-medium">Area in Sylhet</span>
                   <p className="font-semibold text-[#F3F4EF]">
-                    {CAMPUS_LOCATIONS.find((l) => l.id === submittedReport.campusLocation)?.name ||
-                      submittedReport.campusLocation}
+                    {formatSylhetLocation(submittedReport.campusLocation)}
                   </p>
                 </div>
               </div>
 
-              {/* Multimodal embeddings preview */}
-              <div className="mt-4 p-3.5 rounded-xl bg-[#171A18] border border-[#383E39] text-xs text-[#A9B0AA] flex items-start gap-2.5">
+              {/* Matching ready note */}
+              <div className="mt-4 p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] text-xs text-[#A9B0AA] flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold text-[#F3F4EF]">AI Multimodal Pipeline Status:</span>
+                  <span className="font-semibold text-[#F3F4EF]">Ready for matching</span>
                   <p className="mt-0.5 text-[#A9B0AA]">
                     {submittedReport.images.length > 0
-                      ? `Successfully extracted visual and textual features from ${submittedReport.images.length} photo(s) & item description for automatic matching.`
-                      : "No photos provided. Activated zero-shot text-only semantic matching pipeline (re-weighted to text description + attributes)."}
+                      ? `Your report and ${submittedReport.images.length} photo(s) are saved and ready for automatic matching.`
+                      : "Your report is saved. Even without a photo, your description and item details will be used for matching."}
                   </p>
                 </div>
               </div>
@@ -419,27 +420,38 @@ export default function ItemUploadForm({
                   <button
                     type="button"
                     onClick={() => onFindMatches(submittedReport)}
-                    className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#171A18] bg-[#45B58A] hover:bg-[#3ca37c] font-bold shadow-md transition inline-flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#151C19] bg-[#45B58A] hover:bg-[#3CA37C] font-bold shadow-md transition inline-flex items-center gap-2 cursor-pointer"
                   >
-                    <Sparkles className="w-4 h-4 text-[#171A18]" />
-                    <span>Run Instant AI Match</span>
+                    <Sparkles className="w-4 h-4 text-[#151C19]" />
+                    <span>Find Matching Items</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#A9B0AA] bg-[#171A18] border border-[#383E39] hover:text-[#F3F4EF] hover:bg-[#383E39] transition cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#A9B0AA] bg-[#151C19] border border-[#383E39] hover:text-[#F3F4EF] hover:bg-[#383E39] transition cursor-pointer"
                 >
                   Submit Another Report
                 </button>
-                <a
-                  href="#recent-items"
-                  className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#171A18] bg-[#45B58A] hover:bg-[#3ca37c] font-bold shadow-md transition inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  View Sylhet Feed
-                  <ArrowRight className="w-4 h-4" />
-                </a>
+                {onBackToFeed ? (
+                  <button
+                    type="button"
+                    onClick={onBackToFeed}
+                    className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#151C19] bg-[#45B58A] hover:bg-[#3CA37C] font-bold shadow-md transition inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    View Sylhet Feed
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <a
+                    href="#recent-items"
+                    className="px-5 py-2.5 rounded-xl font-medium text-sm text-[#151C19] bg-[#45B58A] hover:bg-[#3CA37C] font-bold shadow-md transition inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    View Sylhet Feed
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -449,7 +461,7 @@ export default function ItemUploadForm({
       {/* Main Upload Form Container */}
       <div className="bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden text-[#F3F4EF]">
         {/* Banner with Back Navigation & Lost vs Found Toggle */}
-        <div className="p-6 sm:p-8 bg-[#1E2320] border-b border-[#383E39] text-[#F3F4EF]">
+        <div className="p-6 sm:p-8 bg-[#1D2622] border-b border-[#383E39] text-[#F3F4EF]">
           {onBackToFeed && (
             <div className="mb-4">
               <button
@@ -463,22 +475,22 @@ export default function ItemUploadForm({
           )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#171A18] text-[#45B58A] border border-[#383E39]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#151C19] text-[#45B58A] border border-[#383E39]">
                 <Sparkles className="w-3.5 h-3.5" />
-                Sylhet Multimodal AI Intake
+                Sylhet Lost &amp; Found Report
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2 text-[#F3F4EF]">
                 {isLost ? "Report a Lost Item" : "Report a Found Item"}
               </h2>
               <p className="text-sm text-[#A9B0AA] mt-1 max-w-xl">
                 {isLost
-                  ? "Describe what you lost. Our multimodal AI compares your photos and descriptions against all found items across Sylhet."
-                  : "Found something in Sylhet? Register it here to help the rightful owner find and safely claim it."}
+                  ? "Describe what you lost. FindIt compares your photos and details against found items across Sylhet."
+                  : "Found something in Sylhet? Post it here so the rightful owner can safely claim it."}
               </p>
             </div>
 
             {/* Type Switcher Buttons */}
-            <div className="bg-[#171A18] p-1.5 rounded-2xl flex items-center border border-[#383E39] self-start sm:self-center">
+            <div className="bg-[#151C19] p-1.5 rounded-2xl flex items-center border border-[#383E39] self-start sm:self-center">
               <button
                 type="button"
                 onClick={() => {
@@ -501,7 +513,7 @@ export default function ItemUploadForm({
                 }}
                 className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   !isLost
-                    ? "bg-[#45B58A] text-[#171A18] shadow-sm font-bold"
+                    ? "bg-[#45B58A] text-[#151C19] shadow-sm font-bold"
                     : "text-[#A9B0AA] hover:text-[#F3F4EF]"
                 }`}
               >
@@ -539,7 +551,7 @@ export default function ItemUploadForm({
                       : "e.g., Set of keys with blue Subaru fob and gym tag"
                   }
                   className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.title ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#171A18]"
+                    formErrors.title ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
                 />
                 {formErrors.title && (
@@ -558,10 +570,10 @@ export default function ItemUploadForm({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
                 >
                   {ITEM_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id} className="bg-[#171A18] text-[#F3F4EF]">
+                    <option key={cat.id} value={cat.id} className="bg-[#151C19] text-[#F3F4EF]">
                       {cat.label}
                     </option>
                   ))}
@@ -578,7 +590,7 @@ export default function ItemUploadForm({
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
                   placeholder="e.g., Apple, Dell, Nike, Hydro Flask, Sony"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
                 />
               </div>
 
@@ -590,10 +602,10 @@ export default function ItemUploadForm({
                 <select
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
                 >
                   {COMMON_COLORS.map((c) => (
-                    <option key={c.name} value={c.name} className="bg-[#171A18] text-[#F3F4EF]">
+                    <option key={c.name} value={c.name} className="bg-[#151C19] text-[#F3F4EF]">
                       {c.name}
                     </option>
                   ))}
@@ -624,8 +636,8 @@ export default function ItemUploadForm({
               onClick={() => fileInputRef.current?.click()}
               className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all duration-200 ${
                 isDragging
-                  ? "border-[#45B58A] bg-[#171A18] scale-[1.01]"
-                  : "border-[#383E39] hover:border-[#45B58A]/70 bg-[#171A18]/60 hover:bg-[#171A18]"
+                  ? "border-[#45B58A] bg-[#151C19] scale-[1.01]"
+                  : "border-[#383E39] hover:border-[#45B58A]/70 bg-[#151C19]/60 hover:bg-[#151C19]"
               }`}
             >
               <input
@@ -670,7 +682,7 @@ export default function ItemUploadForm({
                   {images.map((img) => (
                     <div
                       key={img.id}
-                      className="group relative rounded-xl border border-[#383E39] overflow-hidden bg-[#171A18] shadow-xs"
+                      className="group relative rounded-xl border border-[#383E39] overflow-hidden bg-[#151C19] shadow-xs"
                     >
                       <img
                         src={img.previewUrl}
@@ -683,7 +695,7 @@ export default function ItemUploadForm({
                           e.stopPropagation();
                           removeImage(img.id);
                         }}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-[#171A18]/80 text-[#F3F4EF] hover:bg-rose-600 transition"
+                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-[#151C19]/80 text-[#F3F4EF] hover:bg-rose-600 transition"
                         title="Remove photo"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -697,11 +709,11 @@ export default function ItemUploadForm({
               </div>
             )}
 
-            {/* Explainable AI Notice for Missing Images */}
-            <div className="mt-3 p-3 rounded-xl bg-[#171A18] border border-[#383E39] text-xs text-[#A9B0AA] flex items-start gap-2">
+            {/* Note for Reports Without Photos */}
+            <div className="mt-3 p-3 rounded-xl bg-[#151C19] border border-[#383E39] text-xs text-[#A9B0AA] flex items-start gap-2">
               <Info className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5" />
               <p>
-                <strong className="text-[#F3F4EF]">Multimodal AI Notice:</strong> Don&apos;t have a photo? No problem! The system will dynamically distribute visual weight to your semantic text description and categorical tags.
+                <strong className="text-[#F3F4EF]">No photo?</strong> No problem — your description, area, and item details are still used to find matches.
               </p>
             </div>
           </div>
@@ -724,10 +736,10 @@ export default function ItemUploadForm({
                 <select
                   value={campusLocation}
                   onChange={(e) => setCampusLocation(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
                 >
                   {CAMPUS_LOCATIONS.map((loc) => (
-                    <option key={loc.id} value={loc.id} className="bg-[#171A18] text-[#F3F4EF]">
+                    <option key={loc.id} value={loc.id} className="bg-[#151C19] text-[#F3F4EF]">
                       {loc.name} ({loc.zone})
                     </option>
                   ))}
@@ -744,9 +756,9 @@ export default function ItemUploadForm({
                   type="text"
                   value={specificLocation}
                   onChange={(e) => setSpecificLocation(e.target.value)}
-                  placeholder="e.g., 2nd Floor Quiet Study, Desk 24 or Cafeteria Booth"
+                  placeholder="e.g., Outside Al-Hamra Shopping City or Amberkhana stand"
                   className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.specificLocation ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#171A18]"
+                    formErrors.specificLocation ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
                 />
                 {formErrors.specificLocation && (
@@ -767,21 +779,21 @@ export default function ItemUploadForm({
                     <button
                       type="button"
                       onClick={() => setQuickTime("now")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#171A18] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
                     >
                       Now
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime("today")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#171A18] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
                     >
                       Today
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime("yesterday")}
-                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#171A18] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
+                      className="px-2 py-0.5 rounded text-[11px] font-medium bg-[#151C19] border border-[#383E39] text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition"
                     >
                       Yesterday
                     </button>
@@ -792,7 +804,7 @@ export default function ItemUploadForm({
                     type="datetime-local"
                     value={dateTime}
                     onChange={(e) => setDateTime(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] focus:outline-none focus:border-[#45B58A]"
                   />
                 </div>
               </div>
@@ -821,7 +833,7 @@ export default function ItemUploadForm({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Describe the item in natural language. Mention materials, size, condition, contents, or any context."
                   className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.description ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#171A18]"
+                    formErrors.description ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
                 />
                 {formErrors.description && (
@@ -842,17 +854,17 @@ export default function ItemUploadForm({
                   value={uniqueMarks}
                   onChange={(e) => setUniqueMarks(e.target.value)}
                   placeholder="e.g., Scratch on bottom-left, GitHub sticker on lid, broken zipper pull"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
                 />
               </div>
 
               {/* Secret Verification Hint & AI Challenge Generator */}
-              <div className="p-4 rounded-2xl bg-[#171A18] border border-[#383E39]">
+              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-[#45B58A]" />
                     <label className="text-xs font-bold text-[#F3F4EF] uppercase tracking-wider">
-                      Secret Verification Detail (Anti-Fraud Safeguard)
+                      Private Verification Detail
                     </label>
                   </div>
                   <button
@@ -864,12 +876,12 @@ export default function ItemUploadForm({
                     {isGeneratingChallenge ? (
                       <>
                         <span className="w-3 h-3 border-2 border-[#45B58A]/30 border-t-[#45B58A] rounded-full animate-spin" />
-                        <span>Synthesizing...</span>
+                        <span>Suggesting...</span>
                       </>
                     ) : (
                       <>
                         <Sparkles className="w-3.5 h-3.5 text-[#45B58A]" />
-                        <span>Suggest Security Questions</span>
+                        <span>Suggest Questions</span>
                       </>
                     )}
                   </button>
@@ -903,7 +915,7 @@ export default function ItemUploadForm({
                           key={idx}
                           type="button"
                           onClick={() => setSecretVerificationHint(suggestion)}
-                          className="w-full text-left p-2 rounded-lg bg-[#171A18] hover:bg-[#1E2320] border border-[#383E39] hover:border-[#45B58A]/40 text-xs text-[#C4CBC5] hover:text-[#F3F4EF] transition cursor-pointer flex items-start gap-2 group"
+                          className="w-full text-left p-2 rounded-lg bg-[#151C19] hover:bg-[#1D2622] border border-[#383E39] hover:border-[#45B58A]/40 text-xs text-[#C4CBC5] hover:text-[#F3F4EF] transition cursor-pointer flex items-start gap-2 group"
                         >
                           <span className="w-4 h-4 rounded-full bg-[#45B58A]/20 text-[#45B58A] text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {idx + 1}
@@ -930,7 +942,7 @@ export default function ItemUploadForm({
             </div>
 
             {user ? (
-              <div className="mb-4 p-3.5 rounded-xl bg-[#171A18] border border-[#383E39] flex items-center justify-between">
+              <div className="mb-4 p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#45B58A] animate-pulse" />
                   <span className="text-xs text-[#A9B0AA]">
@@ -938,11 +950,11 @@ export default function ItemUploadForm({
                   </span>
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
-                  {user.role === "admin" ? "ADMIN" : "CITIZEN"}
+                  {user.role === "admin" ? "ADMIN" : "MEMBER"}
                 </span>
               </div>
             ) : (
-              <div className="mb-4 p-3.5 rounded-xl bg-[#171A18] border border-[#383E39] text-[#A9B0AA] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="mb-4 p-3.5 rounded-xl bg-[#151C19] border border-[#383E39] text-[#A9B0AA] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5 sm:mt-0" />
                   <span>You must be logged in to register an item in the system.</span>
@@ -951,7 +963,7 @@ export default function ItemUploadForm({
                   <button
                     type="button"
                     onClick={onRequireAuth}
-                    className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3ca37c] text-[#171A18] font-bold text-xs transition shrink-0"
+                    className="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] font-bold text-xs transition shrink-0"
                   >
                     Log In / Register
                   </button>
@@ -959,7 +971,7 @@ export default function ItemUploadForm({
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Full Name */}
               <div>
                 <label htmlFor="reporterName" className="block text-xs font-semibold text-[#A9B0AA] uppercase tracking-wider mb-1">
@@ -970,9 +982,9 @@ export default function ItemUploadForm({
                   type="text"
                   value={reporterName}
                   onChange={(e) => setReporterName(e.target.value)}
-                  placeholder="e.g., Alex Johnson"
+                  placeholder="e.g., Tanvir Ahmed"
                   className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.reporterName ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#171A18]"
+                    formErrors.reporterName ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
                 />
                 {formErrors.reporterName && (
@@ -982,8 +994,6 @@ export default function ItemUploadForm({
                   </p>
                 )}
               </div>
-
-              
 
               {/* Email */}
               <div>
@@ -995,9 +1005,9 @@ export default function ItemUploadForm({
                   type="email"
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  placeholder="alex.johnson@example.com"
+                  placeholder="you@example.com"
                   className={`w-full px-4 py-2.5 rounded-xl border ${
-                    formErrors.contactEmail ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#171A18]"
+                    formErrors.contactEmail ? "border-rose-500/80 bg-rose-950/20" : "border-[#383E39] bg-[#151C19]"
                   } text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]`}
                 />
                 {formErrors.contactEmail && (
@@ -1017,22 +1027,22 @@ export default function ItemUploadForm({
                   type="tel"
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  placeholder="+1 (555) 019-2834"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#171A18] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
+                  placeholder="01711-000000"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#383E39] bg-[#151C19] text-sm text-[#F3F4EF] placeholder:text-[#A9B0AA]/40 focus:outline-none focus:border-[#45B58A]"
                 />
               </div>
 
               {/* Privacy consent checkbox */}
-              <div className="sm:col-span-2 pt-2">
+              <div className="sm:col-span-3 pt-2">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consentPrivacy}
                     onChange={(e) => setConsentPrivacy(e.target.checked)}
-                    className="mt-1 h-4 w-4 rounded border-[#383E39] bg-[#171A18] text-[#45B58A] focus:ring-[#45B58A]"
+                    className="mt-1 h-4 w-4 rounded border-[#383E39] bg-[#151C19] text-[#45B58A] focus:ring-[#45B58A]"
                   />
                   <span className="text-xs text-[#A9B0AA] leading-relaxed">
-                    I understand that my report will be cross-matched against city lost & found records. My personal phone and email remain private until verified.
+                    I agree to let FindIt match this report with other Sylhet listings. My phone and email stay private until a claim is verified.
                   </span>
                 </label>
               </div>
@@ -1044,11 +1054,8 @@ export default function ItemUploadForm({
             <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-800/60 text-rose-300 text-xs flex items-start gap-2.5">
               <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Backend / Database Error:</span>
+                <span className="font-bold">Could not submit report</span>
                 <p className="mt-0.5">{serverError}</p>
-                <p className="mt-1 text-[11px] text-rose-400">
-                  Tip: Ensure the Express backend is running on port 5000 (`npm run dev` in the backend folder) and MongoDB is active.
-                </p>
               </div>
             </div>
           )}
@@ -1057,7 +1064,7 @@ export default function ItemUploadForm({
           <div className="pt-4 border-t border-[#383E39] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-[#A9B0AA]">
               <Shield className="w-4 h-4 text-[#45B58A]" />
-              <span>Your report details are private & protected by Sylhet Safe Recovery</span>
+              <span>Your contact details stay private until ownership is verified</span>
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">

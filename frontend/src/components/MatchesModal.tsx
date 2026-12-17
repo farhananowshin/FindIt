@@ -4,18 +4,15 @@ import React, { useState, useEffect, useCallback } from "react";
 import {
   X,
   Sparkles,
-  MapPin,
-  Calendar,
   AlertCircle,
   RefreshCw,
   Info,
-  CheckCircle2,
-  ChevronRight,
-  ShieldCheck,
-  Tag,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { StoredItemReport, MatchResponse, MatchCandidate, CAMPUS_LOCATIONS } from "../types/item";
 import { fetchMatchesForItem, resolveImageUrl } from "../services/api";
+import SafeItemImage from "./SafeItemImage";
 
 interface MatchesModalProps {
   isOpen: boolean;
@@ -33,6 +30,8 @@ export default function MatchesModal({
   const [matchData, setMatchData] = useState<MatchResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+  const [showLowMatches, setShowLowMatches] = useState<boolean>(false);
 
   const loadMatches = useCallback(() => {
     if (!lostItem) return;
@@ -41,6 +40,8 @@ export default function MatchesModal({
 
     setLoading(true);
     setError(null);
+    setExpandedIds({});
+    setShowLowMatches(false);
 
     fetchMatchesForItem(itemId)
       .then((data) => {
@@ -56,8 +57,20 @@ export default function MatchesModal({
 
   useEffect(() => {
     if (!isOpen || !lostItem) return;
-    loadMatches();
+    const timer = setTimeout(() => {
+      void loadMatches();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [isOpen, lostItem, loadMatches]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !lostItem) return null;
 
@@ -66,215 +79,334 @@ export default function MatchesModal({
     return CAMPUS_LOCATIONS.find((l) => l.id === id)?.name?.split(" (")[0] || id;
   };
 
-  const getScoreBadge = (score: number) => {
-    if (score >= 80) return "text-emerald-400 bg-emerald-500/10 border-emerald-500/30";
-    if (score >= 60) return "text-emerald-300 bg-emerald-500/10 border-emerald-500/20";
-    return "text-[#9DA8A0] bg-[#1F2722] border-[#2E3B32]";
+  const formatExplanation = (raw?: string) => {
+    if (!raw) return "";
+    let cleaned = raw.trim();
+
+    // Replace raw zone IDs like syl_upashahar with clean location names
+    for (const loc of CAMPUS_LOCATIONS) {
+      const shortName = loc.name.split(" (")[0];
+      cleaned = cleaned.replace(new RegExp(`\\b${loc.id}\\b`, "gi"), shortName);
+    }
+
+    // Strip redundant score prefix and repeated inline percentages
+    cleaned = cleaned
+      .replace(/^Match score\s+[\d.]+%\s+based on:\s*/i, "")
+      .replace(/\s*\(\d+%\)/g, "");
+
+    if (!cleaned) return "";
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
   };
 
+  const getScoreBadge = (score: number) => {
+    if (score >= 70) return "text-[#45B58A] bg-[#45B58A]/12 border-[#45B58A]/35";
+    if (score >= 45) return "text-amber-300 bg-amber-500/10 border-amber-500/30";
+    return "text-[#9BA6A0] bg-[#1D2622] border-[#2B3731]";
+  };
+
+  const getFactorBars = (match: MatchCandidate) => {
+    const factors: { key: keyof MatchCandidate["scoreBreakdown"]; label: string }[] = [
+      { key: "visual", label: "Photo" },
+      { key: "textual", label: "Description" },
+      { key: "location", label: "Location" },
+      { key: "time", label: "Time" },
+      { key: "attribute", label: "Details" },
+    ];
+
+    return factors
+      .map(({ key, label }) => {
+        const fromSub = match.subScores?.[key];
+        const fromBreakdown = match.scoreBreakdown?.[key];
+        let pct: number | null = null;
+        if (typeof fromSub === "number" && !Number.isNaN(fromSub)) {
+          pct = Math.round(fromSub);
+        } else if (typeof fromBreakdown === "number" && !Number.isNaN(fromBreakdown)) {
+          pct = Math.round(fromBreakdown <= 1 ? fromBreakdown * 100 : fromBreakdown);
+        }
+        return pct !== null ? { key, label, pct: Math.max(0, Math.min(100, pct)) } : null;
+      })
+      .filter(
+        (item): item is { key: keyof MatchCandidate["scoreBreakdown"]; label: string; pct: number } =>
+          item !== null
+      );
+  };
+
+  const toggleBreakdown = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const allMatches = matchData?.matches || [];
+  const likelyMatches = allMatches.filter(
+    (m) => Math.round(m.matchScore || m.matchScoreNormalized * 100) >= 45
+  );
+  const lowMatches = allMatches.filter(
+    (m) => Math.round(m.matchScore || m.matchScoreNormalized * 100) < 45
+  );
+  const visibleMatches = showLowMatches ? allMatches : likelyMatches;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-      <div className="relative w-full max-w-3xl bg-[#18201B] rounded-2xl shadow-2xl border border-[#2B3A2F] overflow-hidden flex flex-col max-h-[90vh]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Matching Items"
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[88vh]"
+      >
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#253228] bg-[#141A16]">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30 rounded-xl">
-              <Sparkles className="w-5 h-5 text-[#45B58A]" />
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-2 bg-[#45B58A]/12 text-[#45B58A] border border-[#45B58A]/25 rounded-xl shrink-0">
+              <Sparkles className="w-4 h-4 text-[#45B58A]" />
             </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#F3F4EF]">
+            <div className="min-w-0">
+              <h3 className="font-auth-display text-lg font-bold text-[#F3F4EF] tracking-tight">
                 Matching Items
               </h3>
-              <p className="text-xs text-[#8A978E]">
-                Found belongings that closely resemble your lost item.
+              <p className="text-[13px] text-[#8F9E96] truncate">
+                For <span className="text-[#C4CBC5] font-medium">{lostItem.title}</span>
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8A978E] hover:text-[#F3F4EF] hover:bg-[#202923] transition cursor-pointer"
+            aria-label="Close modal"
+            className="p-2 rounded-lg text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-white/[0.06] transition cursor-pointer shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Selected Lost Item Summary Bar */}
-        <div className="px-6 py-3 bg-[#131815] border-b border-[#222E25] flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-xs text-[#718074] uppercase tracking-wider">
-              Lost Item:
-            </span>
-            <span className="font-bold text-[#F3F4EF]">{lostItem.title}</span>
-          </div>
-          <div className="flex items-center gap-3 text-[#8A978E]">
-            {lostItem.category && (
-              <span className="capitalize">{lostItem.category.replace("_", " ")}</span>
-            )}
-            <span>•</span>
-            <span>{getLocationName(lostItem.location?.campusZone || lostItem.campusLocation)}</span>
-          </div>
-        </div>
-
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1 bg-[#18201B]">
-          {/* Loading State */}
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-[#1D2622]">
+          {/* Loading */}
           {loading && (
             <div className="py-14 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-[#45B58A] animate-spin mx-auto" />
+              <RefreshCw className="w-7 h-7 text-[#45B58A] animate-spin mx-auto" />
               <div>
-                <h4 className="text-sm font-bold text-[#F3F4EF]">
-                  Finding matching items...
+                <h4 className="text-sm font-semibold text-[#F3F4EF]">
+                  Finding matches...
                 </h4>
-                <p className="text-xs text-[#8A978E] mt-1 max-w-sm mx-auto">
-                  Comparing item photos, descriptions, brand, and reported locations.
+                <p className="text-xs text-[#8F9E96] mt-1">
+                  Comparing photos, descriptions, and locations.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Error State */}
+          {/* Error */}
           {error && !loading && (
-            <div className="p-5 rounded-xl bg-[#141A16] border border-[#2B3A2F] text-xs space-y-3">
+            <div className="p-5 rounded-xl bg-[#151C19] border border-[#2B3731] text-[13px] space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 font-bold text-sm text-[#F3F4EF]">
+                <div className="flex items-center gap-2 font-semibold text-[#F3F4EF]">
                   <AlertCircle className="w-4 h-4 text-[#45B58A] shrink-0" />
-                  <span>Matching temporarily unavailable</span>
+                  <span>Could not load matches right now</span>
                 </div>
                 <button
                   type="button"
                   onClick={loadMatches}
-                  className="px-3 py-1 rounded-lg bg-[#45B58A] hover:bg-[#3ca37c] text-[#111412] font-semibold text-xs transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3CA37C] text-[#0B120E] font-semibold text-xs transition cursor-pointer flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3 h-3" />
-                  <span>Try Again</span>
+                  <span>Retry</span>
                 </button>
               </div>
-
-              <p className="text-[#8A978E] leading-relaxed">
-                Could not load automated matches right now. You can still browse all found items directly in the catalog.
+              <p className="text-xs text-[#8F9E96]">
+                You can still browse all found items directly in the catalog.
               </p>
             </div>
           )}
 
-          {/* Empty Candidates State */}
-          {!loading && !error && matchData && matchData.matches.length === 0 && (
-            <div className="py-12 text-center rounded-xl p-8 bg-[#141A16] border border-[#253228] space-y-2">
-              <Info className="w-8 h-8 text-[#738277] mx-auto mb-1" />
-              <h4 className="text-sm font-bold text-[#F3F4EF]">No matching items found yet</h4>
-              <p className="text-xs text-[#8A978E] max-w-xs mx-auto">
-                No found items currently match this report. Check back later as new found items are reported.
+          {/* No matches at all OR no likely matches */}
+          {!loading && !error && matchData && visibleMatches.length === 0 && (
+            <div className="py-10 text-center rounded-xl p-6 bg-[#151C19] border border-[#2B3731] space-y-2.5">
+              <Info className="w-7 h-7 text-[#7A857C] mx-auto" />
+              <h4 className="text-sm font-semibold text-[#F3F4EF]">
+                {allMatches.length === 0
+                  ? "No matching items found yet"
+                  : "No strong matches found yet"}
+              </h4>
+              <p className="text-xs text-[#8F9E96] max-w-xs mx-auto leading-relaxed">
+                {allMatches.length === 0
+                  ? "Check back later as new found items are reported."
+                  : "None of the current found reports closely match this item."}
               </p>
+              {lowMatches.length > 0 && !showLowMatches && (
+                <button
+                  type="button"
+                  onClick={() => setShowLowMatches(true)}
+                  className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1D2622] hover:bg-[#252B27] border border-[#2B3731] text-xs font-medium text-[#C4CBC5] transition cursor-pointer"
+                >
+                  Show {lowMatches.length} low-similarity{" "}
+                  {lowMatches.length === 1 ? "item" : "items"}
+                </button>
+              )}
             </div>
           )}
 
-          {/* Ranked Candidates Feed */}
-          {!loading && !error && matchData && matchData.matches.length > 0 && (
-            <div className="space-y-4">
-              <div className="text-xs text-[#8A978E] pb-1 border-b border-[#232F26]">
-                Showing top <strong className="text-[#F3F4EF]">{matchData.matches.length}</strong> matching found items:
+          {/* Clean Match Cards */}
+          {!loading && !error && visibleMatches.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs text-[#8F9E96]">
+                <span>
+                  {likelyMatches.length > 0 ? (
+                    <>
+                      <strong className="text-[#F3F4EF]">{likelyMatches.length}</strong>{" "}
+                      {likelyMatches.length === 1 ? "likely match" : "likely matches"} found
+                    </>
+                  ) : (
+                    <>Showing {visibleMatches.length} low-similarity items</>
+                  )}
+                </span>
               </div>
 
-              {matchData.matches.map((match: MatchCandidate, index: number) => {
-                const rawUrl = match.imageUrls && match.imageUrls.length > 0 ? match.imageUrls[0] : null;
+              {visibleMatches.map((match: MatchCandidate) => {
+                const rawUrl =
+                  match.imageUrls && match.imageUrls.length > 0 ? match.imageUrls[0] : null;
                 const imageUrl = resolveImageUrl(rawUrl);
-                const scorePercent = Math.round(match.matchScore || (match.matchScoreNormalized * 100));
+                const scorePercent = Math.round(
+                  match.matchScore || match.matchScoreNormalized * 100
+                );
+                const cleanExplanation = formatExplanation(match.explanation);
+                const bars = getFactorBars(match);
+                const isExpanded = Boolean(expandedIds[match.itemId]);
+                const validBrand =
+                  match.brand && !/^none$/i.test(match.brand.trim()) ? match.brand.trim() : null;
+                const metaParts = [
+                  match.category.replace("_", " "),
+                  validBrand,
+                  getLocationName(match.campusZone),
+                ].filter(Boolean);
 
                 return (
                   <div
                     key={match.itemId}
-                    className="p-4 rounded-xl border border-[#27352B] bg-[#141A16] space-y-3 hover:border-[#38483B] transition-colors"
+                    className="p-4 rounded-xl border border-[#2B3731] bg-[#151C19] hover:border-[#38483B] transition-colors space-y-3"
                   >
-                    {/* Top Row: Rank, Title, Score */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="w-6 h-6 rounded-lg bg-[#1F2922] text-[#45B58A] font-bold text-xs flex items-center justify-center shrink-0">
-                          #{index + 1}
-                        </span>
-                        <div>
-                          <h4 className="text-sm font-bold text-[#F3F4EF]">
-                            {match.title}
-                          </h4>
-                          <div className="flex items-center gap-2 mt-0.5 text-xs text-[#8A978E]">
-                            <span className="capitalize">{match.category.replace("_", " ")}</span>
-                            {match.brand && <span>· Brand: <strong className="text-[#F3F4EF]">{match.brand}</strong></span>}
-                            <span>· Location: <strong className="text-[#F3F4EF]">{getLocationName(match.campusZone)}</strong></span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 self-start sm:self-auto">
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${getScoreBadge(scorePercent)}`}>
-                          {scorePercent}% Match
-                        </span>
-
-                        {onClaimCandidate && (
-                          <button
-                            type="button"
-                            onClick={() => onClaimCandidate(match)}
-                            className="px-3 py-1 rounded-lg bg-[#45B58A] hover:bg-[#3ca37c] text-[#111412] font-semibold text-xs transition cursor-pointer"
-                          >
-                            Claim
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Middle: Photo & Explanation */}
-                    <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-[#222E25]">
+                    <div className="flex items-start gap-3.5">
+                      {/* Thumbnail */}
                       {imageUrl && (
-                        <div className="w-20 h-20 rounded-lg overflow-hidden bg-[#1B221D] border border-[#26332A] shrink-0">
-                          <img
+                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#1D2622] border border-[#2B3731] shrink-0">
+                          <SafeItemImage
                             src={imageUrl}
                             alt={match.title}
+                            containerClassName="w-full h-full"
                             className="w-full h-full object-cover"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
                           />
                         </div>
                       )}
 
-                      <div className="space-y-1 text-xs text-[#8A978E] flex-1">
-                        {match.explanation && (
-                          <p className="text-xs text-[#C5D0C8] leading-relaxed">
-                            {match.explanation}
+                      {/* Content */}
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h4 className="text-[15px] font-semibold text-[#F3F4EF] leading-snug">
+                              {match.title}
+                            </h4>
+                            <p className="text-xs text-[#8F9E96] mt-0.5 capitalize truncate">
+                              {metaParts.join(" · ")}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${getScoreBadge(
+                                scorePercent
+                              )}`}
+                            >
+                              {scorePercent}% match
+                            </span>
+
+                            {onClaimCandidate && (
+                              <button
+                                type="button"
+                                onClick={() => onClaimCandidate(match)}
+                                className="px-3 py-1 rounded-lg bg-[#45B58A] hover:bg-[#4EC497] text-[#0B120E] font-semibold text-xs transition cursor-pointer"
+                              >
+                                Claim
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {cleanExplanation && (
+                          <p className="text-[13px] text-[#B2BEB7] leading-relaxed">
+                            {cleanExplanation}
                           </p>
                         )}
 
-                        {match.visualCues && match.visualCues.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {match.visualCues.map((cue, i) => (
-                              <span
-                                key={i}
-                                className="px-2 py-0.5 rounded text-[11px] bg-[#1B241E] text-[#9BA89F] border border-[#27352B]"
-                              >
-                                {cue}
-                              </span>
-                            ))}
+                        {bars.length > 0 && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleBreakdown(match.itemId)}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-[#8F9E96] hover:text-[#45B58A] transition cursor-pointer"
+                            >
+                              <span>{isExpanded ? "Hide score details" : "Score details"}</span>
+                              {isExpanded ? (
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              )}
+                            </button>
                           </div>
                         )}
                       </div>
                     </div>
+
+                    {/* Collapsible Score Breakdown */}
+                    {isExpanded && bars.length > 0 && (
+                      <div className="pt-3 border-t border-[#222E25] grid grid-cols-2 sm:grid-cols-5 gap-3">
+                        {bars.map((bar) => (
+                          <div key={bar.key} className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="text-[#9BA6A0]">{bar.label}</span>
+                              <span className="font-semibold text-[#F3F4EF]">{bar.pct}%</span>
+                            </div>
+                            <div className="h-1.5 w-full rounded-full bg-[#1F2922] overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-[#45B58A] transition-all duration-300"
+                                style={{ width: `${bar.pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })}
+
+              {/* Toggle for low-similarity items */}
+              {lowMatches.length > 0 && likelyMatches.length > 0 && (
+                <div className="pt-1 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setShowLowMatches((prev) => !prev)}
+                    className="text-xs font-medium text-[#8F9E96] hover:text-[#F3F4EF] transition cursor-pointer"
+                  >
+                    {showLowMatches
+                      ? "Hide low-similarity items"
+                      : `Show ${lowMatches.length} lower-similarity ${
+                          lowMatches.length === 1 ? "item" : "items"
+                        }`}
+                  </button>
+                </div>
+              )}
             </div>
           )}
-
-          {/* Simple Bottom Tip */}
-          <div className="p-3.5 rounded-xl bg-[#141A16] border border-[#253228] text-xs text-[#8A978E] flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-[#45B58A] shrink-0 mt-0.5" />
-            <p className="leading-relaxed">
-              If you recognize your item among these matches, click <strong>&ldquo;Claim&rdquo;</strong> to file an ownership claim.
-            </p>
-          </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-[#253228] bg-[#141A16] flex justify-end">
+        <div className="px-6 py-3.5 border-t border-[#2B3731] bg-[#151C19] flex justify-end">
           <button
+            type="button"
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold text-[#F3F4EF] bg-[#1E2620] border border-[#2B382F] rounded-lg hover:bg-[#253028] transition cursor-pointer"
+            className="px-4 py-1.5 text-xs font-semibold text-[#F3F4EF] bg-[#1D2622] border border-[#2B3731] rounded-lg hover:bg-[#252B27] transition cursor-pointer"
           >
             Close
           </button>

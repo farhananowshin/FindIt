@@ -7,12 +7,10 @@ import {
   Download,
   X,
   QrCode as QrCodeIcon,
-  ShieldCheck,
   MapPin,
-  Calendar,
   Tag,
-  Sparkles,
 } from "lucide-react";
+import { formatSylhetLocation } from "../types/item";
 
 interface QrCodeModalProps {
   isOpen: boolean;
@@ -38,18 +36,21 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
   const tagCode = `TAG-SYL-${itemId.slice(-6).toUpperCase()}`;
   const verifyUrl = typeof window !== "undefined"
     ? `${window.location.origin}/explore?search=${encodeURIComponent(item?.title || "")}`
-    : `https://findit.sylhet.gov.bd/items/${itemId}`;
+    : `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/explore?search=${encodeURIComponent(item?.title || "")}`;
 
-  const locationName =
+  const locationName = formatSylhetLocation(
     item?.location?.campusZone ||
-    item?.location?.specificLocation ||
-    item?.campusLocation ||
-    "Sylhet Municipal Network";
+      item?.location?.specificLocation ||
+      item?.campusLocation
+  );
 
   useEffect(() => {
     if (!isOpen || !item) return;
 
-    setIsGenerating(true);
+    let active = true;
+    const timer = setTimeout(() => {
+      if (active) setIsGenerating(true);
+    }, 0);
     QRCode.toDataURL(
       verifyUrl,
       {
@@ -62,12 +63,18 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
         errorCorrectionLevel: "H",
       },
       (err, url) => {
+        clearTimeout(timer);
+        if (!active) return;
         setIsGenerating(false);
         if (!err && url) {
           setQrDataUrl(url);
         }
       }
     );
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [isOpen, item, verifyUrl]);
 
   if (!isOpen || !item) return null;
@@ -85,29 +92,29 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141715]/85 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="bg-[#1C221E] rounded-3xl max-w-md w-full border border-[#313A33] shadow-2xl overflow-hidden flex flex-col text-[#F3F4EF]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/85 backdrop-blur-md animate-in fade-in duration-150">
+      <div className="bg-[#1D2622] rounded-3xl max-w-md w-full border border-[#2B3731] shadow-2xl overflow-hidden flex flex-col text-[#F3F4EF]">
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-[#313A33] flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-[#2B3731] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-2 bg-[#252B27] border border-[#383E39] text-[#45B58A] rounded-xl">
               <QrCodeIcon className="w-5 h-5" />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-bold text-[#F3F4EF] flex items-center gap-2">
-                Physical Asset QR Tag
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
-                  Print Slip
+                Item QR Tag
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+                  Printable
                 </span>
               </h3>
-              <p className="text-[11px] text-[#A2ABA4]">
-                Printable intake label for physical recovered items
+              <p className="text-[11px] text-[#A9B0AA]">
+                Printable label for recovered items
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#A2ABA4] hover:text-[#F3F4EF] hover:bg-[#252B27] rounded-xl transition cursor-pointer"
+            className="p-1.5 text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#252B27] rounded-xl transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -122,7 +129,7 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
           >
             {/* Header / Brand */}
             <div className="w-full border-b border-slate-300 pb-2 flex items-center justify-between text-xs">
-              <div className="font-black tracking-widest text-[#141715] uppercase text-[11px]">
+              <div className="font-black tracking-widest text-[#151C19] uppercase text-[11px]">
                 FIND<span className="text-emerald-700">IT</span> • SYLHET
               </div>
               <span className="font-mono text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-700">
@@ -165,18 +172,18 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
 
             {/* Bottom Security Notice */}
             <div className="w-full pt-1.5 border-t border-slate-200 text-[9px] text-slate-500 leading-tight">
-              ⚡ Scan with any phone camera to verify intake ground truth or initiate ownership claim.
+              Scan with your phone camera to view item details or submit a claim.
             </div>
           </div>
         </div>
 
         {/* Modal Action Footer */}
-        <div className="p-4 sm:p-5 border-t border-[#313A33] bg-[#141715]/60 flex items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 border-t border-[#2B3731] bg-[#151C19]/60 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleDownload}
             disabled={!qrDataUrl}
-            className="px-3.5 py-2 rounded-xl border border-[#313A33] bg-[#1C221E] hover:bg-[#252B27] text-xs font-semibold text-[#F3F4EF] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl border border-[#2B3731] bg-[#1D2622] hover:bg-[#252B27] text-xs font-semibold text-[#F3F4EF] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5 text-[#45B58A]" />
             Download PNG
@@ -186,7 +193,7 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A2ABA4] hover:text-[#F3F4EF] hover:bg-[#252B27] transition cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#252B27] transition cursor-pointer"
             >
               Close
             </button>
@@ -194,7 +201,7 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
               type="button"
               onClick={handlePrint}
               disabled={!qrDataUrl}
-              className="px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3ca37c] text-[#141715] text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-[#45B58A]/15 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-[#45B58A]/15 cursor-pointer disabled:opacity-50"
             >
               <Printer className="w-4 h-4" />
               Print Sticker Slip

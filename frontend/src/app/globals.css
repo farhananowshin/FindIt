@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-bg: #141715;
-  --color-brand-card: #1D231F;
-  --color-brand-border: #333C35;
+  --color-brand-bg: #151C19;
+  --color-brand-card: #1D2622;
+  --color-brand-border: #2B3731;
   --color-brand-text: #F3F4EF;
-  --color-brand-muted: #C4CBC5;
+  --color-brand-muted: #B2BEB7;
   --color-brand-emerald: #45B58A;
-  --color-brand-emerald-hover: #3ca37c;
-  --color-brand-emerald-light: #61cca2;
+  --color-brand-emerald-hover: #3CA37C;
+  --color-brand-emerald-light: #6EE7B7;
 }
 
 :root {
-  --bg-main: #141715;
-  --bg-card: #1d231f;
-  --border-subtle: #333c35;
-  --text-main: #f3f4ef;
-  --text-secondary: #c4cbc5;
-  --primary-accent: #45b58a;
+  --bg-main: #151C19;
+  --bg-card: #1D2622;
+  --border-subtle: #2B3731;
+  --text-main: #F3F4EF;
+  --text-secondary: #B2BEB7;
+  --primary-accent: #45B58A;
 }
 
 /* Custom scrollbar */
@@ -26,10 +26,10 @@
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #141715;
+  background: #151C19;
 }
 ::-webkit-scrollbar-thumb {
-  background: #363E38;
+  background: #383E39;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -302,16 +302,16 @@
 /* 4. Linear Spotlight Card Hover & Top Specular Highlight */
 .linear-card {
   position: relative;
-  background-color: #181D1A;
-  border: 1px solid #28322B;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 4px 20px rgba(0, 0, 0, 0.4);
+  background-color: #1D2622;
+  border: 1px solid #2B3731;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 8px 26px rgba(0, 0, 0, 0.35);
   transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .linear-card:hover {
-  border-color: rgba(69, 181, 138, 0.5);
+  border-color: rgba(69, 181, 138, 0.55);
   transform: translateY(-4px);
-  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.35), 0 20px 40px -12px rgba(0, 0, 0, 0.7), 0 0 25px -4px rgba(69, 181, 138, 0.12);
+  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.35), 0 22px 44px -12px rgba(0, 0, 0, 0.55), 0 0 26px -4px rgba(69, 181, 138, 0.16);
 }
 
 /* 5. Linear Button Tactile Press & Shimmer */
@@ -319,15 +319,15 @@
   position: relative;
   overflow: hidden;
   background-color: #45B58A;
-  color: #111412;
+  color: #0B120E;
   font-weight: 700;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), 0 4px 14px rgba(69, 181, 138, 0.25);
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.4), 0 4px 16px rgba(69, 181, 138, 0.28);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .linear-btn-primary:hover {
-  background-color: #3ca37c;
-  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.5), 0 8px 24px rgba(69, 181, 138, 0.4);
+  background-color: #4EC497;
+  box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.5), 0 8px 24px rgba(69, 181, 138, 0.42);
   transform: translateY(-1px);
 }
 
@@ -337,19 +337,19 @@
 
 .linear-btn-secondary {
   position: relative;
-  background-color: rgba(28, 34, 30, 0.9);
+  background-color: rgba(29, 38, 34, 0.9);
   color: #F3F4EF;
-  border: 1px solid #313A33;
+  border: 1px solid #383E39;
   backdrop-filter: blur(12px);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05), 0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.28);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .linear-btn-secondary:hover {
-  background-color: #242D26;
-  border-color: rgba(69, 181, 138, 0.45);
+  background-color: #252B27;
+  border-color: rgba(69, 181, 138, 0.5);
   color: #FFFFFF;
-  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.2), 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.25), 0 8px 20px rgba(0, 0, 0, 0.4);
   transform: translateY(-1px);
 }
 
@@ -439,13 +439,13 @@
   animation: precisionSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Utility classes for Graphite + Emerald system */
+/* Utility classes for Soft Charcoal + Emerald system */
 body {
-  background-color: #141715;
-  background-image: 
-    radial-gradient(ellipse 90% 60% at 50% -10%, rgba(69, 181, 138, 0.12) 0%, transparent 70%),
-    radial-gradient(ellipse 60% 40% at 90% 40%, rgba(69, 181, 138, 0.05) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 50% at 10% 80%, rgba(69, 181, 138, 0.04) 0%, transparent 60%);
+  background-color: #151C19;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(69, 181, 138, 0.18) 0%, transparent 68%),
+    radial-gradient(ellipse 55% 40% at 88% 30%, rgba(52, 211, 153, 0.08) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 45% at 12% 80%, rgba(69, 181, 138, 0.07) 0%, transparent 62%);
   background-attachment: fixed;
   color: #F3F4EF;
   min-height: 100vh;
@@ -458,16 +458,17 @@ body {
 
 .linear-card-interactive {
   position: relative;
-  background-color: #161B18;
-  border: 1px solid #242D26;
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.45);
+  background-color: #1D2622;
+  border: 1px solid #2B3731;
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07), 0 8px 26px rgba(0, 0, 0, 0.35);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .linear-card-interactive:hover {
-  border-color: rgba(69, 181, 138, 0.6);
+  background-color: #222C27;
+  border-color: rgba(69, 181, 138, 0.55);
   transform: translateY(-5px);
-  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.4), 0 20px 48px -12px rgba(0, 0, 0, 0.85), 0 0 24px rgba(69, 181, 138, 0.15);
+  box-shadow: inset 0 1px 0 0 rgba(69, 181, 138, 0.35), 0 22px 44px -12px rgba(0, 0, 0, 0.65), 0 0 28px rgba(69, 181, 138, 0.16);
 }
 
 .linear-glow-pill {
@@ -510,4 +511,226 @@ body {
 .linear-modal-container {
   animation: scaleInFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 30px rgba(69, 181, 138, 0.1);
+}
+
+/* Hero headline animations */
+@keyframes heroWordReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFindItPop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes findItShimmer {
+  0% {
+    background-position: 130% 50%;
+  }
+  50% {
+    background-position: -30% 50%;
+  }
+  100% {
+    background-position: -130% 50%;
+  }
+}
+
+@keyframes findItUnderlineDraw {
+  from {
+    stroke-dashoffset: 220;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.hero-word-reveal {
+  display: inline-block;
+  animation: heroWordReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-findit-reveal {
+  display: inline-block;
+  animation: heroFindItPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+}
+
+.hero-findit-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #45B58A 0%,
+    #45B58A 38%,
+    #A7F3D0 50%,
+    #45B58A 62%,
+    #3BA37B 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: findItShimmer 4.8s ease-in-out infinite;
+}
+
+.hero-findit-underline {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: findItUnderlineDraw 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.42s both;
+}
+
+.hero-sub-reveal {
+  animation: heroWordReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+}
+
+.hero-cta-reveal {
+  animation: heroWordReveal 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+}
+
+@keyframes heroScrollCue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+}
+
+.hero-backdrop-drift {
+  animation: authBackdropDrift 20s ease-in-out infinite;
+}
+
+.hero-scroll-cue {
+  animation: heroScrollCue 2.4s ease-in-out infinite;
+}
+
+.leaflet-gl-layer .maplibregl-ctrl-attrib {
+  display: none !important;
+}
+
+/* Auth Modal: Typography & Refined Motion */
+.font-auth-display {
+  font-family: var(--font-bricolage), var(--font-inter), sans-serif;
+}
+
+.font-auth-body {
+  font-family: var(--font-hanken), var(--font-inter), sans-serif;
+}
+
+@keyframes authBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes authModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes authFormUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes authBackdropDrift {
+  0%, 100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+@keyframes authPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.auth-backdrop-in {
+  animation: authBackdropIn 0.22s ease-out both;
+}
+
+.auth-modal-in {
+  animation: authModalIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-form-up {
+  animation: authFormUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.auth-panel-step-1 {
+  animation: authPanelReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+
+.auth-panel-step-2 {
+  animation: authPanelReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.11s both;
+}
+
+.auth-panel-step-3 {
+  animation: authPanelReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.auth-backdrop-drift {
+  animation: authBackdropDrift 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-backdrop-in,
+  .auth-modal-in,
+  .auth-form-up,
+  .auth-panel-step-1,
+  .auth-panel-step-2,
+  .auth-panel-step-3,
+  .auth-backdrop-drift,
+  .hero-backdrop-drift,
+  .hero-scroll-cue,
+  .hero-word-reveal,
+  .hero-findit-reveal,
+  .hero-findit-shimmer,
+  .hero-findit-underline,
+  .hero-sub-reveal,
+  .hero-cta-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }

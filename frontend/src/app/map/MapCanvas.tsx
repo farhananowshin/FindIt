@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import type { Map as LeafletMap, Marker as LeafletMarker, LayerGroup as LeafletLayerGroup, PopupEvent } from "leaflet";
-import { StoredItemReport, CAMPUS_LOCATIONS } from "../../types/item";
+import type { Map as LeafletMap, Marker as LeafletMarker, LayerGroup as LeafletLayerGroup, PopupEvent, CircleMarker as LeafletCircleMarker } from "leaflet";
+import { Crosshair, RotateCcw } from "lucide-react";
+import { StoredItemReport, CAMPUS_LOCATIONS, resolveCampusLocation, formatItemCategory } from "../../types/item";
 import { resolveImageUrl } from "../../services/api";
+import { attachStreetMapLayer } from "../../lib/streetMapLayer";
 
 interface MapCanvasProps {
   items: StoredItemReport[];
@@ -14,8 +16,8 @@ interface MapCanvasProps {
   onSelectZone?: (zoneId: string) => void;
 }
 
-// Sylhet City Center coordinates (Zindabazar / Surma Bridge metropolitan hub)
-const SYLHET_METRO_CENTER: [number, number] = [24.896, 91.905];
+// Sylhet City Center coordinates (Zindabazar / Surma Bridge hub)
+const SYLHET_METRO_CENTER: [number, number] = [24.8949, 91.8687];
 
 export default function MapCanvas({
   items,
@@ -30,17 +32,25 @@ export default function MapCanvas({
   const markersLayerRef = useRef<LeafletLayerGroup | null>(null);
   const leafletModuleRef = useRef<typeof import("leaflet") | null>(null);
   const markersMapRef = useRef<{ [key: string]: { marker: LeafletMarker; latLng: [number, number] } }>({});
+  const userMarkerRef = useRef<LeafletCircleMarker | null>(null);
   const flyToTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Keep references to latest callbacks and items to avoid rebuilding map
   const itemsRef = useRef(items);
-  itemsRef.current = items;
   const onFindMatchesRef = useRef(onFindMatches);
-  onFindMatchesRef.current = onFindMatches;
   const onClaimItemRef = useRef(onClaimItem);
-  onClaimItemRef.current = onClaimItem;
+  const onSelectZoneRef = useRef(onSelectZone);
+
+  useEffect(() => {
+    itemsRef.current = items;
+    onFindMatchesRef.current = onFindMatches;
+    onClaimItemRef.current = onClaimItem;
+    onSelectZoneRef.current = onSelectZone;
+  }, [items, onFindMatches, onClaimItem, onSelectZone]);
 
   const [mapReady, setMapReady] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<string | null>(null);
 
   // Helper to strip redundant "Found" or "Lost" prefix from item titles
   const cleanTitle = (title?: string) => {
@@ -82,12 +92,16 @@ export default function MapCanvas({
       // Add Zoom control at bottom-right
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Add standard clean OpenStreetMap tile layer
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | FindIt Sylhet',
-        maxZoom: 19,
-      }).addTo(map);
+      mapInstanceRef.current = map;
+      leafletModuleRef.current = L;
+
+      // Attach curated MapLibre street layer with automatic OSM fallback
+      void attachStreetMapLayer(
+        L,
+        map,
+        () => isSubscribed && mapInstanceRef.current === map,
+        "FindIt Sylhet"
+      );
 
       // Add campus & hub zone reference circles
       CAMPUS_LOCATIONS.forEach((loc) => {
@@ -104,8 +118,8 @@ export default function MapCanvas({
 
         zoneCircle.bindTooltip(
           `<div style="font-family: inherit; font-size: 11px;">
-             <b style="color: #F3F4EF;">${loc.name}</b><br/>
-             <span style="font-size: 10px; color: #45B58A;">${loc.zone}</span>
+             <b style="color: #F3F4EF;">${loc.name.split(" (")[0]}</b><br/>
+             <span style="font-size: 10px; color: #45B58A;">${loc.zone} · Click to filter</span>
            </div>`,
           {
             permanent: false,
@@ -113,6 +127,17 @@ export default function MapCanvas({
             className: "custom-leaflet-tooltip",
           }
         );
+
+        zoneCircle.on("click", () => {
+          if (onSelectZoneRef.current) {
+            onSelectZoneRef.current(loc.id);
+          }
+          try {
+            map.flyTo([loc.lat!, loc.lng!], 15, { duration: 0.7 });
+          } catch (e) {
+            // ignore
+          }
+        });
       });
 
       // Dedicated layer group for dynamic markers
@@ -193,18 +218,20 @@ export default function MapCanvas({
 
     const itemsPerLocation: { [key: string]: number } = {};
     items.forEach((item) => {
-      const locId = item.campusLocation || item.location?.campusZone || "other";
-      itemsPerLocation[locId] = (itemsPerLocation[locId] || 0) + 1;
+      const resolved = resolveCampusLocation(
+        item.campusLocation || item.location?.campusZone,
+        item.specificLocation || item.location?.specificLocation
+      );
+      itemsPerLocation[resolved.id] = (itemsPerLocation[resolved.id] || 0) + 1;
     });
 
     items.forEach((item) => {
       const itemType = (item.type || item.reportType || "lost").toLowerCase();
       const isLost = itemType === "lost";
-      const locId = item.campusLocation || item.location?.campusZone || "other";
-      const campusLoc =
-        CAMPUS_LOCATIONS.find(
-          (l) => l.id === locId || l.name.toLowerCase().includes(locId.toLowerCase())
-        ) || CAMPUS_LOCATIONS[CAMPUS_LOCATIONS.length - 1];
+      const campusLoc = resolveCampusLocation(
+        item.campusLocation || item.location?.campusZone,
+        item.specificLocation || item.location?.specificLocation
+      );
 
       const baseLat = campusLoc.lat || SYLHET_METRO_CENTER[0];
       const baseLng = campusLoc.lng || SYLHET_METRO_CENTER[1];
@@ -218,7 +245,7 @@ export default function MapCanvas({
       const itemLng = baseLng + radius * Math.sin(angle);
       validPoints.push([itemLat, itemLng]);
 
-      const markerShadow = isLost ? "rgba(245, 158, 11, 0.45)" : "rgba(69, 181, 138, 0.45)";
+      const markerShadow = isLost ? "rgba(245, 158, 11, 0.45)" : "rgba(69,181,138, 0.45)";
       const typeLabel = isLost ? "LOST" : "FOUND";
 
       const locTotal = itemsPerLocation[campusLoc.id] || 1;
@@ -228,7 +255,7 @@ export default function MapCanvas({
               position: absolute;
               top: -6px;
               right: -6px;
-              background: #111412;
+              background: #111714;
               color: #45B58A;
               border: 1.5px solid #45B58A;
               font-size: 9px;
@@ -264,7 +291,7 @@ export default function MapCanvas({
                 width: 10px;
                 height: 10px;
                 border-radius: 50%;
-                background: #121513;
+                background: #111714;
                 border: 2px solid #FFFFFF;
                 transform: rotate(45deg);
               "></span>
@@ -284,7 +311,7 @@ export default function MapCanvas({
       const imageUrl = resolveImageUrl(rawUrl);
 
       const imageHtml = imageUrl
-        ? `<div style="width: 100%; height: 110px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #141715;">
+        ? `<div style="width: 100%; height: 110px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #151C19;">
              <img src="${imageUrl}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
            </div>`
         : "";
@@ -319,7 +346,7 @@ export default function MapCanvas({
              margin-top: 8px;
              border-radius: 10px;
              background: #45B58A;
-             color: #111412;
+             color: #111714;
              font-weight: 800;
              font-size: 11px;
              border: none;
@@ -334,7 +361,7 @@ export default function MapCanvas({
           font-family: inherit;
           min-width: 190px;
           max-width: 230px;
-          background: #181D1A;
+          background: #1D2622;
           color: #F3F4EF;
           padding: 4px;
           border-radius: 12px;
@@ -342,9 +369,9 @@ export default function MapCanvas({
           ${imageHtml}
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
             <span style="
-              background: ${isLost ? "rgba(245, 158, 11, 0.15)" : "rgba(69, 181, 138, 0.15)"};
+              background: ${isLost ? "rgba(245, 158, 11, 0.15)" : "rgba(69,181,138, 0.15)"};
               color: ${isLost ? "#F59E0B" : "#45B58A"};
-              border: 1px solid ${isLost ? "rgba(245, 158, 11, 0.3)" : "rgba(69, 181, 138, 0.3)"};
+              border: 1px solid ${isLost ? "rgba(245, 158, 11, 0.3)" : "rgba(69,181,138, 0.3)"};
               font-size: 9px;
               font-weight: 800;
               padding: 2px 7px;
@@ -353,16 +380,16 @@ export default function MapCanvas({
             ">
               ${typeLabel}
             </span>
-            <span style="font-size: 10px; color: #8F9991; font-weight: 600;">
-              ${item.category?.replace("_", " ") || "Belonging"}
+            <span style="font-size: 10px; color: #8F9E96; font-weight: 600;">
+              ${formatItemCategory(item.category)}
             </span>
           </div>
           <h4 style="font-size: 13px; font-weight: 700; color: #F3F4EF; margin: 4px 0 4px 0; line-height: 1.35;">
             ${cleanTitle(item.title)}
           </h4>
-          <div style="font-size: 10px; color: #9EA8A0; border-top: 1px solid #2B352E; padding-top: 4px; margin-top: 4px;">
-            📍 <b>${campusLoc.name.split(" (")[0]}</b>
-            ${item.specificLocation ? `<br/><span style="color: #7A857C;">📌 ${item.specificLocation}</span>` : ""}
+          <div style="font-size: 10px; color: #A9B0AA; border-top: 1px solid #2B3731; padding-top: 5px; margin-top: 4px; line-height: 1.4;">
+            <b style="color: #F3F4EF;">${campusLoc.name.split(" (")[0]}</b>
+            ${(item.location?.specificLocation || item.specificLocation) ? `<br/><span style="color: #7A857C;">${item.location?.specificLocation || item.specificLocation}</span>` : ""}
           </div>
           ${actionBtnHtml}
         </div>
@@ -442,6 +469,7 @@ export default function MapCanvas({
   }, [selectedZone]);
 
   const handleResetView = () => {
+    setLocationNotice(null);
     if (mapInstanceRef.current) {
       try {
         mapInstanceRef.current.flyTo(SYLHET_METRO_CENTER, 13, { duration: 0.8 });
@@ -452,19 +480,80 @@ export default function MapCanvas({
     }
   };
 
+  const handleLocateMe = () => {
+    if (!navigator.geolocation) {
+      setLocationNotice("Location is not supported by your browser.");
+      return;
+    }
+    setLocating(true);
+    setLocationNotice(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { latitude, longitude } = pos.coords;
+        const map = mapInstanceRef.current;
+        const L = leafletModuleRef.current;
+        if (!map || !L) return;
+
+        try {
+          if (userMarkerRef.current) {
+            userMarkerRef.current.remove();
+          }
+          userMarkerRef.current = L.circleMarker([latitude, longitude], {
+            radius: 8,
+            color: "#FFFFFF",
+            weight: 2.5,
+            fillColor: "#3B82F6",
+            fillOpacity: 0.95,
+          })
+            .bindTooltip("Your Location", { direction: "top" })
+            .addTo(map);
+          map.flyTo([latitude, longitude], 15, { duration: 0.8 });
+        } catch (e) {
+          // ignore
+        }
+      },
+      () => {
+        setLocating(false);
+        setLocationNotice("Could not access your location. Allow location permission in browser.");
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  };
+
   return (
     <div className="w-full h-full relative">
       <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-      {/* Discreet floating reset view control on top-left of map */}
-      <div className="absolute top-4 left-4 z-20">
-        <button
-          type="button"
-          onClick={handleResetView}
-          className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#161B18]/90 hover:bg-[#202722] text-[#45B58A] border border-[#2B352E] backdrop-blur-md shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-        >
-          <span>🎯 Sylhet Center</span>
-        </button>
+      {/* Floating map controls (bottom-left on desktop to stay clear of popups & sidebar toggle) */}
+      <div className="absolute top-4 left-4 md:top-auto md:bottom-8 md:left-4 z-20 flex flex-col gap-2 items-start">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handleResetView}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#151C19]/90 hover:bg-[#252B27] text-[#45B58A] border border-[#2B3731] backdrop-blur-md shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Sylhet Center</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLocateMe}
+            disabled={locating}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#151C19]/90 hover:bg-[#252B27] text-[#F3F4EF] border border-[#2B3731] backdrop-blur-md shadow-md transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 disabled:opacity-60"
+          >
+            <Crosshair className={`w-3.5 h-3.5 text-[#45B58A] ${locating ? "animate-spin" : ""}`} />
+            <span>{locating ? "Locating..." : "Near Me"}</span>
+          </button>
+        </div>
+
+        {locationNotice && (
+          <div className="px-3 py-1.5 rounded-lg text-[11px] bg-[#151C19]/95 text-amber-300 border border-amber-500/30 shadow-md max-w-xs">
+            {locationNotice}
+          </div>
+        )}
       </div>
     </div>
   );

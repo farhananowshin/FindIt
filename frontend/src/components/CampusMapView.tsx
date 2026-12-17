@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Map as LeafletMap, PopupEvent } from "leaflet";
-import { StoredItemReport, CAMPUS_LOCATIONS } from "../types/item";
+import type { Map as LeafletMap, LayerGroup as LeafletLayerGroup, PopupEvent } from "leaflet";
+import { StoredItemReport, CAMPUS_LOCATIONS, resolveCampusLocation, formatItemCategory } from "../types/item";
+import { resolveImageUrl } from "../services/api";
+import { attachStreetMapLayer } from "../lib/streetMapLayer";
 import { MapPin, Layers, Info } from "lucide-react";
 
 interface CampusMapViewProps {
@@ -11,9 +13,7 @@ interface CampusMapViewProps {
   onClaimItem?: (item: StoredItemReport) => void;
 }
 
-// Sylhet Metropolitan City & Campus central coordinates (Zindabazar / Surma to Bateshwar)
-const SYLHET_METRO_CENTER: [number, number] = [24.8960, 91.9050];
-
+const SYLHET_METRO_CENTER: [number, number] = [24.8949, 91.8687];
 const emptySubscribe = () => () => {};
 
 export default function CampusMapView({
@@ -23,218 +23,98 @@ export default function CampusMapView({
 }: CampusMapViewProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
+  const markersLayerRef = useRef<LeafletLayerGroup | null>(null);
+  const leafletRef = useRef<typeof import("leaflet") | null>(null);
+
+  const itemsRef = useRef(items);
+  const onFindMatchesRef = useRef(onFindMatches);
+  const onClaimItemRef = useRef(onClaimItem);
+
+  useEffect(() => {
+    itemsRef.current = items;
+    onFindMatchesRef.current = onFindMatches;
+    onClaimItemRef.current = onClaimItem;
+  }, [items, onFindMatches, onClaimItem]);
+
   const [selectedBuilding, setSelectedBuilding] = useState<string>("all");
+  const [mapReady, setMapReady] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
-
-
+  // 1. Initialize Leaflet map ONCE on mount
   useEffect(() => {
     if (!mounted || !mapContainerRef.current) return;
 
     let isSubscribed = true;
 
-    // Dynamically load Leaflet on the client side only
     import("leaflet").then((L) => {
       if (!isSubscribed || !mapContainerRef.current) return;
 
-      // Clean up previous map instance if it exists
+      const container = mapContainerRef.current as HTMLElement & { _leaflet_id?: number };
+      if (container._leaflet_id) {
+        delete container._leaflet_id;
+      }
+
       if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
+        try {
+          mapInstanceRef.current.stop();
+          mapInstanceRef.current.closePopup();
+          mapInstanceRef.current.remove();
+        } catch (e) {
+          // ignore cleanup errors
+        }
         mapInstanceRef.current = null;
       }
 
-      // Initialize map with Sylhet City center
-      const map = L.map(mapContainerRef.current, {
+      const map = L.map(container, {
         center: SYLHET_METRO_CENTER,
         zoom: 13,
         scrollWheelZoom: true,
       });
 
       mapInstanceRef.current = map;
+      leafletRef.current = L;
 
-      // Add OpenStreetMap tile layer
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors | Sylhet FindIt AI',
-        maxZoom: 19,
-      }).addTo(map);
+      void attachStreetMapLayer(
+        L,
+        map,
+        () => isSubscribed && mapInstanceRef.current === map,
+        "FindIt Sylhet"
+      );
 
-      // Add building reference circles/polygons with labels
       CAMPUS_LOCATIONS.forEach((loc) => {
-        if (!loc.lat || !loc.lng) return;
+        if (!loc.lat || !loc.lng || loc.id === "other") return;
 
-        const buildingCircle = L.circle([loc.lat, loc.lng], {
-          color: "#6366f1",
-          fillColor: "#e0e7ff",
-          fillOpacity: 0.25,
-          radius: 28,
+        const hubCircle = L.circle([loc.lat, loc.lng], {
+          color: "#45B58A",
+          fillColor: "#45B58A",
+          fillOpacity: 0.08,
+          radius: 120,
           weight: 1.5,
           dashArray: "3, 3",
         }).addTo(map);
 
-        buildingCircle.bindTooltip(`🏢 <b>${loc.name}</b><br><span style="font-size: 10px; color: #64748b;">${loc.zone}</span>`, {
-          permanent: false,
-          direction: "top",
-          className: "campus-building-tooltip",
+        hubCircle.bindTooltip(
+          `<div style="font-family: inherit; font-size: 11px;">
+             <b>${loc.name.split(" (")[0]}</b><br/>
+             <span style="font-size: 10px; color: #45B58A;">${loc.zone}</span>
+           </div>`,
+          { permanent: false, direction: "top", className: "custom-leaflet-tooltip" }
+        );
+
+        hubCircle.on("click", () => {
+          setSelectedBuilding(loc.id);
+          try {
+            map.flyTo([loc.lat!, loc.lng!], 15, { duration: 0.8 });
+          } catch (e) {
+            // ignore
+          }
         });
       });
 
-      // Group items by location to jitter overlapping markers slightly
-      const locationCounts: { [key: string]: number } = {};
-      const validPoints: [number, number][] = [];
+      markersLayerRef.current = L.layerGroup().addTo(map);
+      leafletRef.current = L;
+      mapInstanceRef.current = map;
 
-      items.forEach((item) => {
-        const itemType = item.type || item.reportType || "lost";
-        const isLost = itemType === "lost";
-        const locId = item.campusLocation || item.location?.campusZone || "other";
-        const campusLoc = CAMPUS_LOCATIONS.find(
-          (l) => l.id === locId || l.name.toLowerCase().includes(locId.toLowerCase())
-        ) || CAMPUS_LOCATIONS[CAMPUS_LOCATIONS.length - 1]; // default to 'other'
-
-        const baseLat = campusLoc.lat || SYLHET_METRO_CENTER[0];
-        const baseLng = campusLoc.lng || SYLHET_METRO_CENTER[1];
-
-        // Apply a tiny deterministic jitter if multiple items share the same building coordinate
-        const count = locationCounts[campusLoc.id] || 0;
-        locationCounts[campusLoc.id] = count + 1;
-        const angle = count * 1.25;
-        const radius = count > 0 ? 0.00018 * Math.sqrt(count) : 0;
-        const itemLat = baseLat + radius * Math.cos(angle);
-        const itemLng = baseLng + radius * Math.sin(angle);
-        validPoints.push([itemLat, itemLng]);
-
-        // Marker color and icon
-        const markerBg = isLost ? "#ef4444" : "#10b981";
-        const markerBorder = isLost ? "#b91c1c" : "#047857";
-        const markerSymbol = isLost ? "🔍" : "🎁";
-        const typeLabel = isLost ? "LOST ITEM" : "FOUND ITEM";
-        const typeBadgeColor = isLost ? "background:#fee2e2;color:#991b1b;" : "background:#d1fae5;color:#065f46;";
-
-        const customIcon = L.divIcon({
-          className: "custom-map-pin",
-          html: `
-            <div style="position: relative; cursor: pointer;">
-              <div style="
-                background: ${markerBg};
-                width: 32px;
-                height: 32px;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-                border: 2px solid white;
-                font-size: 13px;
-                transform: scale(1);
-                transition: transform 0.2s;
-              ">
-                ${markerSymbol}
-              </div>
-              <div style="
-                position: absolute;
-                bottom: -4px;
-                left: 12px;
-                width: 8px;
-                height: 8px;
-                background: ${markerBorder};
-                transform: rotate(45deg);
-                border-radius: 1px;
-              "></div>
-            </div>
-          `,
-          iconSize: [32, 36],
-          iconAnchor: [16, 36],
-          popupAnchor: [0, -36],
-        });
-
-        // Determine image thumbnail
-        const imageUrl =
-          item.imageUrls?.[0] ||
-          (item.images?.[0] ? item.images[0].previewUrl : null);
-
-        const imageHtml = imageUrl
-          ? `<div style="width: 100%; height: 110px; overflow: hidden; border-radius: 8px; margin-bottom: 8px; background: #f1f5f9;">
-               <img src="${imageUrl}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
-             </div>`
-          : "";
-
-        const actionBtnHtml = isLost
-          ? `<button class="btn-find-matches" data-item-id="${item._id || item.id}" style="
-               display: flex;
-               align-items: center;
-               justify-content: center;
-               gap: 6px;
-               width: 100%;
-               padding: 7px 12px;
-               margin-top: 8px;
-               border-radius: 8px;
-               background: #4f46e5;
-               color: white;
-               font-weight: 600;
-               font-size: 11px;
-               border: none;
-               cursor: pointer;
-             ">
-               ✨ Find AI Matches (5-Weight)
-             </button>`
-          : `<button class="btn-claim-item" data-item-id="${item._id || item.id}" style="
-               display: flex;
-               align-items: center;
-               justify-content: center;
-               gap: 6px;
-               width: 100%;
-               padding: 7px 12px;
-               margin-top: 8px;
-               border-radius: 8px;
-               background: #059669;
-               color: white;
-               font-weight: 600;
-               font-size: 11px;
-               border: none;
-               cursor: pointer;
-             ">
-               🛡️ Claim This Item
-             </button>`;
-
-        const popupContent = `
-          <div style="font-family: inherit; width: 220px; padding: 2px;">
-            ${imageHtml}
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-              <span style="${typeBadgeColor} font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px;">
-                ${typeLabel}
-              </span>
-              <span style="font-size: 10px; color: #64748b; font-weight: 600;">
-                ${item.category || "General"}
-              </span>
-            </div>
-            <h4 style="font-size: 13px; font-weight: 700; color: #0f172a; margin: 2px 0 4px 0; line-height: 1.3;">
-              ${item.title}
-            </h4>
-            <p style="font-size: 11px; color: #475569; margin: 0 0 6px 0; line-height: 1.3; max-height: 38px; overflow: hidden;">
-              ${item.description}
-            </p>
-            <div style="font-size: 10px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 5px; margin-top: 4px;">
-              📍 <b>${campusLoc.name}</b><br/>
-              ${item.specificLocation ? `📌 ${item.specificLocation}` : ""}
-            </div>
-            ${actionBtnHtml}
-          </div>
-        `;
-
-        const marker = L.marker([itemLat, itemLng], { icon: customIcon }).addTo(map);
-        marker.bindPopup(popupContent, {
-          maxWidth: 240,
-          className: "findit-map-popup",
-        });
-      });
-
-      // Auto-fit map bounds so all Sylhet city hubs and campus reports fit perfectly
-      if (validPoints.length > 0) {
-        const bounds = L.latLngBounds(validPoints);
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 });
-      }
-
-      // Handle popup action button clicks
       map.on("popupopen", (e: PopupEvent) => {
         const popupEl = e.popup.getElement();
         if (!popupEl) return;
@@ -243,10 +123,8 @@ export default function CampusMapView({
         if (matchBtn) {
           matchBtn.addEventListener("click", () => {
             const itemId = matchBtn.getAttribute("data-item-id");
-            const target = items.find((i) => (i._id || i.id) === itemId);
-            if (target && onFindMatches) {
-              onFindMatches(target);
-            }
+            const target = itemsRef.current.find((i) => (i._id || i.id) === itemId);
+            if (target && onFindMatchesRef.current) onFindMatchesRef.current(target);
           });
         }
 
@@ -254,13 +132,13 @@ export default function CampusMapView({
         if (claimBtn) {
           claimBtn.addEventListener("click", () => {
             const itemId = claimBtn.getAttribute("data-item-id");
-            const target = items.find((i) => (i._id || i.id) === itemId);
-            if (target && onClaimItem) {
-              onClaimItem(target);
-            }
+            const target = itemsRef.current.find((i) => (i._id || i.id) === itemId);
+            if (target && onClaimItemRef.current) onClaimItemRef.current(target);
           });
         }
       });
+
+      setMapReady(true);
     });
 
     return () => {
@@ -270,23 +148,165 @@ export default function CampusMapView({
           mapInstanceRef.current.stop();
           mapInstanceRef.current.closePopup();
           mapInstanceRef.current.remove();
-        } catch (e) {}
+        } catch (e) {
+          // ignore
+        }
         mapInstanceRef.current = null;
       }
+      markersLayerRef.current = null;
+      leafletRef.current = null;
     };
-  }, [items, mounted, onFindMatches, onClaimItem]);
+  }, [mounted]);
+
+  // 2. Update markers cleanly without destroying the map
+  useEffect(() => {
+    if (!mapReady || !mapInstanceRef.current || !markersLayerRef.current || !leafletRef.current) return;
+
+    const L = leafletRef.current;
+    const map = mapInstanceRef.current;
+    const markersLayer = markersLayerRef.current;
+
+    try {
+      markersLayer.clearLayers();
+    } catch (e) {
+      // ignore
+    }
+
+    const locationCounts: { [key: string]: number } = {};
+    const validPoints: [number, number][] = [];
+
+    items.forEach((item) => {
+      const itemType = (item.type || item.reportType || "lost").toLowerCase();
+      const isLost = itemType === "lost";
+      const campusLoc = resolveCampusLocation(
+        item.campusLocation || item.location?.campusZone,
+        item.specificLocation || item.location?.specificLocation
+      );
+
+      const baseLat = campusLoc.lat || SYLHET_METRO_CENTER[0];
+      const baseLng = campusLoc.lng || SYLHET_METRO_CENTER[1];
+
+      const count = locationCounts[campusLoc.id] || 0;
+      locationCounts[campusLoc.id] = count + 1;
+      const angle = count * 1.35;
+      const radius = count > 0 ? 0.00022 * Math.sqrt(count) : 0;
+      const itemLat = baseLat + radius * Math.cos(angle);
+      const itemLng = baseLng + radius * Math.sin(angle);
+      validPoints.push([itemLat, itemLng]);
+
+      const markerShadow = isLost ? "rgba(245, 158, 11, 0.45)" : "rgba(69,181,138, 0.45)";
+      const typeLabel = isLost ? "LOST" : "FOUND";
+
+      const customIcon = L.divIcon({
+        className: "custom-map-pin",
+        html: `
+          <div style="position: relative; cursor: pointer;">
+            <div style="
+              background: ${isLost ? "linear-gradient(135deg, #F59E0B, #D97706)" : "linear-gradient(135deg, #45B58A, #2E8A66)"};
+              width: 30px;
+              height: 30px;
+              border-radius: 50% 50% 50% 0;
+              transform: rotate(-45deg);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              box-shadow: 0 4px 12px ${markerShadow}, 0 2px 6px rgba(0,0,0,0.4);
+              border: 2px solid rgba(255, 255, 255, 0.9);
+            ">
+              <span style="
+                display: block;
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #111714;
+                border: 2px solid #FFFFFF;
+                transform: rotate(45deg);
+              "></span>
+            </div>
+          </div>
+        `,
+        iconSize: [30, 34],
+        iconAnchor: [15, 34],
+        popupAnchor: [0, -34],
+      });
+
+      const rawUrl =
+        (item.imageUrls && item.imageUrls[0]) ||
+        (item.images && item.images[0]?.previewUrl) ||
+        null;
+      const imageUrl = resolveImageUrl(rawUrl);
+
+      const imageHtml = imageUrl
+        ? `<div style="width: 100%; height: 105px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #151C19;">
+             <img src="${imageUrl}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
+           </div>`
+        : "";
+
+      const actionBtnHtml = isLost
+        ? `<button class="btn-find-matches" data-item-id="${item._id || item.id}" style="
+             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 10px;
+             background: #1C241E; color: #45B58A; border: 1px solid #36443A;
+             font-weight: 700; font-size: 11px; cursor: pointer;
+           ">View Matches</button>`
+        : `<button class="btn-claim-item" data-item-id="${item._id || item.id}" style="
+             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 10px;
+             background: #45B58A; color: #111714; border: none;
+             font-weight: 800; font-size: 11px; cursor: pointer;
+           ">Claim Item</button>`;
+
+      const specificSpot = item.location?.specificLocation || item.specificLocation;
+      const popupContent = `
+        <div style="font-family: inherit; min-width: 190px; max-width: 230px; background: #1D2622; color: #F3F4EF; padding: 4px; border-radius: 12px;">
+          ${imageHtml}
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+            <span style="
+              background: ${isLost ? "rgba(245, 158, 11, 0.15)" : "rgba(69,181,138, 0.15)"};
+              color: ${isLost ? "#F59E0B" : "#45B58A"};
+              border: 1px solid ${isLost ? "rgba(245, 158, 11, 0.3)" : "rgba(69,181,138, 0.3)"};
+              font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 9999px;
+            ">${typeLabel}</span>
+            <span style="font-size: 10px; color: #8F9E96; font-weight: 600;">${formatItemCategory(item.category)}</span>
+          </div>
+          <h4 style="font-size: 13px; font-weight: 700; color: #F3F4EF; margin: 4px 0; line-height: 1.35;">
+            ${item.title.replace(/^(Found|Lost)\s*[:-]?\s*/i, "").trim()}
+          </h4>
+          <div style="font-size: 10px; color: #A9B0AA; border-top: 1px solid #2B3731; padding-top: 5px; margin-top: 4px; line-height: 1.4;">
+            <b style="color: #F3F4EF;">${campusLoc.name.split(" (")[0]}</b>
+            ${specificSpot ? `<br/><span style="color: #7A857C;">${specificSpot}</span>` : ""}
+          </div>
+          ${actionBtnHtml}
+        </div>
+      `;
+
+      L.marker([itemLat, itemLng], { icon: customIcon })
+        .bindPopup(popupContent, { maxWidth: 240, className: "custom-dark-popup" })
+        .addTo(markersLayer);
+    });
+
+    if (validPoints.length > 0) {
+      try {
+        map.fitBounds(L.latLngBounds(validPoints), { padding: [40, 40], maxZoom: 14 });
+      } catch (e) {
+        // ignore
+      }
+    }
+  }, [items, mapReady]);
 
   const handlePanToBuilding = (buildingId: string) => {
     setSelectedBuilding(buildingId);
     if (!mapInstanceRef.current) return;
 
-    if (buildingId === "all") {
-      mapInstanceRef.current.flyTo(SYLHET_METRO_CENTER, 13, { duration: 1.2 });
-    } else {
-      const loc = CAMPUS_LOCATIONS.find((l) => l.id === buildingId);
-      if (loc && loc.lat && loc.lng) {
-        mapInstanceRef.current.flyTo([loc.lat, loc.lng], 16, { duration: 1.2 });
+    try {
+      if (buildingId === "all") {
+        mapInstanceRef.current.flyTo(SYLHET_METRO_CENTER, 13, { duration: 0.9 });
+      } else {
+        const loc = CAMPUS_LOCATIONS.find((l) => l.id === buildingId);
+        if (loc && loc.lat && loc.lng) {
+          mapInstanceRef.current.flyTo([loc.lat, loc.lng], 15, { duration: 0.9 });
+        }
       }
+    } catch (e) {
+      // ignore
     }
   };
 
@@ -294,35 +314,35 @@ export default function CampusMapView({
   const foundCount = items.filter((i) => (i.type || i.reportType) === "found").length;
 
   return (
-    <div className="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+    <div className="w-full bg-[#1D2622] rounded-2xl border border-[#2B3731] shadow-xl overflow-hidden flex flex-col">
       {/* Map Control Bar */}
-      <div className="p-4 bg-slate-50/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-indigo-100 text-indigo-700">
+      <div className="p-4 bg-[#141916] border-b border-[#263029] flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="p-2 rounded-xl bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
             <MapPin className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-800">
-              Sylhet Metropolitan Area &amp; Campus Map
+            <h3 className="text-sm font-bold text-[#F3F4EF]">
+              Sylhet Lost &amp; Found Map
             </h3>
-            <p className="text-xs text-slate-500">
-              Interactive OpenStreetMap visualization of lost and found reports across Sylhet
+            <p className="text-xs text-[#8F9E96]">
+              Explore lost and found reports across Sylhet neighborhoods
             </p>
           </div>
         </div>
 
         {/* Quick Hub Selector */}
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-slate-500 font-medium hidden sm:inline">Jump to Hub:</span>
+          <span className="text-[#8F9E96] font-medium hidden sm:inline">Jump to Area:</span>
           <select
             value={selectedBuilding}
             onChange={(e) => handlePanToBuilding(e.target.value)}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-medium text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-[#2D3A31] bg-[#1C231E] text-[#F3F4EF] font-medium text-xs focus:border-[#45B58A] focus:outline-none cursor-pointer"
           >
-            <option value="all">📍 Full Sylhet &amp; Campus View</option>
-            {CAMPUS_LOCATIONS.map((loc) => (
+            <option value="all">All Sylhet Areas</option>
+            {CAMPUS_LOCATIONS.filter((l) => l.id !== "other").map((loc) => (
               <option key={loc.id} value={loc.id}>
-                📍 {loc.name}
+                {loc.name.split(" (")[0]}
               </option>
             ))}
           </select>
@@ -330,45 +350,42 @@ export default function CampusMapView({
       </div>
 
       {/* Map Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[540px] bg-slate-100">
+      <div className="relative w-full h-[480px] sm:h-[540px] bg-[#111714]">
         {!mounted ? (
-          <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">
-            Loading interactive Sylhet map...
+          <div className="w-full h-full flex items-center justify-center text-[#8F9E96] text-sm">
+            Loading Sylhet map...
           </div>
         ) : (
           <div ref={mapContainerRef} className="w-full h-full z-0" />
         )}
 
         {/* Floating Legend Overlay */}
-        <div className="absolute bottom-4 left-4 z-[400] bg-white/95 backdrop-blur-xs px-3 py-2.5 rounded-xl border border-slate-200 shadow-md flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-bold text-slate-700 flex items-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-indigo-600" /> Legend:
+        <div className="absolute bottom-4 left-4 z-[400] bg-[#151C19]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-[#2B3731] shadow-lg flex flex-wrap items-center gap-3 text-xs">
+          <span className="font-bold text-[#F3F4EF] flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[#45B58A]" /> Legend
           </span>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-red-500 border border-white shadow-xs inline-block" />
-            <span className="font-medium text-slate-600">Lost Items ({lostCount})</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white/80 inline-block" />
+            <span className="font-medium text-[#C5D0C8]">Lost ({lostCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-emerald-500 border border-white shadow-xs inline-block" />
-            <span className="font-medium text-slate-600">Found Items ({foundCount})</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-indigo-600 border-l border-slate-200 pl-2">
-            <span className="text-[11px] font-semibold">📍 Sylhet City &amp; Campus Hubs ({CAMPUS_LOCATIONS.length})</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#45B58A] border border-white/80 inline-block" />
+            <span className="font-medium text-[#C5D0C8]">Found ({foundCount})</span>
           </div>
         </div>
 
         {/* Tip Badge */}
-        <div className="absolute top-4 right-4 z-[400] bg-white/90 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-xs text-[11px] text-slate-600 flex items-center gap-1 hidden md:flex">
-          <Info className="w-3.5 h-3.5 text-indigo-500" />
-          Click any pin to inspect item &amp; take action
+        <div className="absolute top-4 right-4 z-[400] bg-[#151C19]/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#2B3731] shadow-sm text-[11px] text-[#A9B0AA] hidden md:flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5 text-[#45B58A]" />
+          Click any pin or hub circle to inspect items
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-500">
-        <span>Sylhet Metropolitan Area coverage (Amberkhana, Zindabazar, Surma Riverfront, Bateshwar MU)</span>
-        <span className="font-semibold text-slate-600">
-          Total Mapped: {items.length} Reports
+      <div className="px-4 py-2.5 bg-[#141916] border-t border-[#263029] flex items-center justify-between text-xs text-[#8F9E96]">
+        <span>Sylhet Metropolitan Coverage (Zindabazar, Amberkhana, Bandarbazar, Upashahar, Bateshwar)</span>
+        <span className="font-semibold text-[#F3F4EF]">
+          {items.length} Reports Mapped
         </span>
       </div>
     </div>

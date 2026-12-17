@@ -52,9 +52,9 @@ export function normalizeItemReport(raw: Record<string, unknown>): StoredItemRep
     primaryColor: (raw.primaryColor || "Black") as string,
     secondaryColor: (raw.secondaryColor || "None") as string,
     campusLocation:
-      ((locationObj?.campusZone || raw.campusLocation || "lib_main") as string),
+      ((locationObj?.campusZone || raw.campusLocation || "other") as string),
     specificLocation:
-      ((locationObj?.specificLocation || raw.specificLocation || "Campus") as string),
+      ((locationObj?.specificLocation || raw.specificLocation || "Sylhet") as string),
     location: locationObj
       ? {
           campusZone: (locationObj.campusZone || "") as string,
@@ -648,12 +648,52 @@ export async function getAICacheTelemetry(): Promise<Record<string, unknown>> {
 }
 
 
+export interface RealValidationPairRecord {
+  lost_id: string;
+  lost_title: string;
+  lost_desc?: string;
+  lost_img?: string;
+  found_id: string;
+  found_title: string;
+  found_desc?: string;
+  found_img?: string;
+  brand?: string;
+  is_ground_truth: boolean;
+  category: string;
+  sub_scores: {
+    visual: number;
+    textual: number;
+    location: number;
+    time: number;
+    attribute: number;
+  };
+  combined_score: number;
+}
+
+export interface BenchmarkAblationMetrics {
+  MRR: number;
+  n_queries: number;
+  "R@1": number;
+  "P@1": number;
+  "R@3": number;
+  "P@3": number;
+  "R@5": number;
+  "P@5": number;
+  "R@10": number;
+  "P@10": number;
+}
+
 export interface BenchmarkSummaryResponse {
   success: boolean;
   datasetInfo: {
     totalPairs: number;
     positiveGroundTruthPairs: number;
-    candidatePoolSize: number;
+    candidatePoolSize?: number;
+    researchItemsCount?: number;
+    researchLostQueries?: number;
+    researchFoundGallery?: number;
+    researchSplitCounts?: { train: number; validation: number; test: number };
+    syntheticPairsCount?: number;
     categoriesCount: number;
     vectorDimensions: {
       visualOpenCLIP: number;
@@ -675,20 +715,38 @@ export interface BenchmarkSummaryResponse {
       time: number;
       attribute: number;
     };
+    researchThreeFactorTuned?: {
+      visual: number;
+      textual: number;
+      attribute: number;
+    };
     simplexEvaluationsCount: number;
     tuningRationale: string;
   };
   irMetrics: {
     mrr: number;
+    nQueries?: number;
     recallAt1?: number;
     precisionAt1?: number;
-    "recall@1"?: number;
-    "precision@1"?: number;
-    "recall@3"?: number;
-    "precision@3"?: number;
-    "recall@5"?: number;
-    "precision@5"?: number;
+    recallAt3?: number;
+    precisionAt3?: number;
+    recallAt5?: number;
+    precisionAt5?: number;
+    recallAt10?: number;
+    precisionAt10?: number;
+    testSplit?: {
+      nQueries: number;
+      mrr: number;
+      recallAt1: number;
+      precisionAt1: number;
+      recallAt3: number;
+      precisionAt3: number;
+      recallAt5: number;
+      precisionAt5: number;
+    };
   };
+  ablationStudy?: Record<string, BenchmarkAblationMetrics> | null;
+  ablationTestSplit?: Record<string, BenchmarkAblationMetrics> | null;
   thresholdSensitivity: Array<{
     threshold: number;
     precision: number;
@@ -704,7 +762,68 @@ export interface BenchmarkSummaryResponse {
     batchInference: string;
     missingModalityDegradation: string;
   };
-  realValidationData?: any;
+  realValidationData?: {
+    dataset_name?: string;
+    description?: string;
+    total_pairs?: number;
+    positive_pairs?: number;
+    negative_pairs?: number;
+    ranking_metrics?: {
+      top1_accuracy: number;
+      top3_accuracy: number;
+      top5_accuracy: number;
+      mrr: number;
+      precision_at_1?: number;
+      precision_at_3?: number;
+      precision_at_5?: number;
+      recall_at_1?: number;
+      recall_at_3?: number;
+      recall_at_5?: number;
+    };
+    ablation_5_factor?: Record<
+      string,
+      {
+        MRR: number;
+        n_queries: number;
+        "R@1": number;
+        "P@1": number;
+        "R@3": number;
+        "P@3": number;
+        "R@5": number;
+        "P@5": number;
+      }
+    >;
+    classification_metrics?: {
+      decision_threshold: number;
+      precision: number;
+      recall: number;
+      f1_score: number;
+      confusion_matrix: { tp: number; fp: number; tn: number; fn: number };
+    };
+    threshold_sensitivity?: Array<{
+      threshold: number;
+      precision: number;
+      recall: number;
+      f1_score: number;
+      tp: number;
+      fp: number;
+      tn: number;
+      fn: number;
+    }>;
+    score_distribution?: {
+      mean_positive_score: number;
+      mean_negative_score: number;
+      separation_margin: number;
+    };
+    weights_used?: {
+      visual: number;
+      textual: number;
+      location: number;
+      time: number;
+      attribute: number;
+    };
+    sample_top_pairs?: RealValidationPairRecord[];
+  } | null;
 }
 
 /**

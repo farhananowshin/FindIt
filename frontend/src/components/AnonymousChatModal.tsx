@@ -64,16 +64,28 @@ export default function AnonymousChatModal({
   // Initial load
   useEffect(() => {
     if (!isOpen || !claimId || !token) return;
-    setIsLoading(true);
-    setError(null);
-    loadMessages()
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "Failed to load channel messages.");
-      })
-      .finally(() => {
-        setIsLoading(false);
-        setTimeout(scrollToBottom, 150);
-      });
+    let active = true;
+    const timer = setTimeout(() => {
+      if (!active) return;
+      setIsLoading(true);
+      setError(null);
+      loadMessages()
+        .catch((err) => {
+          if (active) {
+            setError(err instanceof Error ? err.message : "Failed to load channel messages.");
+          }
+        })
+        .finally(() => {
+          if (active) {
+            setIsLoading(false);
+            setTimeout(scrollToBottom, 150);
+          }
+        });
+    }, 0);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [isOpen, claimId, token, loadMessages]);
 
   // Polling every 4 seconds while open
@@ -119,7 +131,7 @@ export default function AnonymousChatModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-[#141715] border border-[#2B352E] rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden max-h-[92vh]">
+      <div className="relative w-full max-w-2xl bg-[#151C19] border border-[#2B3731] rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden max-h-[92vh]">
         
         {/* Top Header */}
         <div className="p-4 sm:p-5 border-b border-[#252E27] bg-[#171D19] flex items-center justify-between gap-3">
@@ -138,7 +150,7 @@ export default function AnonymousChatModal({
                 </span>
               </div>
               <p className="text-xs text-[#8A958C] truncate mt-0.5">
-                Regarding: <span className="text-[#C4CEC6] font-medium">{itemTitle}</span>
+                Regarding: <span className="text-[#C4CBC5] font-medium">{itemTitle}</span>
               </p>
             </div>
           </div>
@@ -147,13 +159,13 @@ export default function AnonymousChatModal({
             <button
               onClick={() => loadMessages()}
               title="Refresh messages"
-              className="p-2 rounded-xl text-[#7E8B81] hover:text-[#F3F4EF] hover:bg-[#202722] transition"
+              className="p-2 rounded-xl text-[#7E8B81] hover:text-[#F3F4EF] hover:bg-[#252B27] transition"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-[#45B58A]" : ""}`} />
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-[#7E8B81] hover:text-[#F3F4EF] hover:bg-[#202722] transition"
+              className="p-2 rounded-xl text-[#7E8B81] hover:text-[#F3F4EF] hover:bg-[#252B27] transition"
             >
               <X className="w-5 h-5" />
             </button>
@@ -164,12 +176,12 @@ export default function AnonymousChatModal({
         <div className="px-4 py-2.5 bg-[#1B221E] border-b border-[#263129] flex items-center gap-2.5 text-xs text-[#9EA9A1]">
           <ShieldCheck className="w-4 h-4 text-[#45B58A] shrink-0" />
           <p className="text-[11px] sm:text-xs">
-            Phone numbers and real identities remain strictly private. Coordinate pickup times and safe collection at municipal helpdesks.
+            Phone numbers and personal details stay private. Arrange pickup at a safe public spot in Sylhet.
           </p>
         </div>
 
         {/* Message Feed */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[260px] sm:min-h-[320px] bg-[#111412]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[260px] sm:min-h-[320px] bg-[#111714]">
           {isLoading && messages.length === 0 ? (
             <div className="h-48 flex flex-col items-center justify-center text-xs text-[#8A958C] gap-2">
               <RefreshCw className="w-5 h-5 animate-spin text-[#45B58A]" />
@@ -177,12 +189,12 @@ export default function AnonymousChatModal({
             </div>
           ) : messages.length === 0 ? (
             <div className="h-48 flex flex-col items-center justify-center text-center p-6 text-xs text-[#8A958C] gap-2">
-              <div className="w-10 h-10 rounded-2xl bg-[#171D19] border border-[#2B352E] flex items-center justify-center text-[#45B58A] mb-1">
+              <div className="w-10 h-10 rounded-2xl bg-[#171D19] border border-[#2B3731] flex items-center justify-center text-[#45B58A] mb-1">
                 <Sparkles className="w-5 h-5" />
               </div>
               <p className="text-[#D3DDD5] font-semibold text-sm">No messages exchanged yet</p>
               <p className="max-w-xs text-[#7F8B82]">
-                Start the handover conversation to agree on a verification checkpoint (e.g. City Corporation or Campus Helpdesk).
+                Start a conversation to agree on a safe meetup spot in Sylhet (such as Zindabazar or Amberkhana).
               </p>
             </div>
           ) : (
@@ -232,37 +244,37 @@ export default function AnonymousChatModal({
         </div>
 
         {/* Quick Coordination Chips */}
-        <div className="p-2 sm:px-4 bg-[#141815] border-t border-[#232B25] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="p-2 sm:px-4 bg-[#151C19] border-t border-[#232B25] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           <span className="text-[10px] font-semibold text-[#6E7B71] uppercase tracking-wider shrink-0 pl-1">
             Quick:
           </span>
           <button
             type="button"
-            onClick={() => applyQuickChip("Meet at Sylhet City Corporation Helpdesk at 3:00 PM.")}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1A221D] hover:bg-[#232F27] text-[#C4CEC6] border border-[#2B382F] hover:border-[#45B58A]/40 transition shrink-0"
+            onClick={() => applyQuickChip("Can we meet near Zindabazar Point at 3:00 PM?")}
+            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1D2622] hover:bg-[#232F27] text-[#C4CBC5] border border-[#2B3731] hover:border-[#45B58A]/40 transition shrink-0"
           >
-            📍 City Corp Helpdesk
+            Zindabazar Meetup
           </button>
           <button
             type="button"
-            onClick={() => applyQuickChip("I will bring my National ID / Photo ID for physical verification.")}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1A221D] hover:bg-[#232F27] text-[#C4CEC6] border border-[#2B382F] hover:border-[#45B58A]/40 transition shrink-0"
+            onClick={() => applyQuickChip("I will bring a photo ID for verification.")}
+            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1D2622] hover:bg-[#232F27] text-[#C4CBC5] border border-[#2B3731] hover:border-[#45B58A]/40 transition shrink-0"
           >
-            🆔 Bringing ID
+            Bringing Photo ID
           </button>
           <button
             type="button"
-            onClick={() => applyQuickChip("Can we verify at Shahjalal University Surma Gate checkpoint?")}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1A221D] hover:bg-[#232F27] text-[#C4CEC6] border border-[#2B382F] hover:border-[#45B58A]/40 transition shrink-0"
+            onClick={() => applyQuickChip("Can we meet near Amberkhana Point?")}
+            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1D2622] hover:bg-[#232F27] text-[#C4CBC5] border border-[#2B3731] hover:border-[#45B58A]/40 transition shrink-0"
           >
-            🏛️ Campus Gate Checkpoint
+            Amberkhana Hub
           </button>
           <button
             type="button"
-            onClick={() => applyQuickChip("Property verified and handover completed successfully. Thank you!")}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1A221D] hover:bg-[#232F27] text-[#C4CEC6] border border-[#2B382F] hover:border-[#45B58A]/40 transition shrink-0"
+            onClick={() => applyQuickChip("Item verified and handed over safely. Thank you!")}
+            className="text-[11px] px-2.5 py-1 rounded-full bg-[#1D2622] hover:bg-[#232F27] text-[#C4CBC5] border border-[#2B3731] hover:border-[#45B58A]/40 transition shrink-0"
           >
-            ✅ Handover Confirmed
+            Handover Done
           </button>
         </div>
 
@@ -282,7 +294,7 @@ export default function AnonymousChatModal({
           <button
             type="submit"
             disabled={!inputText.trim() || isSending}
-            className="px-4 py-2.5 rounded-2xl bg-[#45B58A] hover:bg-[#3CA37B] disabled:opacity-40 text-[#111412] font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 shadow-md shadow-[#45B58A]/15 cursor-pointer disabled:cursor-not-allowed"
+            className="px-4 py-2.5 rounded-2xl bg-[#45B58A] hover:bg-[#3CA37B] disabled:opacity-40 text-[#111714] font-bold text-xs sm:text-sm transition flex items-center gap-1.5 shrink-0 shadow-md shadow-[#45B58A]/15 cursor-pointer disabled:cursor-not-allowed"
           >
             {isSending ? (
               <RefreshCw className="w-4 h-4 animate-spin" />

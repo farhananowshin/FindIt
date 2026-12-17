@@ -242,13 +242,13 @@ export default function NotificationBell() {
         onClick={handleToggle}
         aria-label="View notifications"
         aria-expanded={isOpen}
-        className="relative p-2 rounded-xl text-[#C4CBC5] hover:text-[#45B58A] hover:bg-[#18201B] border border-transparent hover:border-[#2C382F] transition-all cursor-pointer focus:outline-none"
+        className="relative p-2 rounded-xl text-[#C4CBC5] hover:text-[#45B58A] hover:bg-[#1D2622] border border-transparent hover:border-[#2C382F] transition-all cursor-pointer focus:outline-none"
       >
         <Bell className="w-5 h-5 transition-transform duration-200 hover:scale-105" />
 
         {/* Razor-sharp Crisp Unread Badge */}
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-[#111412] bg-[#45B58A] rounded-full border-2 border-[#121513] shadow-xs">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-extrabold text-[#111714] bg-[#45B58A] rounded-full border-2 border-[#111714] shadow-xs">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -256,12 +256,12 @@ export default function NotificationBell() {
 
       {/* Dropdown Panel: Matches Dark Linear Theme */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-84 sm:w-96 bg-[#161B18] rounded-2xl shadow-2xl border border-[#2B372F] overflow-hidden z-50 animate-linear-up backdrop-blur-xl">
+        <div className="absolute right-0 mt-2.5 w-84 sm:w-96 bg-[#151C19] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden z-50 animate-linear-up backdrop-blur-xl">
           {/* Header */}
           <div className="px-4 py-3 bg-[#1B221E] border-b border-[#263129] flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="font-bold text-xs sm:text-sm text-[#F3F4EF] tracking-tight">
-                Live Notifications
+                Notifications
               </span>
               {unreadCount > 0 ? (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#45B58A]/20 text-[#45B58A] border border-[#45B58A]/35">
@@ -296,12 +296,12 @@ export default function NotificationBell() {
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-10 px-4 text-center">
-                <div className="w-12 h-12 bg-[#1C2420] text-[#717E73] rounded-2xl border border-[#2B382F] flex items-center justify-center mx-auto mb-3 shadow-inner">
+                <div className="w-12 h-12 bg-[#1C2420] text-[#717E73] rounded-2xl border border-[#2B3731] flex items-center justify-center mx-auto mb-3 shadow-inner">
                   <Bell className="w-5 h-5 text-[#45B58A]" />
                 </div>
                 <p className="text-xs font-bold text-[#F3F4EF]">No Alerts Yet</p>
                 <p className="text-[11px] text-[#8C988E] mt-1 max-w-[220px] mx-auto leading-relaxed">
-                  When our multimodal AI identifies matching items or an owner chats, alerts appear here.
+                  When matching items are found or claim status updates arrive, alerts appear here.
                 </p>
               </div>
             ) : (
@@ -313,7 +313,7 @@ export default function NotificationBell() {
                     type="button"
                     onClick={() => handleNotificationClick(notif)}
                     className={`w-full text-left p-3.5 transition-all flex items-start gap-3 hover:bg-[#1E2621] cursor-pointer ${
-                      isUnread ? "bg-[#18231C]/65" : "bg-[#161B18]"
+                      isUnread ? "bg-[#18231C]/65" : "bg-[#151C19]"
                     }`}
                   >
                     {/* Icon based on notification type */}
@@ -352,7 +352,7 @@ export default function NotificationBell() {
                         </span>
                       </div>
 
-                      <p className="text-[11px] text-[#8F9C92] line-clamp-2 mt-1 leading-snug">
+                      <p className="text-[11px] text-[#8F9E96] line-clamp-2 mt-1 leading-snug">
                         {notif.message}
                       </p>
 
@@ -378,14 +378,14 @@ export default function NotificationBell() {
           </div>
 
           {/* Footer Link to Explore */}
-          <div className="p-2.5 bg-[#141815] border-t border-[#232B25] text-center">
+          <div className="p-2.5 bg-[#151C19] border-t border-[#232B25] text-center">
             <button
               type="button"
               onClick={() => {
                 setIsOpen(false);
                 router.push("/explore");
               }}
-              className="text-[11px] font-semibold text-[#8F9C92] hover:text-[#45B58A] transition flex items-center justify-center gap-1.5 mx-auto cursor-pointer"
+              className="text-[11px] font-semibold text-[#8F9E96] hover:text-[#45B58A] transition flex items-center justify-center gap-1.5 mx-auto cursor-pointer"
             >
               <span>Explore All Live Items in Sylhet</span>
               <ExternalLink className="w-3 h-3" />

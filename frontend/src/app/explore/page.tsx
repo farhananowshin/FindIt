@@ -9,8 +9,9 @@ import ClaimModal from "../../components/ClaimModal";
 import AuthModal from "../../components/AuthModal";
 import WeightsModal from "../../components/WeightsModal";
 import { SAMPLE_CAMPUS_ITEMS } from "../../data/sampleItems";
-import { StoredItemReport, CAMPUS_LOCATIONS } from "../../types/item";
+import { StoredItemReport, CAMPUS_LOCATIONS, formatSylhetLocation } from "../../types/item";
 import { fetchItems, resolveImageUrl } from "../../services/api";
+import SafeItemImage from "../../components/SafeItemImage";
 import {
   Search,
   MapPin,
@@ -35,6 +36,7 @@ const CATEGORIES = [
   { id: "books_notes", label: "Documents & Books" },
   { id: "bottles_accessories", label: "Accessories" },
   { id: "clothing", label: "Clothing" },
+  { id: "other", label: "Other Items" },
 ];
 
 export default function ExplorePage() {
@@ -77,9 +79,17 @@ export default function ExplorePage() {
     }
   }, []);
 
-  // Fetch real items on mount
+  // Fetch real items on mount & sync initial ?q= param if provided
   useEffect(() => {
     let isMounted = true;
+    if (typeof window !== "undefined") {
+      const qParam = new URLSearchParams(window.location.search).get("q");
+      if (qParam) {
+        window.setTimeout(() => {
+          if (isMounted) setSearchQuery(qParam);
+        }, 0);
+      }
+    }
     fetchItems()
       .then((data) => {
         if (isMounted && data && data.length > 0) {
@@ -96,33 +106,26 @@ export default function ExplorePage() {
   }, []);
 
   const getLocationName = (locationIdOrName?: string) => {
-    if (!locationIdOrName) return "";
-    return (
-      CAMPUS_LOCATIONS.find((l) => l.id === locationIdOrName)?.name ||
-      locationIdOrName
-    );
+    if (!locationIdOrName) return "Sylhet";
+    return formatSylhetLocation(locationIdOrName);
   };
 
-  // Filter items - Only items with valid pictures
+  // Filter items (keeps both photo and text-only reports visible)
   const filteredItems = items.filter((item) => {
-    const rawUrl =
-      (item.imageUrls && item.imageUrls.length > 0 && item.imageUrls[0]) ||
-      (item.images && item.images.length > 0 && item.images[0].previewUrl) ||
-      null;
-    if (!rawUrl || typeof rawUrl !== "string" || rawUrl.trim() === "") return false;
-
     const itemType = (item.type || item.reportType || "lost").toLowerCase();
     if (reportType !== "all" && itemType !== reportType) return false;
 
     if (selectedCategory !== "all" && item.category !== selectedCategory) return false;
 
-    const locZone = item.location?.campusZone || getLocationName(item.campusLocation) || "";
+    const rawZone = item.location?.campusZone || item.campusLocation || "";
+    const locZone = formatSylhetLocation(rawZone);
     const locSpot = item.location?.specificLocation || item.specificLocation || "";
     const itemCampusId = item.campusLocation || "";
 
     if (
       selectedLocation !== "all" &&
       itemCampusId !== selectedLocation &&
+      !rawZone.toLowerCase().includes(selectedLocation.toLowerCase()) &&
       !locZone.toLowerCase().includes(selectedLocation.toLowerCase())
     ) {
       return false;
@@ -163,7 +166,7 @@ export default function ExplorePage() {
     selectedLocation !== "all";
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#171A18] text-[#F3F4EF] selection:bg-[#45B58A] selection:text-[#171A18]">
+    <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF] selection:bg-[#45B58A] selection:text-[#151C19]">
       {/* Navigation Header */}
       <Navbar
         onOpenWeights={() => setIsWeightsOpen(true)}
@@ -174,7 +177,7 @@ export default function ExplorePage() {
       />
 
       {/* Hero Sub-header / Explorer Banner */}
-      <div className="border-b border-[#383E39] bg-[#171A18] py-8 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-[#2B3731] bg-[#1D2622] py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs text-[#A9B0AA]">
@@ -187,11 +190,11 @@ export default function ExplorePage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F4EF] flex items-center gap-2.5">
               <span>Sylhet Lost &amp; Found Explorer</span>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#45B58A]/10 text-[#45B58A] border border-[#45B58A]/30">
-                {filteredItems.length} Reports
+                {filteredItems.length} {filteredItems.length === 1 ? "Report" : "Reports"}
               </span>
             </h1>
             <p className="text-xs sm:text-sm text-[#A9B0AA] max-w-2xl">
-              Search and filter community lost &amp; found belongings across Metropolitan University, SUST, and metropolitan transit points.
+              Search and filter lost and found items reported across Sylhet.
             </p>
           </div>
 
@@ -214,8 +217,8 @@ export default function ExplorePage() {
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Left Column: Filter Sidebar */}
           <aside className="lg:col-span-1 space-y-6">
-            <div className="p-5 rounded-2xl bg-[#252B27] border border-[#383E39] space-y-5 sticky top-24">
-              <div className="flex items-center justify-between pb-3 border-b border-[#383E39]">
+            <div className="p-5 rounded-2xl bg-[#1D2622] border border-[#2B3731] space-y-5 sticky top-24">
+              <div className="flex items-center justify-between pb-3 border-b border-[#2B3731]">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#F3F4EF] flex items-center gap-1.5">
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#45B58A]" />
                   Filters
@@ -241,7 +244,7 @@ export default function ExplorePage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search title, brand, spot..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#171A18] border border-[#383E39] text-xs text-[#F3F4EF] placeholder-[#A9B0AA] focus:outline-none focus:border-[#45B58A] transition"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#151C19] border border-[#383E39] text-xs text-[#F3F4EF] placeholder-[#A9B0AA] focus:outline-none focus:border-[#45B58A] transition"
                   />
                 </div>
               </div>
@@ -249,7 +252,7 @@ export default function ExplorePage() {
               {/* Report Type (All / Lost / Found) */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#F3F4EF]">Report Type</label>
-                <div className="grid grid-cols-3 gap-1 p-1 bg-[#171A18] rounded-xl border border-[#383E39]">
+                <div className="grid grid-cols-3 gap-1 p-1 bg-[#151C19] rounded-xl border border-[#383E39]">
                   <button
                     type="button"
                     onClick={() => setReportType("all")}
@@ -277,7 +280,7 @@ export default function ExplorePage() {
                     onClick={() => setReportType("found")}
                     className={`py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                       reportType === "found"
-                        ? "bg-[#45B58A] text-[#171A18] font-bold"
+                        ? "bg-[#45B58A] text-[#151C19] font-bold"
                         : "text-[#A9B0AA] hover:text-[#45B58A]"
                     }`}
                   >
@@ -289,7 +292,7 @@ export default function ExplorePage() {
               {/* Categories */}
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-[#F3F4EF]">Category</label>
-                <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+                <div className="space-y-1 max-h-72 overflow-y-auto pr-1">
                   {CATEGORIES.map((cat) => {
                     const count =
                       cat.id === "all"
@@ -303,8 +306,8 @@ export default function ExplorePage() {
                         onClick={() => setSelectedCategory(cat.id)}
                         className={`w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs transition cursor-pointer ${
                           isSelected
-                            ? "bg-[#45B58A] text-[#171A18] font-bold"
-                            : "text-[#A9B0AA] hover:bg-[#171A18] hover:text-[#F3F4EF]"
+                            ? "bg-[#45B58A] text-[#151C19] font-bold"
+                            : "text-[#A9B0AA] hover:bg-[#151C19] hover:text-[#F3F4EF]"
                         }`}
                       >
                         <span className="truncate">{cat.label}</span>
@@ -321,7 +324,7 @@ export default function ExplorePage() {
                 <select
                   value={selectedLocation}
                   onChange={(e) => setSelectedLocation(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#171A18] border border-[#383E39] text-xs text-[#F3F4EF] focus:outline-none focus:border-[#45B58A] cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl bg-[#151C19] border border-[#383E39] text-xs text-[#F3F4EF] focus:outline-none focus:border-[#45B58A] cursor-pointer"
                 >
                   <option value="all">All Locations in Sylhet</option>
                   {CAMPUS_LOCATIONS.map((loc) => (
@@ -356,12 +359,12 @@ export default function ExplorePage() {
               {hasActiveFilters && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   {reportType !== "all" && (
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#171A18] text-[#F3F4EF] border border-[#383E39] capitalize">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#151C19] text-[#F3F4EF] border border-[#383E39] capitalize">
                       {reportType}
                     </span>
                   )}
                   {selectedCategory !== "all" && (
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#171A18] text-[#F3F4EF] border border-[#383E39] capitalize">
+                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#151C19] text-[#F3F4EF] border border-[#383E39] capitalize">
                       {selectedCategory.replace("_", " ")}
                     </span>
                   )}
@@ -376,7 +379,7 @@ export default function ExplorePage() {
 
             {/* Empty State - Linear / Modern Grade */}
             {filteredItems.length === 0 ? (
-              <div className="p-12 sm:p-16 text-center rounded-3xl bg-gradient-to-b from-[#18201B] to-[#121614] border border-[#2A372E] shadow-2xl relative overflow-hidden space-y-5">
+              <div className="p-12 sm:p-16 text-center rounded-3xl bg-gradient-to-b from-[#1D2622] to-[#121614] border border-[#2A372E] shadow-2xl relative overflow-hidden space-y-5">
                 {/* Ambient glow */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-32 bg-[#45B58A]/10 blur-3xl rounded-full pointer-events-none" />
                 
@@ -401,15 +404,12 @@ export default function ExplorePage() {
                   >
                     Clear All Filters
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      window.location.href = "/#recent-items";
-                    }}
-                    className="px-5 py-2.5 rounded-xl bg-[#45B58A] hover:bg-[#3ca37c] text-[#121614] font-bold text-xs transition cursor-pointer shadow-md shadow-[#45B58A]/20"
+                  <Link
+                    href="/?report=lost"
+                    className="px-5 py-2.5 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#121614] font-bold text-xs transition cursor-pointer shadow-md shadow-[#45B58A]/20"
                   >
                     Post a Lost Report +
-                  </button>
+                  </Link>
                 </div>
               </div>
             ) : (
@@ -422,8 +422,9 @@ export default function ExplorePage() {
                     (item.images && item.images.length > 0 && item.images[0].previewUrl) ||
                     null;
                   const imageUrl = resolveImageUrl(rawUrl);
-                  const campusZone =
-                    item.location?.campusZone || getLocationName(item.campusLocation);
+                  const campusZone = formatSylhetLocation(
+                    item.location?.campusZone || item.campusLocation
+                  );
                   const displayId = item._id || item.id;
 
                   const rawBrand = item.brand?.trim() || "";
@@ -443,49 +444,25 @@ export default function ExplorePage() {
                     >
                       {/* Image Thumbnail with Cinematic Flow */}
                       <div>
-                        <div className="relative h-48 bg-[#111412] overflow-hidden flex items-center justify-center">
-                          {/* Shimmer Skeleton Placeholder while image loads */}
-                          <div className="absolute inset-0 bg-[#161C18] animate-pulse pointer-events-none" />
-
-                          {imageUrl ? (
-                            <img
-                              src={imageUrl}
-                              alt={item.title}
-                              loading="lazy"
-                              onLoad={(e) => {
-                                // Fade in cleanly once image is loaded
-                                e.currentTarget.style.opacity = "1";
-                              }}
-                              onError={(e) => {
-                                const target = e.currentTarget;
-                                if (target.src.includes(":3000/dataset_images/")) {
-                                  target.src = target.src.replace(":3000/dataset_images/", ":5000/uploads/");
-                                } else if (target.src.includes(":5000/uploads/")) {
-                                  target.src = target.src.replace(":5000/uploads/", ":5000/dataset_images/");
-                                } else {
-                                  target.style.display = "none";
-                                  const fallback = target.parentElement?.querySelector(".item-card-placeholder") as HTMLElement;
-                                  if (fallback) fallback.style.display = "flex";
-                                }
-                              }}
-                              style={{ opacity: 0 }}
-                              className="w-full h-full object-cover group-hover:scale-106 transition-all duration-700 ease-out relative z-1"
-                            />
-                          ) : null}
-
-                          {/* Fallback Glass-Morphism Placeholder */}
-                          <div
-                            style={{ display: imageUrl ? "none" : "flex" }}
-                            className="item-card-placeholder w-full h-full relative flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1B221E] via-[#141815] to-[#0F1210] overflow-hidden"
-                          >
-                            <Compass className="w-8 h-8 text-[#45B58A] group-hover:scale-110 transition-transform duration-300" />
-                            <span className="text-[10px] font-semibold text-[#7E8880] uppercase tracking-wider">
-                              Verified Report
-                            </span>
-                          </div>
+                        <div className="relative h-48 bg-[#111714] overflow-hidden flex items-center justify-center">
+                          <SafeItemImage
+                            src={imageUrl}
+                            alt={item.title}
+                            eager={index < 6}
+                            containerClassName="w-full h-full"
+                            className="w-full h-full object-cover group-hover:scale-106 transition-all duration-700 ease-out"
+                            fallback={
+                              <div className="w-full h-full relative flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1B221E] via-[#151C19] to-[#0F1210] overflow-hidden">
+                                <Compass className="w-8 h-8 text-[#45B58A] group-hover:scale-110 transition-transform duration-300" />
+                                <span className="text-[10px] font-semibold text-[#7E8880] uppercase tracking-wider">
+                                  Verified Report
+                                </span>
+                              </div>
+                            }
+                          />
 
                           {/* Bottom Vignette Gradient */}
-                          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#161B18] via-[#161B18]/40 to-transparent pointer-events-none" />
+                          <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#151C19] via-[#151C19]/40 to-transparent pointer-events-none" />
 
                           {/* Floating Frosted Glass Status Pill */}
                           <div className="absolute top-3 left-3 z-10">
@@ -521,13 +498,13 @@ export default function ExplorePage() {
 
                       {/* Footer & Action Button */}
                       <div className="px-4 pb-4 pt-0">
-                        <div className="pt-2.5 border-t border-[#202722] flex items-center justify-between text-xs text-[#8A958D]">
+                        <div className="pt-2.5 border-t border-[#252B27] flex items-center justify-between text-xs text-[#8A958D]">
                           <div className="flex items-center gap-1.5 truncate max-w-[65%]">
                             <MapPin className="w-3.5 h-3.5 text-[#45B58A] shrink-0" />
                             <span className="truncate font-medium text-[#C4CBC5]">{campusZone || "Sylhet"}</span>
                           </div>
-                          <div className="flex items-center gap-1 text-[11px] text-[#717A73] font-medium shrink-0">
-                            <Clock className="w-3 h-3 text-[#717A73]" />
+                          <div className="flex items-center gap-1 text-[11px] text-[#7A857C] font-medium shrink-0">
+                            <Clock className="w-3 h-3 text-[#7A857C]" />
                             <span>
                               {item.dateTime
                                 ? String(item.dateTime).replace("T", " ").slice(5, 16)
@@ -542,14 +519,14 @@ export default function ExplorePage() {
                             <button
                               type="button"
                               onClick={() => setSelectedLostItem(item)}
-                              className="w-full py-2.5 px-3 rounded-xl bg-[#1D2520] group-hover:bg-[#45B58A] text-[#C4CBC5] group-hover:text-[#111412] border border-[#2B352E] group-hover:border-[#45B58A] font-semibold text-xs flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/20 cursor-pointer active:scale-95"
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#1D2520] group-hover:bg-[#45B58A] text-[#C4CBC5] group-hover:text-[#111714] border border-[#2B3731] group-hover:border-[#45B58A] font-semibold text-xs flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/20 cursor-pointer active:scale-95"
                             >
-                              <Sparkles className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111412] transition-colors" />
+                              <Sparkles className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111714] transition-colors" />
                               <span>Check Matching Items</span>
                               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
                             </button>
                           ) : item.status === "claimed" ? (
-                            <div className="w-full py-2.5 px-3 rounded-xl bg-[#141815] text-[#717A73] font-medium text-xs flex items-center justify-center gap-2 border border-[#222823]">
+                            <div className="w-full py-2.5 px-3 rounded-xl bg-[#151C19] text-[#7A857C] font-medium text-xs flex items-center justify-center gap-2 border border-[#222823]">
                               <CheckCircle2 className="w-3.5 h-3.5 text-[#45B58A]" />
                               <span>Claimed &amp; Verified</span>
                             </div>
@@ -557,9 +534,9 @@ export default function ExplorePage() {
                             <button
                               type="button"
                               onClick={() => setClaimItem(item)}
-                              className="w-full py-2.5 px-3 rounded-xl bg-[#45B58A]/10 group-hover:bg-[#45B58A] text-[#45B58A] group-hover:text-[#111412] border border-[#45B58A]/30 group-hover:border-[#45B58A] font-bold text-xs flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/25 cursor-pointer active:scale-95"
+                              className="w-full py-2.5 px-3 rounded-xl bg-[#45B58A]/10 group-hover:bg-[#45B58A] text-[#45B58A] group-hover:text-[#111714] border border-[#45B58A]/30 group-hover:border-[#45B58A] font-bold text-xs flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/25 cursor-pointer active:scale-95"
                             >
-                              <ShieldAlert className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111412] transition-colors" />
+                              <ShieldAlert className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111714] transition-colors" />
                               <span>Claim This Item</span>
                               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
                             </button>
@@ -594,7 +571,7 @@ export default function ExplorePage() {
                         onClick={() => setCurrentPage(pageNum)}
                         className={`w-8 h-8 rounded-xl text-xs font-semibold transition cursor-pointer ${
                           currentPage === pageNum
-                            ? "bg-[#45B58A] text-[#171A18] font-bold"
+                            ? "bg-[#45B58A] text-[#151C19] font-bold"
                             : "bg-[#252B27] text-[#A9B0AA] hover:bg-[#383E39] border border-[#383E39]"
                         }`}
                       >
@@ -627,6 +604,29 @@ export default function ExplorePage() {
         lostItem={selectedLostItem}
         isOpen={Boolean(selectedLostItem)}
         onClose={() => setSelectedLostItem(null)}
+        onClaimCandidate={(candidate) => {
+          const existing = items.find((it) => (it._id || it.id) === candidate.itemId);
+          const fallbackItem: StoredItemReport = {
+            id: candidate.itemId,
+            _id: candidate.itemId,
+            reportType: "found",
+            title: candidate.title,
+            category: candidate.category as StoredItemReport["category"],
+            brand: candidate.brand || "",
+            primaryColor: candidate.primaryColor || "",
+            secondaryColor: "",
+            campusLocation: candidate.campusZone,
+            specificLocation: candidate.specificLocation,
+            dateTime: candidate.dateTime,
+            description: candidate.explanation || "",
+            images: [],
+            imageUrls: candidate.imageUrls || [],
+            createdAt: candidate.dateTime,
+            status: "open",
+          };
+          setSelectedLostItem(null);
+          setClaimItem(existing || fallbackItem);
+        }}
       />
 
       <ClaimModal
