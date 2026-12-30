@@ -183,39 +183,40 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/80 backdrop-blur-md modal-backdrop-in">
-      <div className="relative w-full max-w-2xl bg-[#252B27] rounded-3xl shadow-2xl border border-[#383E39] overflow-hidden flex flex-col max-h-[92vh] text-[#F3F4EF] modal-panel-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/45 backdrop-blur-sm modal-backdrop-in">
+      <div className="relative w-full max-w-2xl bg-[#FAF8F4] rounded-2xl shadow-[0_24px_48px_-12px_rgba(32,39,34,0.18)] border border-[#DDD7CB] overflow-hidden flex flex-col max-h-[92vh] text-[#1E2420] modal-panel-in">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-[#383E39] bg-[#1D2622]">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#DDD7CB] bg-[#F3F0EA]">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-[#151C19] text-[#45B58A] border border-[#383E39] rounded-2xl">
+            <div className="p-2.5 bg-[#E2F0E4] text-[#245B45] border border-[#245B45]/15 rounded-xl">
               <Sliders className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-[#F3F4EF]">
+              <h3 className="font-headline text-xl font-bold text-[#1E2420]">
                 How Matching Works
               </h3>
-              <p className="text-xs text-[#A9B0AA]">
+              <p className="text-xs text-[#3F4742]">
                 Adjust how photo, text, location, time, and details affect match scores
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#383E39] transition cursor-pointer"
+            aria-label="Close matching weights modal"
+            className="p-1.5 rounded-full text-[#3F4742] hover:text-[#1E2420] hover:bg-[#DDD7CB]/60 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selector */}
-        <div className="flex border-b border-[#383E39] bg-[#151C19] px-6 pt-2">
+        <div className="flex border-b border-[#DDD7CB] bg-[#FAF8F4] px-6 pt-2">
           <button
             onClick={() => setActiveTab("tune")}
-            className={`pb-2.5 px-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center gap-2 ${
+            className={`pb-2.5 px-3 text-xs font-semibold transition border-b-2 cursor-pointer flex items-center gap-2 ${
               activeTab === "tune"
-                ? "border-[#45B58A] text-[#45B58A]"
-                : "border-transparent text-[#A9B0AA] hover:text-[#F3F4EF]"
+                ? "border-[#245B45] text-[#245B45]"
+                : "border-transparent text-[#3F4742] hover:text-[#1E2420]"
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
@@ -223,25 +224,25 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
           </button>
           <button
             onClick={() => setActiveTab("specs")}
-            className={`pb-2.5 px-3 text-xs font-bold transition border-b-2 cursor-pointer flex items-center gap-2 ${
+            className={`pb-2.5 px-3 text-xs font-semibold transition border-b-2 cursor-pointer flex items-center gap-2 ${
               activeTab === "specs"
-                ? "border-[#45B58A] text-[#45B58A]"
-                : "border-transparent text-[#A9B0AA] hover:text-[#F3F4EF]"
+                ? "border-[#245B45] text-[#245B45]"
+                : "border-transparent text-[#3F4742] hover:text-[#1E2420]"
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>Formulation & Explainability Specs</span>
+            <span>Formulation &amp; Explainability Specs</span>
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5 overflow-y-auto space-y-5">
+        <div className="px-6 py-5 overflow-y-auto space-y-5 bg-[#FAF8F4]">
           {statusMessage && (
             <div
-              className={`p-3 rounded-xl border text-xs flex items-center gap-2 animate-fadeIn ${
+              className={`p-3 rounded-xl border text-xs font-medium flex items-center gap-2 animate-fadeIn ${
                 statusMessage.type === "success"
-                  ? "bg-[#45B58A]/15 border-[#45B58A]/40 text-[#45B58A]"
-                  : "bg-red-500/15 border-red-500/40 text-red-300"
+                  ? "bg-[#E2F0E4] border-[#245B45]/20 text-[#0B2B1D]"
+                  : "bg-[#FCE2DF] border-[#BA1A1A]/20 text-[#520808]"
               }`}
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -252,20 +253,20 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
           {activeTab === "tune" ? (
             <div className="space-y-4">
               {/* Formula & Sum Badge */}
-              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-semibold uppercase text-[#45B58A] block">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#245B45] block">
                     Active Formula
                   </span>
-                  <code className="text-xs sm:text-sm font-mono text-[#F3F4EF] mt-0.5 block">
+                  <code className="text-xs sm:text-sm font-mono text-[#1E2420] mt-0.5 block">
                     {(visualWeight / 100).toFixed(2)}(S_img) + {(textualWeight / 100).toFixed(2)}(S_txt) + {(locationWeight / 100).toFixed(2)}(S_loc) + {(timeWeight / 100).toFixed(2)}(S_time) + {(attributeWeight / 100).toFixed(2)}(S_attr)
                   </code>
                 </div>
                 <div
-                  className={`px-3 py-1.5 rounded-xl border font-mono text-xs font-bold self-start sm:self-auto ${
+                  className={`px-3 py-1.5 rounded-full border font-mono text-xs font-bold self-start sm:self-auto whitespace-nowrap ${
                     isNormalized
-                      ? "bg-[#45B58A]/15 text-[#45B58A] border-[#45B58A]/30"
-                      : "bg-amber-500/15 text-amber-300 border-amber-500/30"
+                      ? "bg-[#E2F0E4] text-[#0B2B1D] border-[#245B45]/25"
+                      : "bg-[#F9EBD2] text-[#3B2804] border-[#B89B63]/40"
                   }`}
                 >
                   Sum: {totalSum}% {isNormalized ? "✓ Valid" : "⚠ Must be 100%"}
@@ -273,14 +274,14 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
               </div>
 
               {/* Sliders */}
-              <div className="space-y-3.5 p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
+              <div className="space-y-3.5 p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB]">
                 {/* Visual */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#F3F4EF] font-semibold flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-[#45B58A]" /> Visual Weight (OpenCLIP)
+                    <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
+                      <ImageIcon className="w-3.5 h-3.5 text-[#245B45]" /> Visual Weight (OpenCLIP)
                     </span>
-                    <span className="font-mono text-[#45B58A] font-bold">{visualWeight}%</span>
+                    <span className="font-mono text-[#245B45] font-bold tabular-nums">{visualWeight}%</span>
                   </div>
                   <input
                     type="range"
@@ -289,17 +290,17 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                     step="5"
                     value={visualWeight}
                     onChange={(e) => setVisualWeight(Number(e.target.value))}
-                    className="w-full accent-[#45B58A] h-1.5 bg-[#252B27] rounded-lg cursor-pointer"
+                    className="w-full accent-[#245B45] h-1.5 bg-[#DDD7CB] rounded-lg cursor-pointer"
                   />
                 </div>
 
                 {/* Textual */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#F3F4EF] font-semibold flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-[#45B58A]" /> Semantic Text Weight (S-BERT)
+                    <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-[#245B45]" /> Semantic Text Weight (S-BERT)
                     </span>
-                    <span className="font-mono text-[#45B58A] font-bold">{textualWeight}%</span>
+                    <span className="font-mono text-[#245B45] font-bold tabular-nums">{textualWeight}%</span>
                   </div>
                   <input
                     type="range"
@@ -308,17 +309,17 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                     step="5"
                     value={textualWeight}
                     onChange={(e) => setTextualWeight(Number(e.target.value))}
-                    className="w-full accent-[#45B58A] h-1.5 bg-[#252B27] rounded-lg cursor-pointer"
+                    className="w-full accent-[#245B45] h-1.5 bg-[#DDD7CB] rounded-lg cursor-pointer"
                   />
                 </div>
 
                 {/* Location */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#F3F4EF] font-semibold flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#45B58A]" /> Location Proximity Weight
+                    <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-[#245B45]" /> Location Proximity Weight
                     </span>
-                    <span className="font-mono text-[#45B58A] font-bold">{locationWeight}%</span>
+                    <span className="font-mono text-[#245B45] font-bold tabular-nums">{locationWeight}%</span>
                   </div>
                   <input
                     type="range"
@@ -327,17 +328,17 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                     step="5"
                     value={locationWeight}
                     onChange={(e) => setLocationWeight(Number(e.target.value))}
-                    className="w-full accent-[#45B58A] h-1.5 bg-[#252B27] rounded-lg cursor-pointer"
+                    className="w-full accent-[#245B45] h-1.5 bg-[#DDD7CB] rounded-lg cursor-pointer"
                   />
                 </div>
 
                 {/* Time */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#F3F4EF] font-semibold flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-[#45B58A]" /> Time Decay Weight
+                    <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-[#245B45]" /> Time Decay Weight
                     </span>
-                    <span className="font-mono text-[#45B58A] font-bold">{timeWeight}%</span>
+                    <span className="font-mono text-[#245B45] font-bold tabular-nums">{timeWeight}%</span>
                   </div>
                   <input
                     type="range"
@@ -346,17 +347,17 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                     step="5"
                     value={timeWeight}
                     onChange={(e) => setTimeWeight(Number(e.target.value))}
-                    className="w-full accent-[#45B58A] h-1.5 bg-[#252B27] rounded-lg cursor-pointer"
+                    className="w-full accent-[#245B45] h-1.5 bg-[#DDD7CB] rounded-lg cursor-pointer"
                   />
                 </div>
 
                 {/* Attributes */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[#F3F4EF] font-semibold flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 text-[#45B58A]" /> Categorical Attributes & Color
+                    <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-[#245B45]" /> Categorical Attributes &amp; Color
                     </span>
-                    <span className="font-mono text-[#45B58A] font-bold">{attributeWeight}%</span>
+                    <span className="font-mono text-[#245B45] font-bold tabular-nums">{attributeWeight}%</span>
                   </div>
                   <input
                     type="range"
@@ -365,7 +366,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                     step="5"
                     value={attributeWeight}
                     onChange={(e) => setAttributeWeight(Number(e.target.value))}
-                    className="w-full accent-[#45B58A] h-1.5 bg-[#252B27] rounded-lg cursor-pointer"
+                    className="w-full accent-[#245B45] h-1.5 bg-[#DDD7CB] rounded-lg cursor-pointer"
                   />
                 </div>
               </div>
@@ -376,7 +377,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   type="button"
                   onClick={handleResetBaseline}
                   disabled={isLoading}
-                  className="px-3.5 py-2 text-xs font-bold text-[#A9B0AA] hover:text-[#F3F4EF] bg-[#151C19] hover:bg-[#1D2622] border border-[#383E39] rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-3.5 py-2 text-xs font-semibold text-[#3F4742] hover:text-[#1E2420] bg-[#FAF8F4] hover:bg-[#ECE8DE] border border-[#DDD7CB] rounded-full transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset to Baseline</span>
@@ -386,43 +387,43 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   type="button"
                   onClick={handleApplyTuning}
                   disabled={isLoading || !isNormalized}
-                  className="px-4 py-2 text-xs font-bold text-[#151C19] bg-[#45B58A] hover:bg-[#45B58A]/90 rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40"
+                  className="px-5 py-2 text-xs font-semibold text-[#F5F2EB] bg-[#245B45] hover:bg-[#1C4736] rounded-full transition flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shadow-sm"
                 >
                   {isLoading ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Sparkles className="w-3.5 h-3.5" />
                   )}
-                  <span>Apply & Tune Weights</span>
+                  <span>Apply &amp; Tune Weights</span>
                 </button>
               </div>
 
               {/* Cache & Architecture Telemetry Box */}
               {telemetry && (
-                <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#383E39] text-xs text-[#A9B0AA] space-y-2">
+                <div className="p-3.5 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] text-xs text-[#3F4742] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-[#F3F4EF] flex items-center gap-1.5">
-                      <Cpu className="w-3.5 h-3.5 text-[#45B58A]" />
-                      Live Cache & Resilience Telemetry:
+                    <span className="font-semibold text-[#1E2420] flex items-center gap-1.5">
+                      <Cpu className="w-3.5 h-3.5 text-[#245B45]" />
+                      Live Cache &amp; Resilience Telemetry:
                     </span>
-                    <span className="text-[10px] text-[#45B58A] bg-[#45B58A]/15 px-2 py-0.5 rounded border border-[#45B58A]/30">
+                    <span className="text-[10px] font-semibold text-[#0B2B1D] bg-[#E2F0E4] px-2.5 py-0.5 rounded-full border border-[#245B45]/20">
                       Active
                     </span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] font-mono">
-                    <div className="p-2 rounded-lg bg-[#252B27]">
-                      <span className="block text-[#A9B0AA]">Backend Match TTL</span>
-                      <span className="text-[#F3F4EF] font-bold">30s In-Memory</span>
+                    <div className="p-2.5 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB]">
+                      <span className="block text-[#3F4742]">Backend Match TTL</span>
+                      <span className="text-[#1E2420] font-bold">30s In-Memory</span>
                     </div>
-                    <div className="p-2 rounded-lg bg-[#252B27]">
-                      <span className="block text-[#A9B0AA]">Image Vector Cache</span>
-                      <span className="text-[#F3F4EF] font-bold">
+                    <div className="p-2.5 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB]">
+                      <span className="block text-[#3F4742]">Image Vector Cache</span>
+                      <span className="text-[#1E2420] font-bold">
                         {telemetry.aiServiceCache?.imageCacheEntries ?? "Active (LRU)"}
                       </span>
                     </div>
-                    <div className="p-2 rounded-lg bg-[#252B27]">
-                      <span className="block text-[#A9B0AA]">Text Vector Cache</span>
-                      <span className="text-[#F3F4EF] font-bold">
+                    <div className="p-2.5 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB]">
+                      <span className="block text-[#3F4742]">Text Vector Cache</span>
+                      <span className="text-[#1E2420] font-bold">
                         {telemetry.aiServiceCache?.textCacheEntries ?? "Active (LRU)"}
                       </span>
                     </div>
@@ -433,14 +434,14 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
           ) : (
             <div className="space-y-4">
               {/* Formula Display */}
-              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#383E39]">
-                <span className="text-[11px] font-semibold tracking-wider uppercase text-[#45B58A] block mb-1">
+              <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB]">
+                <span className="text-[11px] font-semibold tracking-wider uppercase text-[#245B45] block mb-1">
                   Default Scoring Formula
                 </span>
-                <code className="text-sm font-mono block text-[#45B58A]">
+                <code className="text-sm font-mono block text-[#245B45] font-semibold">
                   Score = 0.20(Photo) + 0.30(Text) + 0.15(Location) + 0.15(Time) + 0.20(Details)
                 </code>
-                <p className="text-xs text-[#A9B0AA] mt-2">
+                <p className="text-xs text-[#3F4742] mt-2">
                   Used across FindIt to rank possible lost-and-found matches. If an item has no photo, its weight is redistributed to text and details.
                 </p>
               </div>
@@ -452,23 +453,23 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                   return (
                     <div
                       key={index}
-                      className="p-3.5 rounded-2xl border border-[#383E39] bg-[#151C19] flex flex-col sm:flex-row sm:items-start gap-3"
+                      className="p-3.5 rounded-xl border border-[#DDD7CB] bg-[#FAF8F4] flex flex-col sm:flex-row sm:items-start gap-3"
                     >
                       <div className="flex items-center gap-2 sm:gap-3 min-w-[200px]">
-                        <div className="p-2 rounded-xl bg-[#252B27] border border-[#383E39] text-[#45B58A]">
+                        <div className="p-2 rounded-lg bg-[#E2F0E4] border border-[#245B45]/15 text-[#245B45]">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-semibold text-[#F3F4EF]">{w.factor}</h4>
-                          <span className="inline-block text-xs font-bold text-[#45B58A]">
+                          <h4 className="text-sm font-semibold text-[#1E2420]">{w.factor}</h4>
+                          <span className="inline-block text-xs font-bold text-[#245B45]">
                             Default: {w.weight}
                           </span>
                         </div>
                       </div>
-                      <div className="flex-1 text-xs text-[#A9B0AA]">
+                      <div className="flex-1 text-xs text-[#3F4742]">
                         <p className="leading-relaxed">{w.description}</p>
-                        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#A9B0AA] font-mono">
-                          <span className="font-semibold text-[#F3F4EF]">Model:</span> {w.model}
+                        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-[#3F4742] font-mono">
+                          <span className="font-semibold text-[#1E2420]">Model:</span> {w.model}
                         </div>
                       </div>
                     </div>
@@ -477,13 +478,13 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
               </div>
 
               {/* Ethics / Verification Notice */}
-              <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#383E39] text-[#A9B0AA] flex items-start gap-2.5">
-                <ShieldAlert className="w-5 h-5 text-[#45B58A] shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-xl bg-[#F9EBD2] border border-[#B89B63]/35 text-[#3B2804] flex items-start gap-2.5">
+                <ShieldAlert className="w-5 h-5 text-[#9A7B3E] shrink-0 mt-0.5" />
                 <div className="text-xs">
-                  <span className="font-semibold text-[#F3F4EF]">Ownership Verification Safeguard:</span>
-                  <p className="mt-0.5 leading-relaxed">
+                  <span className="font-semibold text-[#1E2420]">Ownership Verification Safeguard:</span>
+                  <p className="mt-0.5 leading-relaxed text-[#3F4742]">
                     The AI system ranks candidates and explains why they match. By design,{" "}
-                    <strong>the AI will NEVER automatically confirm ownership or release an item</strong>. Final release requires manual review by authorized verification administrators.
+                    <strong className="text-[#1E2420]">the AI will NEVER automatically confirm ownership or release an item</strong>. Final release requires manual review by authorized verification administrators.
                   </p>
                 </div>
               </div>
@@ -492,14 +493,14 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-[#383E39] bg-[#1D2622] flex items-center justify-between">
-          <span className="text-[11px] text-[#A9B0AA] flex items-center gap-1.5">
-            <Database className="w-3.5 h-3.5 text-[#45B58A]" />
+        <div className="px-6 py-4 border-t border-[#DDD7CB] bg-[#F3F0EA] flex items-center justify-between">
+          <span className="text-[11px] text-[#3F4742] flex items-center gap-1.5">
+            <Database className="w-3.5 h-3.5 text-[#245B45]" />
             MongoDB Vector Persistent Cache &bull; Resilient Fallbacks
           </span>
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold text-[#F3F4EF] bg-[#252B27] border border-[#383E39] rounded-xl hover:bg-[#383E39] transition cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold text-[#1E2420] bg-[#FAF8F4] border border-[#DDD7CB] rounded-full hover:bg-[#ECE8DE] transition cursor-pointer"
           >
             Close
           </button>

@@ -34,9 +34,10 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
 
   const itemId = item?._id || item?.id || "SYL-ITEM-01";
   const tagCode = `TAG-SYL-${itemId.slice(-6).toUpperCase()}`;
-  const verifyUrl = typeof window !== "undefined"
-    ? `${window.location.origin}/explore?search=${encodeURIComponent(item?.title || "")}`
-    : `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/explore?search=${encodeURIComponent(item?.title || "")}`;
+  const verifyUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/explore?search=${encodeURIComponent(item?.title || "")}`
+      : `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/explore?search=${encodeURIComponent(item?.title || "")}`;
 
   const locationName = formatSylhetLocation(
     item?.location?.campusZone ||
@@ -57,8 +58,8 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
         width: 300,
         margin: 2,
         color: {
-          dark: "#0F1411",
-          light: "#FFFFFF",
+          dark: "#1E2420",
+          light: "#FAF8F4",
         },
         errorCorrectionLevel: "H",
       },
@@ -77,15 +78,6 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
     };
   }, [isOpen, item, verifyUrl]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
-
   if (!isOpen || !item) return null;
 
   const handlePrint = () => {
@@ -102,59 +94,59 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
 
   return (
     <div
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#151C19]/85 backdrop-blur-md modal-backdrop-in"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/40 backdrop-blur-xs modal-backdrop-in"
     >
-      <div className="bg-[#1D2622] rounded-3xl max-w-md w-full border border-[#2B3731] shadow-2xl overflow-hidden flex flex-col text-[#F3F4EF] modal-panel-in">
-        {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-[#2B3731] flex items-center justify-between">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="bg-[#FAF8F4] rounded-2xl max-w-md w-full border border-[#DDD7CB] shadow-xl overflow-hidden flex flex-col text-[#1E2420] modal-panel-in"
+      >
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-[#DDD7CB] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-[#252B27] border border-[#383E39] text-[#45B58A] rounded-xl">
-              <QrCodeIcon className="w-5 h-5" />
+            <div className="w-9 h-9 bg-[#E2F0E4] text-[#245B45] rounded-lg flex items-center justify-center">
+              <QrCodeIcon className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm sm:text-base font-bold text-[#F3F4EF] flex items-center gap-2">
+              <h3 className="font-headline text-[18px] font-semibold text-[#1E2420] flex items-center gap-2">
                 Item QR Tag
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D]">
                   Printable
                 </span>
               </h3>
-              <p className="text-[11px] text-[#A9B0AA]">
+              <p className="text-[12px] text-[#3F4742]">
                 Printable label for recovered items
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#252B27] rounded-xl transition cursor-pointer"
+            aria-label="Close modal"
+            className="w-8 h-8 rounded-full border border-[#DDD7CB] text-[#3F4742] hover:text-[#1E2420] hover:bg-[#ECE8DE] flex items-center justify-center transition cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body / Printable Slip */}
-        <div className="p-5 sm:p-6 space-y-4">
-          {/* Printable Tag Container */}
+        {/* Printable Tag */}
+        <div className="p-6 bg-[#F3F0EA]">
           <div
             id="printable-tag"
-            className="bg-white text-slate-900 rounded-2xl p-5 border-2 border-dashed border-slate-400 shadow-md flex flex-col items-center text-center space-y-3"
+            className="bg-[#FAF8F4] text-[#1E2420] rounded-2xl p-5 border-2 border-dashed border-[#A8B9A9] shadow-xs flex flex-col items-center text-center space-y-3"
           >
-            {/* Header / Brand */}
-            <div className="w-full border-b border-slate-300 pb-2 flex items-center justify-between text-xs">
-              <div className="font-black tracking-widest text-[#151C19] uppercase text-[11px]">
-                FIND<span className="text-emerald-700">IT</span> • SYLHET
+            <div className="w-full border-b border-[#DDD7CB] pb-2 flex items-center justify-between text-[12px]">
+              <div className="font-semibold tracking-wider text-[#1E2420] uppercase">
+                FIND<span className="text-[#245B45]">IT</span> · SYLHET
               </div>
-              <span className="font-mono text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-700">
+              <span className="font-mono text-[11px] font-semibold bg-[#ECE8DE] px-2 py-0.5 rounded text-[#1E2420]">
                 {tagCode}
               </span>
             </div>
 
-            {/* QR Code Canvas */}
-            <div className="bg-white p-2 rounded-xl border border-slate-200">
+            <div className="bg-[#FAF8F4] p-2 rounded-xl border border-[#DDD7CB]">
               {isGenerating ? (
-                <div className="w-48 h-48 flex items-center justify-center text-xs text-slate-400">
+                <div className="w-48 h-48 flex items-center justify-center text-[12px] text-[#545D57]">
                   Generating secure QR code...
                 </div>
               ) : qrDataUrl ? (
@@ -166,48 +158,46 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
               ) : null}
             </div>
 
-            {/* Item Details on Tag */}
-            <div className="w-full text-left space-y-1 pt-1 border-t border-slate-200">
-              <div className="font-extrabold text-sm text-slate-900 line-clamp-1">
+            <div className="w-full text-left space-y-1 pt-2 border-t border-[#DDD7CB]">
+              <div className="font-headline font-semibold text-[16px] text-[#1E2420] line-clamp-1">
                 {item.title}
               </div>
-              <div className="text-[11px] text-slate-600 flex items-center gap-1.5">
-                <Tag className="w-3 h-3 text-slate-500 shrink-0" />
-                <span className="capitalize font-semibold">{item.category || "General"}</span>
+              <div className="text-[12px] text-[#3F4742] flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-[#245B45] shrink-0" />
+                <span className="capitalize font-medium">{item.category || "General"}</span>
                 {item.primaryColor && (
-                  <span className="text-slate-400">• {item.primaryColor}</span>
+                  <span className="text-[#545D57]">· {item.primaryColor}</span>
                 )}
               </div>
-              <div className="text-[11px] text-slate-600 flex items-center gap-1.5 line-clamp-1">
-                <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+              <div className="text-[12px] text-[#3F4742] flex items-center gap-1.5 line-clamp-1">
+                <MapPin className="w-3.5 h-3.5 text-[#245B45] shrink-0" />
                 <span className="truncate">{locationName}</span>
               </div>
             </div>
 
-            {/* Bottom Security Notice */}
-            <div className="w-full pt-1.5 border-t border-slate-200 text-[9px] text-slate-500 leading-tight">
+            <div className="w-full pt-2 border-t border-[#DDD7CB] text-[11px] text-[#545D57] leading-tight">
               Scan with your phone camera to view item details or submit a claim.
             </div>
           </div>
         </div>
 
-        {/* Modal Action Footer */}
-        <div className="p-4 sm:p-5 border-t border-[#2B3731] bg-[#151C19]/60 flex items-center justify-between gap-3">
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-[#DDD7CB] bg-[#FAF8F4] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={handleDownload}
             disabled={!qrDataUrl}
-            className="px-3.5 py-2 rounded-xl border border-[#2B3731] bg-[#1D2622] hover:bg-[#252B27] text-xs font-semibold text-[#F3F4EF] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-lg border border-[#DDD7CB] bg-[#FAF8F4] hover:bg-[#ECE8DE] text-[12px] font-medium text-[#1E2420] transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-3.5 h-3.5 text-[#45B58A]" />
-            Download PNG
+            <Download className="w-3.5 h-3.5 text-[#245B45]" />
+            <span>Download PNG</span>
           </button>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#252B27] transition cursor-pointer"
+              className="px-4 py-2 rounded-lg text-[12px] font-medium text-[#3F4742] hover:text-[#1E2420] hover:bg-[#ECE8DE] transition cursor-pointer"
             >
               Close
             </button>
@@ -215,10 +205,10 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
               type="button"
               onClick={handlePrint}
               disabled={!qrDataUrl}
-              className="px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#151C19] text-xs font-bold transition flex items-center gap-1.5 shadow-md shadow-[#45B58A]/15 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-[#245B45] hover:bg-[#1E2420] text-[#F5F2EB] text-[12px] font-medium transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <Printer className="w-4 h-4" />
-              Print Sticker Slip
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Slip</span>
             </button>
           </div>
         </div>

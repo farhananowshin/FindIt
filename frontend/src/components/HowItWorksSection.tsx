@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Camera, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 interface HowItWorksSectionProps {
   onOpenReport?: (type: "lost" | "found") => void;
@@ -15,8 +15,6 @@ export default function HowItWorksSection({
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
 
-  // Precision Viewport Observer:
-  // Smoothly reveals when the section is at active reading height (-60px offset)
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -24,46 +22,49 @@ export default function HowItWorksSection({
       ([entry]) => {
         if (entry.isIntersecting) {
           setHasEntered(true);
+          observer.disconnect();
         }
       },
       {
         threshold: 0.12,
-        rootMargin: "0px 0px -60px 0px",
+        rootMargin: "0px 0px -30px 0px",
       }
     );
 
     const currentEl = sectionRef.current;
     if (currentEl) observer.observe(currentEl);
+    const fallback = window.setTimeout(() => setHasEntered(true), 900);
 
     return () => {
-      if (currentEl) observer.unobserve(currentEl);
+      observer.disconnect();
+      window.clearTimeout(fallback);
     };
   }, []);
 
   const steps = [
     {
       step: "01",
-      title: "Snap & Report",
-      description: "Upload a photo and tag your Sylhet location in seconds.",
-      icon: Camera,
+      title: "Report an item",
+      description:
+        "Add a photo, mark the Sylhet area, and post in under a minute.",
       action: () => onOpenReport?.("lost"),
       actionLabel: "Start a report",
     },
     {
       step: "02",
-      title: "Smart Matching",
-      description: "AI cross-references photos and details across the city.",
-      icon: Sparkles,
+      title: "Review matches",
+      description:
+        "We compare photos, details, and nearby locations for you.",
       action: onExploreFeed,
-      actionLabel: "Browse live feed",
+      actionLabel: "Browse reports",
     },
     {
       step: "03",
-      title: "Verify & Recover",
-      description: "Answer private proof questions and collect your item safely.",
-      icon: ShieldCheck,
-      action: onExploreFeed,
-      actionLabel: "View items",
+      title: "Verify and pick up",
+      description:
+        "Answer a quick private check and collect your item safely.",
+      action: () => onOpenReport?.("found"),
+      actionLabel: "Report a found item",
     },
   ];
 
@@ -71,122 +72,64 @@ export default function HowItWorksSection({
     <section
       ref={sectionRef}
       id="how-it-works"
-      className="relative py-20 sm:py-28 bg-[#171F1B] border-b border-[#2B3731] overflow-hidden"
+      className="border-b border-[#DDD7CB] bg-[#ECE8DE]"
     >
-      {/* Ambient Radial Spotlight: Soft, Deep, Non-distracting */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[850px] h-[380px] bg-[#45B58A]/10 blur-[150px] rounded-full pointer-events-none -z-10" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        {/* ======================================================== */}
-        {/* 1. SECTION HEADER: SNAPPY LINEAR-GRADE REVEAL (500ms)    */}
-        {/* ======================================================== */}
-        <div className="max-w-3xl mx-auto text-center space-y-4">
-          {/* Header Pill */}
-          <div
-            style={{ transitionDelay: hasEntered ? "0ms" : "0ms" }}
-            className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              hasEntered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-            }`}
-          >
-            <div className="linear-shimmer-badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#1D2622] text-[#45B58A] border border-[#2B3731] shadow-sm cursor-default">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A] animate-pulse" />
-              <span className="tracking-wider uppercase text-[11px] font-bold">How It Works</span>
-            </div>
-          </div>
-
-          {/* Header Title with Flowing Emerald Gleam */}
-          <h2
-            style={{ transitionDelay: hasEntered ? "80ms" : "0ms" }}
-            className={`text-3xl sm:text-4xl lg:text-5xl font-black text-[#F3F4EF] tracking-tight leading-tight transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              hasEntered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-          >
-            Simple{" "}
-            <span className="text-[#45B58A] font-black">3-Step Recovery</span>{" "}
-            in{" "}
-            <span className="relative inline-block">
-              <span className="animate-linear-text-shimmer font-black">Sylhet</span>
-            </span>
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-14 lg:py-20 flex flex-col gap-10">
+        {/* Centered Editorial Header */}
+        <div className="flex flex-col items-center text-center gap-2 max-w-2xl mx-auto">
+          <h2 className="font-display text-[28px] leading-[34px] lg:text-[40px] lg:leading-[46px] font-semibold tracking-[-0.4px] text-[#1E2420]">
+            How it works
           </h2>
-
-          {/* Header Description */}
-          <p
-            style={{ transitionDelay: hasEntered ? "160ms" : "0ms" }}
-            className={`text-sm sm:text-base text-[#A9B0AA] max-w-lg mx-auto leading-relaxed transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-              hasEntered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-            }`}
-          >
-            A trustworthy,{" "}
-            <span className="text-[#F3F4EF] font-semibold">community-powered</span>{" "}
-            lost and found network helping people reconnect across{" "}
-            <span className="text-[#45B58A] font-semibold">Sylhet</span>.
+          <p className="font-body text-[14px] leading-[22px] text-[#3F4742]">
+            Three simple steps from losing something to getting it back safely.
           </p>
         </div>
 
-        {/* ======================================================== */}
-        {/* 2. 3-COLUMN CARDS: SNAPPY STAGGER + LINEAR SPOTLIGHT     */}
-        {/* ======================================================== */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-          {steps.map((item, index) => {
-            const Icon = item.icon;
-            // Snappy stagger delays: 200ms, 280ms, 360ms (Linear standard)
-            const cardDelay = 200 + index * 80;
+        {/* Clean Box-Free Editorial 3-Column Steps */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+          {steps.map((item, index) => (
+            <div
+              key={item.step}
+              onClick={() => item.action?.()}
+              style={{
+                opacity: hasEntered ? 1 : 0,
+                transform: hasEntered
+                  ? "translate3d(0, 0, 0)"
+                  : "translate3d(0, 16px, 0)",
+                transition: `opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) ${index * 110}ms, transform 640ms cubic-bezier(0.22, 1, 0.36, 1) ${index * 110}ms`,
+              }}
+              className="group border-t border-[#C9C1B2] pt-6 flex flex-col justify-between gap-6 cursor-pointer hover:border-[#245B45] transition-colors duration-300"
+            >
+              <div className="flex flex-col gap-3">
+                <span className="font-display text-[36px] leading-none font-semibold text-[#245B45]/85 tabular-nums group-hover:text-[#245B45] transition-colors duration-200">
+                  {item.step}
+                </span>
 
-            return (
-              /* Outer Wrapper: Handles Scroll Reveal Smoothly */
-              <div
-                key={item.step}
-                style={{ transitionDelay: hasEntered ? `${cardDelay}ms` : "0ms" }}
-                className={`transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  hasEntered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-                }`}
-              >
-                {/* Inner Card: True Linear-Grade Glass Surface */}
-                <div
-                  onClick={() => item.action?.()}
-                  className="group relative rounded-2xl p-7 h-full flex flex-col justify-between space-y-6 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer overflow-hidden bg-[#1D2622] hover:bg-gradient-to-b hover:from-[#232E29] hover:to-[#19211D] border border-[#2B3731] hover:border-[#45B58A]/55 hover:-translate-y-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_26px_rgba(0,0,0,0.35)] hover:shadow-[inset_0_1px_0_rgba(69,181,138,0.35),0_22px_44px_-15px_rgba(0,0,0,0.6),0_0_26px_rgba(69,181,138,0.16)]"
-                >
-                  {/* Top Specular Line: Subtly Illuminates on Hover (Linear Signature) */}
-                  <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/10 to-transparent group-hover:via-[#45B58A] transition-all duration-500" />
+                <h3 className="font-headline text-[22px] leading-[28px] font-semibold text-[#1E2420] pt-1">
+                  {item.title}
+                </h3>
 
-                  {/* Card Content Body */}
-                  <div className="space-y-4">
-                    {/* Header: Tactile Keycap Step Badge & Icon Box */}
-                    <div className="flex items-center justify-between">
-                      {/* Step Keycap Badge */}
-                      <div className="px-3 py-1 rounded-lg text-xs font-bold font-mono tracking-wider border border-[#28332A] group-hover:border-[#45B58A]/40 bg-[#121614] text-[#8F9E96] group-hover:text-[#45B58A] shadow-[0_2px_0_0_#151B17,inset_0_1px_0_0_rgba(255,255,255,0.05)] transition-all duration-300 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#414E44] group-hover:bg-[#45B58A] group-hover:animate-pulse transition-colors" />
-                        <span>STEP {item.step}</span>
-                      </div>
-
-                      {/* Icon Container with Dual Glow on Hover */}
-                      <div className="w-11 h-11 rounded-xl border border-[#2A342C] group-hover:border-[#45B58A]/60 bg-[#151C19] group-hover:bg-[#1A231D] text-[#8F9E96] group-hover:text-[#45B58A] group-hover:shadow-[0_0_20px_rgba(69,181,138,0.3)] flex items-center justify-center transition-all duration-300">
-                        <Icon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                      </div>
-                    </div>
-
-                    {/* Title */}
-                    <h3 className="text-xl font-bold text-[#F3F4EF] group-hover:text-white transition-colors">
-                      {item.title}
-                    </h3>
-
-                    {/* Clean 1-Line Description (Linear & Apple Style) */}
-                    <p className="text-sm text-[#A9B0AA] leading-relaxed group-hover:text-[#C4CBC5] transition-colors">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  {/* Bottom Action Link with Spring Arrow */}
-                  <div className="pt-4 border-t border-[#232B25] group-hover:border-[#2D3A2F] transition-colors flex items-center justify-between">
-                    <span className="inline-flex items-center gap-2 text-xs font-bold text-[#C4CBC5] group-hover:text-[#45B58A] transition-colors">
-                      <span>{item.actionLabel}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                    </span>
-                  </div>
-                </div>
+                <p className="font-body text-[14px] leading-[23px] text-[#3F4742] max-w-[34ch]">
+                  {item.description}
+                </p>
               </div>
-            );
-          })}
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  item.action?.();
+                }}
+                className="self-start inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-[#245B45] group-hover:text-[#1E2420] transition-colors duration-200 cursor-pointer"
+              >
+                <span>{item.actionLabel}</span>
+                <ArrowRight
+                  className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200"
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </section>

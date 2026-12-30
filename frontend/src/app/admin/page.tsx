@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   Clock,
@@ -18,7 +19,6 @@ import {
   AlertTriangle,
   Check,
   X,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   QrCode,
@@ -50,6 +50,7 @@ import {
 
 export default function AdminDashboardPage() {
   const { user, token, isLoading: authLoading } = useAuth();
+  const router = useRouter();
   const [claims, setClaims] = useState<Claim[]>([]);
   const [isFetchingClaims, setIsFetchingClaims] = useState(false);
   const isLoading = authLoading || isFetchingClaims;
@@ -59,7 +60,6 @@ export default function AdminDashboardPage() {
   >("pending");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Action modal state
   const [selectedClaim, setSelectedClaim] = useState<Claim | null>(null);
   const [actionType, setActionType] = useState<"approve" | "reject" | null>(null);
   const [actionNotes, setActionNotes] = useState("");
@@ -71,11 +71,8 @@ export default function AdminDashboardPage() {
     title: string;
   } | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
-
-  // Auth modal state
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
-  // Per-claim match breakdown state
   const [aiExplanations, setAiExplanations] = useState<{
     [claimId: string]: ClaimAiExplanationResponse | null;
   }>({});
@@ -119,13 +116,38 @@ export default function AdminDashboardPage() {
   }, [token, user]);
 
   useEffect(() => {
-    if (!authLoading && token && user?.role === "admin") {
+    if (authLoading) return;
+
+    if (!user || !token) {
       const timer = setTimeout(() => {
-        void loadClaims();
+        setClaims([]);
+        setAiExplanations({});
+        setExpandedAi({});
+        setSelectedClaim(null);
+        setChatModalClaim(null);
+        setQrModalItem(null);
+        setSuccessBanner(null);
+        setError(null);
+        router.replace("/login?redirect=/admin");
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [authLoading, token, user, loadClaims]);
+
+    if (user.role !== "admin") {
+      const timer = setTimeout(() => {
+        setClaims([]);
+        setAiExplanations({});
+        setExpandedAi({});
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+
+    const timer = setTimeout(() => {
+      setClaims([]);
+      void loadClaims();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [authLoading, token, user, user?._id, user?.role, loadClaims, router]);
 
   const getLocationName = (locId: string) => {
     return formatSylhetLocation(locId);
@@ -229,238 +251,201 @@ export default function AdminDashboardPage() {
   const rejectedCount = claims.filter((c) => c.status === "rejected").length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF]">
+    <div className="min-h-screen flex flex-col bg-[#F3F0EA] text-[#1E2420]">
       <Navbar onOpenAuth={() => setAuthModalOpen(true)} />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 page-enter space-y-6">
-        {/* Clean Workspace Header */}
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#242D26]">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5">
-              <h1 className="font-auth-display text-2xl sm:text-3xl font-bold text-[#F3F4EF] tracking-tight">
-                Claim Reviews
-              </h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#1D2622] text-[#45B58A] border border-[#2B3731]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A]" />
-                Sylhet Admin
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-[#8F9E96]">
-              Verify ownership answers, inspect proof, and approve item handovers.
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-8 lg:py-12 page-enter flex flex-col gap-8">
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#DDD7CB]">
+          <div>
+            <h1 className="font-display text-[28px] leading-[34px] lg:text-[40px] lg:leading-[48px] font-semibold tracking-[-0.4px] text-[#1E2420]">
+              Claim <span className="italic text-[#245B45]">Reviews</span>
+            </h1>
+            <p className="font-body text-[14px] leading-[22px] text-[#3F4742] mt-1">
+              Verify ownership answers, review match scores, and approve item handovers.
             </p>
           </div>
 
           {user?.role === "admin" && (
             <button
+              type="button"
               onClick={loadClaims}
               disabled={isLoading}
-              className="interactive-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#2B3731] bg-[#1D2622] hover:border-[#45B58A]/45 text-xs font-semibold text-[#F3F4EF] self-start sm:self-auto disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB] font-label text-[13px] font-medium text-[#245B45] hover:bg-[#ECE8DE] self-start sm:self-auto disabled:opacity-50 cursor-pointer transition"
             >
-              <RefreshCw
-                className={`w-3.5 h-3.5 text-[#45B58A] ${
-                  isLoading ? "animate-spin" : ""
-                }`}
-              />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
               <span>Refresh</span>
             </button>
           )}
         </header>
 
-        {/* Minimal Interactive Metric Strip */}
+        {/* 4 Overview Stat Cards */}
         {user?.role === "admin" && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 id: "all" as const,
                 label: "Total Claims",
                 count: claims.length,
-                accent: "text-[#F3F4EF]",
-                dot: "bg-[#8F9E96]",
+                accent: "text-[#1E2420]",
+                dot: "bg-[#545D57]",
               },
               {
                 id: "pending" as const,
                 label: "Pending",
                 count: pendingCount,
-                accent: "text-amber-300",
-                dot: "bg-amber-400",
+                accent: "text-[#996B1D]",
+                dot: "bg-[#996B1D]",
               },
               {
                 id: "approved" as const,
                 label: "Approved",
                 count: approvedCount,
-                accent: "text-[#45B58A]",
-                dot: "bg-[#45B58A]",
+                accent: "text-[#245B45]",
+                dot: "bg-[#245B45]",
               },
               {
                 id: "rejected" as const,
                 label: "Rejected",
                 count: rejectedCount,
-                accent: "text-rose-300",
-                dot: "bg-rose-400",
+                accent: "text-[#BA1A1A]",
+                dot: "bg-[#BA1A1A]",
               },
-            ].map((kpi, idx) => {
+            ].map((kpi) => {
               const isSelected = statusFilter === kpi.id;
               return (
                 <button
                   key={kpi.id}
                   type="button"
                   onClick={() => setStatusFilter(kpi.id)}
-                  style={{ animationDelay: `${idx * 50}ms` }}
-                  className={`animate-linear-up linear-card text-left rounded-2xl p-4 border cursor-pointer transition-all ${
-                    isSelected
-                      ? "bg-[#1D2622] border-[#45B58A]/50 shadow-sm"
-                      : "bg-[#18201C] border-[#242D26] hover:border-[#2B3731] hover:bg-[#1D2622]"
+                  className={`editorial-card text-left rounded-2xl p-5 flex flex-col gap-1 cursor-pointer transition-all ${
+                    isSelected ? "ring-2 ring-[#245B45]/40 border-[#245B45]" : ""
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#8F9E96]">
-                      {kpi.label}
-                    </span>
-                    <span className={`w-1.5 h-1.5 rounded-full ${kpi.dot}`} />
-                  </div>
-                  <div
-                    className={`mt-2 text-2xl font-bold tracking-tight tabular-nums ${kpi.accent}`}
-                  >
+                  <span className="font-label text-[12px] uppercase tracking-wider text-[#3F4742] flex items-center justify-between">
+                    {kpi.label}
+                    <span className={`w-2 h-2 rounded-full ${kpi.dot}`} />
+                  </span>
+                  <span className={`font-headline text-[32px] leading-[40px] font-semibold tabular-nums ${kpi.accent}`}>
                     {kpi.count}
-                  </div>
+                  </span>
                 </button>
               );
             })}
           </div>
         )}
 
-        {/* Success Toast Banner */}
+        {/* Success Banner */}
         {successBanner && (
-          <div className="p-3.5 rounded-xl bg-[#1D2622] border border-[#45B58A]/40 text-[#45B58A] text-xs font-medium flex items-center justify-between animate-slide-down">
+          <div className="p-3.5 rounded-xl bg-[#E2F0E4] border border-[#245B45]/30 text-[#0B2B1D] text-[13px] font-medium flex items-center justify-between animate-slide-down">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#245B45] shrink-0" />
               <span>{successBanner}</span>
             </div>
             <button
+              type="button"
               onClick={() => setSuccessBanner(null)}
-              className="p-1 text-[#8F9E96] hover:text-[#F3F4EF] rounded cursor-pointer"
+              className="p-1 text-[#3F4742] hover:text-[#1E2420] rounded cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         )}
 
         {/* Auth Gate */}
-        {authLoading ? (
-          <div className="rounded-2xl bg-[#1D2622] border border-[#2B3731] p-12 text-center space-y-3">
-            <RefreshCw className="w-6 h-6 animate-spin text-[#45B58A] mx-auto" />
-            <p className="text-xs font-medium text-[#8F9E96]">
-              Checking session...
+        {authLoading || !user ? (
+          <div className="rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] p-12 text-center space-y-3 shadow-xs">
+            <RefreshCw className="w-6 h-6 animate-spin text-[#245B45] mx-auto" />
+            <p className="text-[13px] font-medium text-[#3F4742]">
+              {authLoading ? "Checking session..." : "Redirecting to admin sign in..."}
             </p>
           </div>
-        ) : !user ? (
-          <div className="rounded-2xl bg-[#1D2622] border border-[#2B3731] p-10 text-center max-w-md mx-auto space-y-4">
-            <div className="w-11 h-11 bg-[#141B17] text-[#45B58A] border border-[#2B3731] rounded-xl flex items-center justify-center mx-auto">
-              <Lock className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <h2 className="font-auth-display text-lg font-bold text-[#F3F4EF]">
-                Admin sign in required
-              </h2>
-              <p className="text-xs text-[#8F9E96]">
-                Sign in with an admin account to review ownership claims.
-              </p>
-            </div>
-            <button
-              onClick={() => setAuthModalOpen(true)}
-              className="interactive-pill inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#45B58A] hover:bg-[#4ed09e] text-[#111714] font-semibold text-xs cursor-pointer"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              <span>Sign In</span>
-            </button>
-          </div>
         ) : user.role !== "admin" ? (
-          <div className="rounded-2xl bg-[#1D2622] border border-rose-900/40 p-10 text-center max-w-md mx-auto space-y-4">
-            <div className="w-11 h-11 bg-rose-950/30 text-rose-400 border border-rose-900/40 rounded-xl flex items-center justify-center mx-auto">
+          <div className="rounded-2xl bg-[#FAF8F4] border border-[#BA1A1A]/30 p-10 text-center max-w-md mx-auto space-y-4 shadow-xs">
+            <div className="w-11 h-11 bg-[#FCE2DF] text-[#BA1A1A] rounded-xl flex items-center justify-center mx-auto">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-auth-display text-lg font-bold text-[#F3F4EF]">
+              <h2 className="font-headline text-[22px] font-semibold text-[#1E2420]">
                 Admin access only
               </h2>
-              <p className="text-xs text-[#8F9E96]">
-                Signed in as <strong className="text-[#F3F4EF]">{user.email}</strong> (member). Only admins can review claims.
+              <p className="font-body text-[13px] text-[#3F4742]">
+                Signed in as <strong className="text-[#1E2420]">{user.email}</strong> (member). Only admins can review claims.
               </p>
             </div>
             <Link
               href="/"
-              className="interactive-pill inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#141B17] border border-[#2B3731] hover:border-[#45B58A]/40 text-xs font-semibold text-[#F3F4EF]"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-[#ECE8DE] border border-[#DDD7CB] hover:bg-[#DDD7CB] text-[13px] font-medium text-[#1E2420] transition"
             >
               Back to Home
             </Link>
           </div>
         ) : (
-          <div className="space-y-5">
-            {/* Toolbar: Tabs & Search */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div className="inline-flex items-center p-1 rounded-xl bg-[#111714] border border-[#242D26] overflow-x-auto">
-                {(["all", "pending", "approved", "rejected"] as const).map(
-                  (tab) => (
-                    <button
-                      key={tab}
-                      onClick={() => setStatusFilter(tab)}
-                      className={`interactive-pill px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                        statusFilter === tab
-                          ? "bg-[#1D2622] text-[#F3F4EF] border border-[#2B3731] shadow-xs"
-                          : "text-[#8F9E96] hover:text-[#F3F4EF]"
-                      }`}
-                    >
-                      <span>{tab}</span>
-                      {tab === "pending" && pendingCount > 0 && (
-                        <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#45B58A]/15 text-[#45B58A]">
-                          {pendingCount}
-                        </span>
-                      )}
-                    </button>
-                  )
-                )}
+          <div className="flex flex-col gap-6">
+            {/* Filter Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[#ECE8DE] border border-[#DDD7CB]">
+              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] overflow-x-auto">
+                {(["all", "pending", "approved", "rejected"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setStatusFilter(tab)}
+                    className={`px-3.5 py-1.5 rounded-md font-label text-[13px] font-medium capitalize flex items-center gap-1.5 shrink-0 cursor-pointer transition ${
+                      statusFilter === tab
+                        ? "bg-[#FAF8F4] text-[#1E2420] shadow-xs"
+                        : "text-[#3F4742] hover:text-[#1E2420]"
+                    }`}
+                  >
+                    <span>{tab}</span>
+                    {tab === "pending" && pendingCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D] tabular-nums">
+                        {pendingCount}
+                      </span>
+                    )}
+                  </button>
+                ))}
               </div>
 
-              <div className="relative w-full md:w-72">
-                <Search className="w-3.5 h-3.5 text-[#7A857C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className="relative w-full sm:w-72">
+                <Search className="w-4 h-4 text-[#3F4742] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  type="text"
+                  type="search"
                   placeholder="Search claimant, email, or item..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#2B3731] text-xs bg-[#111714] text-[#F3F4EF] placeholder:text-[#6E7870] focus:outline-none focus:border-[#45B58A] transition"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#DDD7CB] text-[13px] bg-[#FAF8F4] text-[#1E2420] placeholder:text-[#545D57] focus:outline-none focus:border-[#245B45] focus:ring-2 focus:ring-[#245B45]/15 transition"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="p-3.5 rounded-xl bg-rose-950/30 border border-rose-800/50 text-rose-300 text-xs flex items-center gap-2.5">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <div className="p-3.5 rounded-xl bg-[#FCE2DF]/60 border border-[#BA1A1A]/30 text-[#520808] text-[13px] flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* Claims List */}
             {isLoading ? (
-              <div className="rounded-2xl bg-[#1D2622] border border-[#2B3731] p-12 text-center space-y-2.5">
-                <RefreshCw className="w-6 h-6 animate-spin text-[#45B58A] mx-auto" />
-                <p className="text-xs text-[#8F9E96]">Loading claims...</p>
+              <div className="rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] p-12 text-center space-y-2.5 shadow-xs">
+                <RefreshCw className="w-6 h-6 animate-spin text-[#245B45] mx-auto" />
+                <p className="text-[13px] text-[#3F4742]">Loading claims...</p>
               </div>
             ) : filteredClaims.length === 0 ? (
-              <div className="rounded-2xl bg-[#1D2622] border border-[#2B3731] p-12 text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-[#45B58A] mx-auto" />
-                <h3 className="text-sm font-semibold text-[#F3F4EF]">
+              <div className="rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] p-12 text-center space-y-2 shadow-xs">
+                <CheckCircle2 className="w-8 h-8 text-[#245B45] mx-auto" />
+                <h3 className="font-headline text-[20px] font-semibold text-[#1E2420]">
                   No {statusFilter === "all" ? "" : statusFilter} claims
                 </h3>
-                <p className="text-xs text-[#8F9E96]">
+                <p className="font-body text-[13px] text-[#3F4742]">
                   {statusFilter === "pending"
                     ? "All incoming ownership claims have been reviewed."
                     : "Try switching tabs or clearing your search filter."}
                 </p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {filteredClaims.map((claim, index) => {
+              <div className="flex flex-col gap-6">
+                {filteredClaims.map((claim) => {
                   const claimId =
                     claim._id || (claim as unknown as { id: string }).id;
                   const item =
@@ -488,13 +473,12 @@ export default function AdminDashboardPage() {
                   return (
                     <article
                       key={claimId}
-                      style={{ animationDelay: `${(index % 8) * 50}ms` }}
-                      className="animate-linear-up rounded-2xl bg-[#1D2622] border border-[#2B3731] hover:border-[#36443A] transition-colors overflow-hidden"
+                      className="editorial-card rounded-2xl p-6 flex flex-col gap-4"
                     >
-                      {/* Top Strip: Item Thumbnail + Summary + Status + Quick Tools */}
-                      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#242D26]">
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#141B17] border border-[#2B3731] shrink-0">
+                      {/* Top Strip */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#ECE8DE] border border-[#DDD7CB] shrink-0">
                             <SafeItemImage
                               src={imageUrl}
                               alt={item?.title || "Claimed item"}
@@ -502,21 +486,21 @@ export default function AdminDashboardPage() {
                               className="w-full h-full object-cover"
                               fallback={
                                 <div className="w-full h-full flex items-center justify-center">
-                                  <Tag className="w-4 h-4 text-[#45B58A]" />
+                                  <Tag className="w-4 h-4 text-[#245B45]" />
                                 </div>
                               }
                             />
                           </div>
 
-                          <div className="min-w-0 space-y-1">
+                          <div className="min-w-0 flex flex-col gap-0.5">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-[11px] font-medium uppercase ${
                                   isApproved
-                                    ? "bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30"
+                                    ? "bg-[#E2F0E4] text-[#0B2B1D]"
                                     : isRejected
-                                    ? "bg-rose-950/40 text-rose-300 border border-rose-800/40"
-                                    : "bg-amber-950/40 text-amber-300 border border-amber-800/40"
+                                    ? "bg-[#FCE2DF] text-[#520808]"
+                                    : "bg-[#F9EBD2] text-[#3B2804]"
                                 }`}
                               >
                                 {isApproved ? (
@@ -528,37 +512,28 @@ export default function AdminDashboardPage() {
                                 )}
                                 {claim.status}
                               </span>
-                              <span className="text-[11px] text-[#7A857C] font-mono">
-                                #{claimId.slice(-6).toUpperCase()}
-                              </span>
-                              <span className="text-[11px] text-[#7A857C]">
-                                · {formatDate(claim.createdAt)}
+                              <span className="font-label text-[12px] text-[#3F4742] tabular-nums">
+                                #{claimId.slice(-6).toUpperCase()} · {formatDate(claim.createdAt)}
                               </span>
                             </div>
 
-                            <h2 className="text-sm sm:text-base font-semibold text-[#F3F4EF] truncate">
-                              {item?.title ||
-                                (claim.itemId
-                                  ? `Item #${String(claim.itemId)}`
-                                  : "Removed Item Report")}
+                            <h2 className="font-headline text-[22px] leading-[28px] font-semibold text-[#1E2420] truncate">
+                              {item?.title || `Item #${String(claim.itemId)}`}
                             </h2>
 
                             {item && (
-                              <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#8F9E96]">
+                              <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#3F4742]">
                                 <span className="inline-flex items-center gap-1">
-                                  <MapPin className="w-3 h-3 text-[#45B58A]" />
+                                  <MapPin className="w-3.5 h-3.5 text-[#245B45]" />
                                   {getLocationName(
-                                    item.location?.campusZone ||
-                                      item.campusLocation
+                                    item.location?.campusZone || item.campusLocation
                                   )}
                                 </span>
                                 <span className="inline-flex items-center gap-1">
-                                  <Calendar className="w-3 h-3" />
+                                  <Calendar className="w-3.5 h-3.5 text-[#545D57]" />
                                   {formatDate(item.dateTime)}
                                 </span>
-                                <span className="text-[#7A857C]">
-                                  {formatItemCategory(item.category)}
-                                </span>
+                                <span>{formatItemCategory(item.category)}</span>
                               </div>
                             )}
                           </div>
@@ -570,9 +545,9 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               onClick={() => setQrModalItem(item)}
-                              className="interactive-pill px-2.5 py-1.5 rounded-lg bg-[#141B17] hover:border-[#45B58A]/40 border border-[#2B3731] text-[#D8E4DC] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD7CB] bg-[#F3F0EA] font-label text-[12px] font-medium text-[#1E2420] hover:bg-[#ECE8DE] transition cursor-pointer"
                             >
-                              <QrCode className="w-3.5 h-3.5 text-[#45B58A]" />
+                              <QrCode className="w-3.5 h-3.5 text-[#245B45]" />
                               <span>QR Tag</span>
                             </button>
                           )}
@@ -587,7 +562,7 @@ export default function AdminDashboardPage() {
                                   `Claim #${claimId.slice(-6).toUpperCase()}`,
                               })
                             }
-                            className="interactive-pill px-2.5 py-1.5 rounded-lg bg-[#141B17] hover:border-[#45B58A]/50 border border-[#2B3731] text-[#45B58A] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD7CB] bg-[#F3F0EA] font-label text-[12px] font-medium text-[#245B45] hover:bg-[#ECE8DE] transition cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                             <span>Chat</span>
@@ -595,202 +570,168 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      {/* Middle Content: Claimant + Side-by-Side Verification */}
-                      <div className="p-4 sm:p-5 space-y-4">
-                        {/* Claimant Metadata Strip */}
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#8F9E96] px-3 py-2 rounded-xl bg-[#141B17] border border-[#242D26]">
-                          <span className="inline-flex items-center gap-1.5 text-[#F3F4EF] font-medium">
-                            <User className="w-3.5 h-3.5 text-[#45B58A]" />
-                            {claimant?.name || `User #${String(claim.claimantId)}`}
-                          </span>
-                          {claimant?.email && <span>{claimant.email}</span>}
-                          {claimant?.phone && <span>{claimant.phone}</span>}
-                          {claimant?.studentId && (
-                            <span className="font-mono text-[11px] text-[#A9B0AA]">
-                              ID: {claimant.studentId}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Secret Verification Comparison */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          <div className="rounded-xl bg-[#141B17] border border-[#242D26] border-l-2 border-l-[#45B58A] p-3.5 space-y-1.5">
-                            <span className="text-[11px] font-semibold text-[#45B58A] flex items-center gap-1.5">
-                              <Lock className="w-3 h-3" />
-                              Report Secret Detail
-                            </span>
-                            <p className="text-xs text-[#E3E7E2] leading-relaxed">
-                              {item?.secretVerificationDetail || (
-                                <span className="italic text-[#7A857C]">
-                                  No secret detail recorded on report.
-                                </span>
-                              )}
-                            </p>
-                          </div>
-
-                          <div className="rounded-xl bg-[#141B17] border border-[#242D26] p-3.5 space-y-1.5">
-                            <span className="text-[11px] font-semibold text-[#C4CBC5] flex items-center gap-1.5">
-                              <KeyRound className="w-3 h-3 text-[#45B58A]" />
-                              Claimant Answer
-                            </span>
-                            <p className="text-xs text-[#F3F4EF] leading-relaxed font-medium">
-                              {claim.secretVerificationAnswer}
-                            </p>
-                          </div>
-                        </div>
-
-                        {claim.proofDetails && (
-                          <div className="rounded-xl bg-[#141B17] border border-[#242D26] p-3.5 space-y-1">
-                            <span className="text-[11px] font-semibold text-[#8F9E96] block">
-                              Additional Proof
-                            </span>
-                            <p className="text-xs text-[#D8E4DC] leading-relaxed whitespace-pre-wrap">
-                              {claim.proofDetails}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Match Score Breakdown */}
-                        {item && (
-                        <div className="rounded-xl bg-[#141B17] border border-[#242D26] px-3.5 py-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2">
-                              <Sparkles className="w-3.5 h-3.5 text-[#45B58A]" />
-                              <span className="text-xs font-medium text-[#C4CBC5]">
-                                Match Breakdown
-                              </span>
-                              {aiExplanations[claimId] && (
-                                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#45B58A]/15 text-[#45B58A]">
-                                  {aiExplanations[claimId]!.matchScore}%
-                                </span>
-                              )}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => toggleAiExplanation(claimId)}
-                              className="interactive-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#45B58A] hover:bg-[#1D2622] cursor-pointer"
-                            >
-                              {loadingAi[claimId] ? (
-                                <RefreshCw className="w-3 h-3 animate-spin" />
-                              ) : expandedAi[claimId] ? (
-                                <>
-                                  <span>Hide</span>
-                                  <ChevronUp className="w-3 h-3" />
-                                </>
-                              ) : (
-                                <>
-                                  <span>View Score</span>
-                                  <ChevronDown className="w-3 h-3" />
-                                </>
-                              )}
-                            </button>
-                          </div>
-
-                          {expandedAi[claimId] && (
-                            <div className="mt-3 pt-3 border-t border-[#242D26] space-y-3 animate-slide-down">
-                              {loadingAi[claimId] ? (
-                                <div className="py-3 text-center text-xs text-[#8F9E96] flex items-center justify-center gap-2">
-                                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#45B58A]" />
-                                  <span>Loading match factors...</span>
-                                </div>
-                              ) : aiExplanations[claimId] ? (
-                                (() => {
-                                  const ai = aiExplanations[claimId]!;
-                                  return (
-                                    <div className="space-y-3">
-                                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                                        <span className="font-semibold text-[#F3F4EF]">
-                                          Overall Score:{" "}
-                                          <span className="text-[#45B58A]">
-                                            {ai.matchScore}%
-                                          </span>
-                                        </span>
-                                        <span className="text-[11px] text-[#8F9E96]">
-                                          {formatMatchExplanation(ai.explanation)}
-                                        </span>
-                                      </div>
-
-                                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-                                        {[
-                                          {
-                                            label: "Photo",
-                                            key: "visual",
-                                            score: ai.subScores?.visual ?? null,
-                                          },
-                                          {
-                                            label: "Description",
-                                            key: "textual",
-                                            score: ai.subScores?.textual ?? null,
-                                          },
-                                          {
-                                            label: "Location",
-                                            key: "location",
-                                            score: ai.subScores?.location ?? null,
-                                          },
-                                          {
-                                            label: "Time",
-                                            key: "time",
-                                            score: ai.subScores?.time ?? null,
-                                          },
-                                          {
-                                            label: "Attributes",
-                                            key: "attribute",
-                                            score:
-                                              ai.subScores?.attribute ?? null,
-                                          },
-                                        ].map((f) => (
-                                          <div
-                                            key={f.key}
-                                            className="p-2.5 rounded-lg bg-[#1D2622] border border-[#2B3731] space-y-1.5"
-                                          >
-                                            <div className="flex items-center justify-between text-[11px]">
-                                              <span className="text-[#A9B0AA]">
-                                                {f.label}
-                                              </span>
-                                              <span className="text-[#45B58A] font-semibold tabular-nums">
-                                                {f.score !== null
-                                                  ? `${f.score}%`
-                                                  : "N/A"}
-                                              </span>
-                                            </div>
-                                            <div className="w-full bg-[#111714] h-1 rounded-full overflow-hidden">
-                                              <div
-                                                className="h-full bg-[#45B58A] transition-all"
-                                                style={{
-                                                  width: `${f.score || 0}%`,
-                                                }}
-                                              />
-                                            </div>
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  );
-                                })()
-                              ) : (
-                                <p className="text-xs text-[#8F9E96] py-2 text-center">
-                                  Detailed match score unavailable for this claim.
-                                </p>
-                              )}
-                            </div>
-                          )}
-                        </div>
+                      {/* Claimant Metadata Strip */}
+                      <div className="px-4 py-2.5 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] flex flex-wrap items-center gap-4 font-body text-[12px] text-[#3F4742]">
+                        <span className="inline-flex items-center gap-1.5 font-label font-medium text-[#1E2420]">
+                          <User className="w-3.5 h-3.5 text-[#245B45]" />
+                          {claimant?.name || `User #${String(claim.claimantId)}`}
+                        </span>
+                        {claimant?.email && <span>{claimant.email}</span>}
+                        {claimant?.phone && <span className="tabular-nums">{claimant.phone}</span>}
+                        {claimant?.studentId && (
+                          <span className="tabular-nums">ID: {claimant.studentId}</span>
                         )}
                       </div>
 
-                      {/* Bottom Footer: Direct Actions or Status */}
-                      <div className="px-4 sm:px-5 py-3 bg-[#18201C] border-t border-[#242D26] flex flex-wrap items-center justify-between gap-3">
+                      {/* Secret Detail vs Claimant Answer */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-xl bg-[#E2F0E4]/35 border border-[#245B45]/25 flex flex-col gap-1">
+                          <span className="font-label text-[11px] uppercase tracking-wider text-[#245B45] font-medium flex items-center gap-1.5">
+                            <Lock className="w-3 h-3" />
+                            Report Secret Detail
+                          </span>
+                          <p className="font-body text-[14px] text-[#1E2420] leading-relaxed">
+                            {item?.secretVerificationDetail || (
+                              <span className="italic text-[#545D57]">
+                                No secret detail recorded on report.
+                              </span>
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex flex-col gap-1">
+                          <span className="font-label text-[11px] uppercase tracking-wider text-[#3F4742] font-medium flex items-center gap-1.5">
+                            <KeyRound className="w-3 h-3 text-[#245B45]" />
+                            Claimant Answer
+                          </span>
+                          <p className="font-body text-[14px] text-[#1E2420] leading-relaxed">
+                            {claim.secretVerificationAnswer}
+                          </p>
+                        </div>
+                      </div>
+
+                      {claim.proofDetails && (
+                        <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex flex-col gap-1">
+                          <span className="font-label text-[11px] uppercase tracking-wider text-[#3F4742] font-medium">
+                            Additional Proof
+                          </span>
+                          <p className="font-body text-[13px] text-[#1E2420] leading-relaxed whitespace-pre-wrap">
+                            {claim.proofDetails}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Explainable AI Match Breakdown */}
+                      <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex flex-col gap-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <Search className="w-4 h-4 text-[#245B45]" />
+                            <span className="font-title text-[13px] font-semibold text-[#1E2420]">
+                              Match Breakdown
+                            </span>
+                            {aiExplanations[claimId] && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D] tabular-nums">
+                                {aiExplanations[claimId]!.matchScore}% Confidence
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleAiExplanation(claimId)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-label text-[12px] font-medium text-[#245B45] hover:bg-[#FAF8F4] transition cursor-pointer"
+                          >
+                            {loadingAi[claimId] ? (
+                              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                            ) : expandedAi[claimId] ? (
+                              <>
+                                <span>Hide</span>
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              </>
+                            ) : (
+                              <>
+                                <span>View Score</span>
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {expandedAi[claimId] && (
+                          <div className="pt-3 border-t border-[#DDD7CB] space-y-3 animate-slide-down">
+                            {loadingAi[claimId] ? (
+                              <div className="py-3 text-center text-[12px] text-[#3F4742] flex items-center justify-center gap-2">
+                                <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#245B45]" />
+                                <span>Loading match factors...</span>
+                              </div>
+                            ) : aiExplanations[claimId] ? (
+                              (() => {
+                                const ai = aiExplanations[claimId]!;
+                                return (
+                                  <div className="space-y-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                                      <span className="font-semibold text-[#1E2420]">
+                                        Overall Score:{" "}
+                                        <span className="text-[#245B45] tabular-nums">
+                                          {ai.matchScore}%
+                                        </span>
+                                      </span>
+                                      <span className="text-[#3F4742]">
+                                        {formatMatchExplanation(ai.explanation)}
+                                      </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                      {[
+                                        { label: "Photo", key: "visual", score: ai.subScores?.visual ?? null },
+                                        { label: "Description", key: "textual", score: ai.subScores?.textual ?? null },
+                                        { label: "Location", key: "location", score: ai.subScores?.location ?? null },
+                                        { label: "Time", key: "time", score: ai.subScores?.time ?? null },
+                                        { label: "Attributes", key: "attribute", score: ai.subScores?.attribute ?? null },
+                                      ].map((f) => (
+                                        <div
+                                          key={f.key}
+                                          className="p-2.5 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB] space-y-1.5"
+                                        >
+                                          <div className="flex items-center justify-between text-[11px]">
+                                            <span className="text-[#3F4742]">{f.label}</span>
+                                            <span className="text-[#245B45] font-semibold tabular-nums">
+                                              {f.score !== null ? `${f.score}%` : "N/A"}
+                                            </span>
+                                          </div>
+                                          <div className="w-full bg-[#DDD7CB] h-1.5 rounded-full overflow-hidden">
+                                            <div
+                                              className="h-full bg-[#245B45] rounded-full transition-all"
+                                              style={{ width: `${f.score || 0}%` }}
+                                            />
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                );
+                              })()
+                            ) : (
+                              <p className="text-[12px] text-[#3F4742] py-2 text-center">
+                                Detailed match score unavailable for this claim.
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Actions Footer */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#DDD7CB]">
                         {claim.status === "pending" ? (
                           <>
-                            <span className="text-[11px] text-[#8F9E96]">
+                            <span className="font-body text-[12px] text-[#3F4742]">
                               Pending staff review
                             </span>
                             <div className="flex items-center gap-2 ml-auto">
                               <button
                                 type="button"
                                 onClick={() => openActionModal(claim, "reject")}
-                                className="interactive-pill px-3.5 py-1.5 rounded-lg border border-[#2B3731] bg-[#1D2622] hover:border-rose-800/60 hover:text-rose-300 text-rose-400 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                                className="px-4 py-2 rounded-lg border border-[#BA1A1A]/40 text-[#BA1A1A] font-label text-[13px] font-medium hover:bg-[#FCE2DF]/40 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 <X className="w-3.5 h-3.5" />
                                 <span>Reject</span>
@@ -798,7 +739,7 @@ export default function AdminDashboardPage() {
                               <button
                                 type="button"
                                 onClick={() => openActionModal(claim, "approve")}
-                                className="interactive-pill px-4 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#4ed09e] text-[#111714] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                                className="px-5 py-2 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[13px] font-medium hover:bg-[#1E2420] transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                               >
                                 <Check className="w-3.5 h-3.5" />
                                 <span>Approve Claim</span>
@@ -807,28 +748,28 @@ export default function AdminDashboardPage() {
                           </>
                         ) : (
                           <>
-                            <div className="text-xs flex items-center gap-2">
+                            <div className="text-[13px] flex items-center gap-2">
                               {isApproved ? (
-                                <CheckCircle2 className="w-4 h-4 text-[#45B58A] shrink-0" />
+                                <CheckCircle2 className="w-4 h-4 text-[#245B45] shrink-0" />
                               ) : (
-                                <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                                <XCircle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
                               )}
                               <span
                                 className={
                                   isApproved
-                                    ? "font-medium text-[#45B58A]"
-                                    : "font-medium text-rose-300"
+                                    ? "font-medium text-[#245B45]"
+                                    : "font-medium text-[#BA1A1A]"
                                 }
                               >
                                 {isApproved ? "Approved" : "Rejected"}
                               </span>
                               {claim.reviewNotes && (
-                                <span className="text-[#8F9E96] truncate max-w-md">
+                                <span className="text-[#3F4742] truncate max-w-md">
                                   · &ldquo;{claim.reviewNotes}&rdquo;
                                 </span>
                               )}
                             </div>
-                            <span className="text-[11px] text-[#7A857C]">
+                            <span className="text-[12px] text-[#545D57] tabular-nums">
                               {formatDate(claim.reviewedAt)}
                             </span>
                           </>
@@ -842,75 +783,76 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-      </main>
-
-      <QrCodeModal
-        isOpen={Boolean(qrModalItem)}
-        onClose={() => setQrModalItem(null)}
-        item={qrModalItem}
-      />
-
-      {chatModalClaim && token && (
-        <AnonymousChatModal
-          isOpen={Boolean(chatModalClaim)}
-          onClose={() => setChatModalClaim(null)}
-          claimId={chatModalClaim.id}
-          itemTitle={chatModalClaim.title}
-          token={token}
-          currentUserRole="admin"
+        <QrCodeModal
+          isOpen={Boolean(qrModalItem)}
+          onClose={() => setQrModalItem(null)}
+          item={qrModalItem}
         />
-      )}
+
+        {chatModalClaim && token && (
+          <AnonymousChatModal
+            isOpen={Boolean(chatModalClaim)}
+            onClose={() => setChatModalClaim(null)}
+            claimId={chatModalClaim.id}
+            itemTitle={chatModalClaim.title}
+            token={token}
+            currentUserRole="admin"
+          />
+        )}
+      </main>
 
       {/* Review Decision Modal */}
       {selectedClaim && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm modal-backdrop-in">
-          <div className="bg-[#1D2622] rounded-2xl max-w-md w-full p-5 shadow-2xl border border-[#2B3731] space-y-4 text-[#F3F4EF] modal-panel-in">
-            <div className="flex items-center justify-between pb-3 border-b border-[#242D26]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/40 backdrop-blur-xs modal-backdrop-in">
+          <div className="bg-[#FAF8F4] rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#DDD7CB] space-y-4 text-[#1E2420] modal-panel-in">
+            <div className="flex items-center justify-between pb-3 border-b border-[#DDD7CB]">
               <div className="flex items-center gap-2.5">
                 {actionType === "approve" ? (
-                  <div className="p-1.5 bg-[#45B58A]/15 text-[#45B58A] rounded-lg">
+                  <div className="p-1.5 bg-[#E2F0E4] text-[#245B45] rounded-lg">
                     <CheckCircle2 className="w-4 h-4" />
                   </div>
                 ) : (
-                  <div className="p-1.5 bg-rose-950/40 text-rose-400 rounded-lg">
+                  <div className="p-1.5 bg-[#FCE2DF] text-[#BA1A1A] rounded-lg">
                     <AlertTriangle className="w-4 h-4" />
                   </div>
                 )}
-                <h3 className="font-auth-display text-base font-bold text-[#F3F4EF]">
+                <h3 className="font-headline text-[20px] font-semibold text-[#1E2420]">
                   {actionType === "approve" ? "Approve Claim" : "Reject Claim"}
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={closeActionModal}
-                className="p-1 rounded-lg text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-[#253027] transition cursor-pointer"
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full border border-[#DDD7CB] text-[#3F4742] hover:text-[#1E2420] hover:bg-[#ECE8DE] flex items-center justify-center transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {actionError && (
-              <div className="p-3 bg-rose-950/40 border border-rose-800/50 text-rose-300 rounded-xl text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              <div className="p-3 bg-[#FCE2DF]/60 border border-[#BA1A1A]/30 text-[#520808] rounded-xl text-[12px] flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
                 <span>{actionError}</span>
               </div>
             )}
 
-            <p className="text-xs text-[#8F9E96] leading-relaxed">
+            <p className="text-[13px] text-[#3F4742] leading-relaxed">
               {actionType === "approve"
                 ? "Approving marks this item as claimed and notifies the user with your pickup note."
                 : "Rejecting leaves the item open so other claimants can submit a claim."}
             </p>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[#C4CBC5]">
-                Note for Claimant <span className="text-[#45B58A]">*</span>
+              <label className="block text-[13px] font-medium text-[#1E2420]">
+                Note for Claimant <span className="text-[#245B45]">*</span>
               </label>
               <textarea
                 rows={3}
                 value={actionNotes}
                 onChange={(e) => setActionNotes(e.target.value)}
                 placeholder="Add pickup instructions or reason..."
-                className="w-full px-3 py-2 rounded-xl border border-[#2B3731] bg-[#141B17] text-xs text-[#F3F4EF] placeholder:text-[#6E7870] focus:outline-none focus:border-[#45B58A] leading-relaxed"
+                className="w-full px-3 py-2 rounded-lg border border-[#DDD7CB] bg-[#F3F0EA] text-[13px] text-[#1E2420] placeholder:text-[#545D57] focus:outline-none focus:border-[#245B45] focus:ring-2 focus:ring-[#245B45]/15 leading-relaxed"
               />
             </div>
 
@@ -919,7 +861,7 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={closeActionModal}
                 disabled={isSubmittingAction}
-                className="interactive-pill px-3.5 py-2 rounded-xl text-xs font-medium text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-[#253027] disabled:opacity-50 cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-[#DDD7CB] text-[13px] font-medium text-[#1E2420] hover:bg-[#ECE8DE] disabled:opacity-50 cursor-pointer"
               >
                 Cancel
               </button>
@@ -927,10 +869,10 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={handleConfirmAction}
                 disabled={isSubmittingAction || !actionNotes.trim()}
-                className={`interactive-pill px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer ${
+                className={`px-5 py-2 rounded-lg text-[13px] font-medium flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition ${
                   actionType === "approve"
-                    ? "bg-[#45B58A] hover:bg-[#4ed09e] text-[#111714]"
-                    : "bg-rose-600 hover:bg-rose-500 text-white"
+                    ? "bg-[#245B45] hover:bg-[#1E2420] text-[#F5F2EB]"
+                    : "bg-[#BA1A1A] hover:bg-[#93000A] text-[#F5F2EB]"
                 }`}
               >
                 {isSubmittingAction ? (

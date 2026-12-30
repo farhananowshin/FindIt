@@ -8,7 +8,6 @@ import {
   BarChart3,
   Sliders,
   CheckCircle2,
-  AlertCircle,
   Database,
   Cpu,
   Layers,
@@ -19,17 +18,9 @@ import {
   ShieldAlert,
   Clock,
   MapPin,
-  Tag,
-  RefreshCw,
-  ExternalLink,
-  ChevronRight,
-  Filter,
 } from "lucide-react";
 import { fetchBenchmarkSummary, BenchmarkSummaryResponse } from "../../services/api";
 
-// Curated representative validation benchmark pairs from dataset/campus_benchmark_350.json
-
-// 10 Real-World Ground-Truth Validation Pairs uploaded by user (FindIt_Validation_Dataset.zip)
 const REAL_VALIDATION_PAIRS = [
   {
     pairId: 1,
@@ -173,14 +164,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-05T23:15:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 91.2,
-      textual: 88.5,
-      location: 100.0,
-      time: 98.5,
-      attribute: 100.0,
-      combined: 94.2,
-    },
+    scores: { visual: 91.2, textual: 88.5, location: 100.0, time: 98.5, attribute: 100.0, combined: 94.2 },
     cues: [
       "OpenCLIP ViT-B/32 photo cosine alignment: 91.2%",
       "S-BERT semantic description overlap: 88.5%",
@@ -207,14 +191,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-06T14:45:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 92.8,
-      textual: 87.2,
-      location: 100.0,
-      time: 96.0,
-      attribute: 100.0,
-      combined: 94.4,
-    },
+    scores: { visual: 92.8, textual: 87.2, location: 100.0, time: 96.0, attribute: 100.0, combined: 94.4 },
     cues: [
       "OpenCLIP photo cosine alignment: 92.8%",
       "Identical brand & color: Apple White",
@@ -240,14 +217,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-05T21:40:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 51.0,
-      textual: 46.2,
-      location: 100.0,
-      time: 97.0,
-      attribute: 30.0,
-      combined: 57.8,
-    },
+    scores: { visual: 51.0, textual: 46.2, location: 100.0, time: 97.0, attribute: 30.0, combined: 57.8 },
     cues: [
       "Brand mismatch: Apple vs Dell (Hard Negative Distractor)",
       "Visual shape differs significantly",
@@ -273,14 +243,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-07T11:20:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 89.4,
-      textual: 91.0,
-      location: 100.0,
-      time: 95.5,
-      attribute: 100.0,
-      combined: 93.6,
-    },
+    scores: { visual: 89.4, textual: 91.0, location: 100.0, time: 95.5, attribute: 100.0, combined: 93.6 },
     cues: [
       "S-BERT dense description similarity: 91.0%",
       "Lanyard color match: Blue",
@@ -306,14 +269,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-08T17:30:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 88.0,
-      textual: 92.4,
-      location: 100.0,
-      time: 94.0,
-      attribute: 100.0,
-      combined: 93.1,
-    },
+    scores: { visual: 88.0, textual: 92.4, location: 100.0, time: 94.0, attribute: 100.0, combined: 93.1 },
     cues: [
       "Brand & color alignment: Fjallraven Navy Blue",
       "Distinctive cue matched: university pin on zipper",
@@ -339,14 +295,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-08T16:45:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 54.0,
-      textual: 58.2,
-      location: 100.0,
-      time: 96.0,
-      attribute: 40.0,
-      combined: 62.1,
-    },
+    scores: { visual: 54.0, textual: 58.2, location: 100.0, time: 96.0, attribute: 40.0, combined: 62.1 },
     cues: [
       "Category distractor: Backpack vs Duffle Bag",
       "Brand mismatch: Fjallraven vs Nike",
@@ -363,7 +312,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       desc: "Textbook with green spine and highlighted Chapter 4 exercises.",
       zone: "Central University Library",
       dateTime: "2026-10-09T14:00:00",
-      hasPhoto: false, // Text-only degradation scenario
+      hasPhoto: false,
     },
     found: {
       title: "Found Calculus Textbook on 2nd Floor",
@@ -372,14 +321,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-09T15:30:00",
       hasPhoto: false,
     },
-    scores: {
-      visual: null, // Gracefully degraded
-      textual: 93.5,
-      location: 100.0,
-      time: 95.0,
-      attribute: 100.0,
-      combined: 95.8,
-    },
+    scores: { visual: null, textual: 93.5, location: 100.0, time: 95.0, attribute: 100.0, combined: 95.8 },
     cues: [
       "Missing visual modality: weights dynamically re-normalized to text & attributes",
       "S-BERT semantic similarity is very high: 93.5%",
@@ -405,14 +347,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
       dateTime: "2026-10-10T10:00:00",
       hasPhoto: true,
     },
-    scores: {
-      visual: 86.5,
-      textual: 89.0,
-      location: 100.0,
-      time: 97.0,
-      attribute: 100.0,
-      combined: 91.8,
-    },
+    scores: { visual: 86.5, textual: 89.0, location: 100.0, time: 97.0, attribute: 100.0, combined: 91.8 },
     cues: [
       "Brand matched: Honda",
       "Location matched: Campus Bus Stop / Terminal",
@@ -424,14 +359,11 @@ const SAMPLE_BENCHMARK_PAIRS = [
 export default function BenchmarkEvaluationPage() {
   const [activeTab, setActiveTab] = useState<"real_dataset" | "metrics" | "tuning" | "threshold" | "dataset" | "guards">("real_dataset");
   const [benchmarkSummary, setBenchmarkSummary] = useState<BenchmarkSummaryResponse | null>(null);
-  const [loading, setLoading] = useState(true);
 
-  // Dataset filter state
   const [filterType, setFilterType] = useState<"all" | "match" | "distractor">("all");
   const [filterCategory, setFilterCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Interactive Weight Simulator State (Aligned with ai-service/src/config.py INITIAL_WEIGHTS)
   const [simWeights, setSimWeights] = useState({
     visual: 0.20,
     textual: 0.30,
@@ -446,12 +378,10 @@ export default function BenchmarkEvaluationPage() {
       .then((data) => {
         if (isMounted) {
           setBenchmarkSummary(data);
-          setLoading(false);
         }
       })
       .catch((err) => {
         console.warn("Using fallback benchmark dataset summary:", err);
-        setLoading(false);
       });
 
     return () => {
@@ -459,7 +389,6 @@ export default function BenchmarkEvaluationPage() {
     };
   }, []);
 
-  // Derived real evaluation metrics (from research/results/real_evaluation.json & dataset/real_validation_100)
   const realValidation = benchmarkSummary?.realValidationData;
   const realValidationPairs = useMemo(() => {
     if (realValidation?.sample_top_pairs && realValidation.sample_top_pairs.length > 0) {
@@ -552,18 +481,18 @@ export default function BenchmarkEvaluationPage() {
     attribute: 0.30,
   };
 
-  const thresholdRows = (benchmarkSummary?.thresholdSensitivity && benchmarkSummary.thresholdSensitivity.length > 0)
-    ? benchmarkSummary.thresholdSensitivity
-    : [
-        { threshold: 0.45, precision: 0.1099, recall: 1.0, f1_score: 0.198, tp: 10, fp: 81, tn: 9, fn: 0 },
-        { threshold: 0.50, precision: 0.1754, recall: 1.0, f1_score: 0.2985, tp: 10, fp: 47, tn: 43, fn: 0 },
-        { threshold: 0.55, precision: 0.2703, recall: 1.0, f1_score: 0.4255, tp: 10, fp: 27, tn: 63, fn: 0 },
-        { threshold: 0.60, precision: 0.625, recall: 1.0, f1_score: 0.7692, tp: 10, fp: 6, tn: 84, fn: 0 },
-        { threshold: 0.65, precision: 0.8333, recall: 1.0, f1_score: 0.9091, tp: 10, fp: 2, tn: 88, fn: 0 },
-        { threshold: 0.70, precision: 0.9091, recall: 1.0, f1_score: 0.9524, tp: 10, fp: 1, tn: 89, fn: 0 },
-      ];
+  const thresholdRows =
+    benchmarkSummary?.thresholdSensitivity && benchmarkSummary.thresholdSensitivity.length > 0
+      ? benchmarkSummary.thresholdSensitivity
+      : [
+          { threshold: 0.45, precision: 0.1099, recall: 1.0, f1_score: 0.198, tp: 10, fp: 81, tn: 9, fn: 0 },
+          { threshold: 0.50, precision: 0.1754, recall: 1.0, f1_score: 0.2985, tp: 10, fp: 47, tn: 43, fn: 0 },
+          { threshold: 0.55, precision: 0.2703, recall: 1.0, f1_score: 0.4255, tp: 10, fp: 27, tn: 63, fn: 0 },
+          { threshold: 0.60, precision: 0.625, recall: 1.0, f1_score: 0.7692, tp: 10, fp: 6, tn: 84, fn: 0 },
+          { threshold: 0.65, precision: 0.8333, recall: 1.0, f1_score: 0.9091, tp: 10, fp: 2, tn: 88, fn: 0 },
+          { threshold: 0.70, precision: 0.9091, recall: 1.0, f1_score: 0.9524, tp: 10, fp: 1, tn: 89, fn: 0 },
+        ];
 
-  // Filtered dataset pairs
   const filteredPairs = useMemo(() => {
     return SAMPLE_BENCHMARK_PAIRS.filter((p) => {
       if (filterType === "match" && !p.isGroundTruthMatch) return false;
@@ -579,10 +508,9 @@ export default function BenchmarkEvaluationPage() {
     });
   }, [filterType, filterCategory, searchQuery]);
 
-  // Normalized weight sum for simulator
-  const simWeightSum = simWeights.visual + simWeights.textual + simWeights.location + simWeights.time + simWeights.attribute;
+  const simWeightSum =
+    simWeights.visual + simWeights.textual + simWeights.location + simWeights.time + simWeights.attribute;
 
-  // Simulator sample calculation on Pair 1
   const simSampleScore = useMemo(() => {
     const p1 = SAMPLE_BENCHMARK_PAIRS[0];
     const s_img = (p1.scores.visual ?? 0) / 100.0;
@@ -610,55 +538,54 @@ export default function BenchmarkEvaluationPage() {
   }, [simWeights, simWeightSum]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#151C19] text-[#F3F4EF]">
+    <div className="min-h-screen flex flex-col bg-[#F3F0EA] text-[#1E2420]">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 page-enter">
-        {/* Breadcrumb */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-6 lg:px-8 py-8 lg:py-12 page-enter">
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#A9B0AA] hover:text-[#45B58A] transition"
+            className="inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-[#3F4742] hover:text-[#1E2420] transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to City Feed
+            <span>Back to City Feed</span>
           </Link>
         </div>
 
         {/* Header Banner */}
-        <div className="relative bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 sm:p-9 mb-8 overflow-hidden">
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 sm:p-8 mb-8 shadow-xs">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-wider text-[#45B58A]">
+              <p className="font-mono text-[12px] uppercase tracking-wider text-[#245B45] font-medium">
                 OpenCLIP ViT-B/32 &middot; Sentence-BERT
               </p>
-              <h1 className="font-auth-display text-2xl sm:text-4xl font-bold text-[#F3F4EF] tracking-tight">
-                Matching Accuracy &amp; Benchmarks
+              <h1 className="font-display text-[28px] leading-[34px] lg:text-[40px] lg:leading-[48px] font-semibold tracking-[-0.4px] text-[#1E2420]">
+                Matching Accuracy &amp; <span className="italic text-[#245B45]">Benchmarks</span>
               </h1>
-              <p className="text-sm text-[#A9B0AA] leading-relaxed">
+              <p className="font-body text-[14px] leading-[22px] text-[#3F4742]">
                 Measured results from real item photos, Open Images V7 tests, and current production scoring weights.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 text-xs">
-              <div className="px-4 py-3 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center gap-3">
-                <Database className="w-4 h-4 text-[#45B58A]" />
+            <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0 text-[12px]">
+              <div className="px-4 py-3 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex items-center gap-3">
+                <Database className="w-4 h-4 text-[#245B45]" />
                 <div>
-                  <div className="font-bold text-[#F3F4EF]">
+                  <div className="font-semibold text-[#1E2420] tabular-nums">
                     {benchmarkSummary?.datasetInfo?.researchItemsCount ?? 500} Open Images Items
                   </div>
-                  <div className="text-[11px] text-[#A9B0AA]">
+                  <div className="text-[11px] text-[#3F4742]">
                     250 Lost + 250 Found (train / val / test)
                   </div>
                 </div>
               </div>
-              <div className="px-4 py-3 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center gap-3">
-                <Sliders className="w-4 h-4 text-[#45B58A]" />
+              <div className="px-4 py-3 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex items-center gap-3">
+                <Sliders className="w-4 h-4 text-[#245B45]" />
                 <div>
-                  <div className="font-bold text-[#F3F4EF]">
+                  <div className="font-semibold text-[#1E2420] tabular-nums">
                     {realValidation?.total_pairs ?? 100} Real Camera Pairs
                   </div>
-                  <div className="text-[11px] text-[#A9B0AA]">
+                  <div className="text-[11px] text-[#3F4742] tabular-nums">
                     {realValidation?.positive_pairs ?? 10} Matches + {realValidation?.negative_pairs ?? 90} Non-Matches
                   </div>
                 </div>
@@ -668,7 +595,7 @@ export default function BenchmarkEvaluationPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex flex-wrap items-center gap-2 pb-3 mb-8 border-b border-[#2B3731]">
+        <div className="flex flex-wrap items-center gap-2 pb-4 mb-8 border-b border-[#DDD7CB]">
           {[
             { id: "real_dataset", label: `Real Photo Tests (${realValidationPairs.length})`, icon: Sparkles },
             { id: "metrics", label: "Retrieval & Ablation", icon: BarChart3 },
@@ -682,11 +609,12 @@ export default function BenchmarkEvaluationPage() {
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={`interactive-pill px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 shrink-0 cursor-pointer border ${
+                className={`px-4 py-2 rounded-lg font-label text-[13px] font-medium flex items-center gap-2 shrink-0 cursor-pointer border transition-colors ${
                   isActive
-                    ? "bg-[#45B58A] text-[#151C19] border-[#45B58A]"
-                    : "text-[#A9B0AA] border-transparent hover:text-[#F3F4EF] hover:bg-[#1D2622]"
+                    ? "bg-[#245B45] text-[#F5F2EB] border-[#245B45]"
+                    : "bg-[#FAF8F4] text-[#3F4742] border-[#DDD7CB] hover:text-[#1E2420] hover:bg-[#ECE8DE]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -698,92 +626,105 @@ export default function BenchmarkEvaluationPage() {
 
         {/* TAB 0: REAL VALIDATION SAMPLE PAIRS */}
         {activeTab === "real_dataset" && (
-          <div className="space-y-6 animate-linear-up">
-            <div className="p-5 rounded-2xl bg-[#1D2622] border border-[#2B3731] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-6">
+            <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-[#F3F4EF]">
+                <h2 className="font-headline text-[20px] font-semibold text-[#1E2420]">
                   Real Camera Photo Tests
                 </h2>
-                <p className="text-xs text-[#A9B0AA] mt-0.5">
+                <p className="text-[13px] text-[#3F4742] mt-0.5">
                   10 Lost and Found items photographed separately, evaluated across all 100 pairs using photo, text, location, time, and attributes.
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-xl text-xs font-semibold bg-[#151C19] text-[#45B58A] border border-[#2B3731] self-start sm:self-auto whitespace-nowrap">
+              <span className="px-3 py-1 rounded-full text-[12px] font-medium bg-[#E2F0E4] text-[#0B2B1D] self-start sm:self-auto whitespace-nowrap tabular-nums">
                 {realValidationPairs.length} Matched Pairs
               </span>
             </div>
 
-            {/* Real Validation Summary Strip */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A9B0AA]">5-Factor MRR &amp; P@1</span>
-                <div className="text-2xl font-black text-[#45B58A] mt-0.5">
-                  {(realValidation?.ranking_metrics?.mrr ?? 1.0).toFixed(2)} / {realValidation?.ranking_metrics?.precision_at_1 ?? 100}%
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  5-Factor MRR &amp; P@1
+                </span>
+                <div className="font-headline text-[28px] font-semibold text-[#245B45] mt-1 tabular-nums">
+                  {(realValidation?.ranking_metrics?.mrr ?? 1.0).toFixed(2)} /{" "}
+                  {realValidation?.ranking_metrics?.precision_at_1 ?? 100}%
                 </div>
-                <p className="text-[11px] text-[#8F9E96]">
-                  R@1 {realValidation?.ranking_metrics?.recall_at_1 ?? 100}% · P@3 {realValidation?.ranking_metrics?.precision_at_3 ?? 33.33}% · P@5 {realValidation?.ranking_metrics?.precision_at_5 ?? 20}%
+                <p className="text-[12px] text-[#3F4742] tabular-nums">
+                  R@1 {realValidation?.ranking_metrics?.recall_at_1 ?? 100}% · P@3{" "}
+                  {realValidation?.ranking_metrics?.precision_at_3 ?? 33.33}% · P@5{" "}
+                  {realValidation?.ranking_metrics?.precision_at_5 ?? 20}%
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A9B0AA]">Mean Positive Score</span>
-                <div className="text-2xl font-black text-[#F3F4EF] mt-0.5">
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Mean Positive Score
+                </span>
+                <div className="font-headline text-[28px] font-semibold text-[#1E2420] mt-1 tabular-nums">
                   {realValidation?.score_distribution?.mean_positive_score ?? 86.64}%
                 </div>
-                <p className="text-[11px] text-[#8F9E96]">True matching lost/found pairs</p>
+                <p className="text-[12px] text-[#3F4742]">True matching lost/found pairs</p>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A9B0AA]">Mean Negative Score</span>
-                <div className="text-2xl font-black text-[#F3F4EF] mt-0.5">
-                  {realValidation?.score_distribution?.mean_negative_score ?? 51.50}%
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Mean Negative Score
+                </span>
+                <div className="font-headline text-[28px] font-semibold text-[#1E2420] mt-1 tabular-nums">
+                  {realValidation?.score_distribution?.mean_negative_score ?? 51.5}%
                 </div>
-                <p className="text-[11px] text-[#8F9E96]">90 mismatched cross-pairs</p>
+                <p className="text-[12px] text-[#3F4742]">90 mismatched cross-pairs</p>
               </div>
-              <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731]">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#A9B0AA]">Separation Margin</span>
-                <div className="text-2xl font-black text-[#45B58A] mt-0.5">
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Separation Margin
+                </span>
+                <div className="font-headline text-[28px] font-semibold text-[#245B45] mt-1 tabular-nums">
                   +{realValidation?.score_distribution?.separation_margin ?? 35.14}%
                 </div>
-                <p className="text-[11px] text-[#8F9E96]">F1 {realValidation?.classification_metrics?.f1_score ?? 90.91}% at 65% cutoff</p>
+                <p className="text-[12px] text-[#3F4742] tabular-nums">
+                  F1 {realValidation?.classification_metrics?.f1_score ?? 90.91}% at 65% cutoff
+                </p>
               </div>
             </div>
 
-            {/* 5-Factor Ablation Strip on Real Camera Pairs */}
             {realValidation?.ablation_5_factor && (
-              <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731] space-y-3">
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#F3F4EF]">
+                  <h3 className="font-title text-[13px] font-semibold uppercase tracking-wider text-[#1E2420]">
                     5-Factor Real-Photo Ablation (Precision@k, Recall@k &amp; MRR)
                   </h3>
-                  <span className="text-[11px] text-[#45B58A] font-medium">
+                  <span className="text-[12px] text-[#245B45] font-medium">
                     Production weights (0.20 / 0.30 / 0.15 / 0.15 / 0.20)
                   </span>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs border-collapse">
+                  <table className="w-full text-left text-[12px] border-collapse">
                     <thead>
-                      <tr className="border-b border-[#2B3731] text-[#A9B0AA] uppercase tracking-wider text-[10px]">
-                        <th className="py-2 px-3">Modality Subset</th>
-                        <th className="py-2 px-3">Recall@1</th>
-                        <th className="py-2 px-3">Recall@3</th>
-                        <th className="py-2 px-3">Recall@5</th>
-                        <th className="py-2 px-3">Precision@1</th>
-                        <th className="py-2 px-3">Precision@5</th>
-                        <th className="py-2 px-3">MRR</th>
+                      <tr className="border-b border-[#DDD7CB] text-[#3F4742] uppercase tracking-wider text-[11px]">
+                        <th className="py-2.5 px-3">Modality Subset</th>
+                        <th className="py-2.5 px-3">Recall@1</th>
+                        <th className="py-2.5 px-3">Recall@3</th>
+                        <th className="py-2.5 px-3">Recall@5</th>
+                        <th className="py-2.5 px-3">Precision@1</th>
+                        <th className="py-2.5 px-3">Precision@5</th>
+                        <th className="py-2.5 px-3">MRR</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#2B3731] text-[#F3F4EF]">
+                    <tbody className="divide-y divide-[#DDD7CB] text-[#1E2420]">
                       {Object.entries(realValidation.ablation_5_factor).map(([label, m]) => (
                         <tr
                           key={label}
-                          className={label === "5-Factor Weighted Multimodal" ? "bg-[#45B58A]/10 font-bold" : ""}
+                          className={label === "5-Factor Weighted Multimodal" ? "bg-[#E2F0E4]/45 font-semibold" : ""}
                         >
                           <td className="py-2.5 px-3">{label}</td>
-                          <td className="py-2.5 px-3 font-mono">{m["R@1"].toFixed(1)}%</td>
-                          <td className="py-2.5 px-3 font-mono">{m["R@3"].toFixed(1)}%</td>
-                          <td className="py-2.5 px-3 font-mono">{m["R@5"].toFixed(1)}%</td>
-                          <td className="py-2.5 px-3 font-mono">{m["P@1"].toFixed(1)}%</td>
-                          <td className="py-2.5 px-3 font-mono">{m["P@5"].toFixed(2)}%</td>
-                          <td className="py-2.5 px-3 font-mono text-[#45B58A] font-bold">{m.MRR.toFixed(4)}</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums">{m["R@1"].toFixed(1)}%</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums">{m["R@3"].toFixed(1)}%</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums">{m["R@5"].toFixed(1)}%</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums">{m["P@1"].toFixed(1)}%</td>
+                          <td className="py-2.5 px-3 font-mono tabular-nums">{m["P@5"].toFixed(2)}%</td>
+                          <td className="py-2.5 px-3 font-mono text-[#245B45] font-bold tabular-nums">
+                            {m.MRR.toFixed(4)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -792,77 +733,69 @@ export default function BenchmarkEvaluationPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {realValidationPairs.map((pair) => (
                 <div
                   key={pair.pairId}
-                  className="p-5 rounded-2xl bg-[#1D2622] border border-[#2B3731] space-y-4"
+                  className="editorial-card p-5 rounded-2xl space-y-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[11px] font-medium text-[#8F9E96] capitalize">
+                      <span className="text-[11px] font-medium text-[#3F4742] capitalize">
                         Pair #{pair.pairId} · {pair.category.replace("_", " ")}
                         {pair.brand && pair.brand !== "None" ? ` · ${pair.brand}` : ""}
                       </span>
-                      <h3 className="text-sm font-bold text-[#F3F4EF] mt-0.5">
+                      <h3 className="font-headline text-[18px] font-semibold text-[#1E2420] mt-0.5">
                         {pair.title}
                       </h3>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/35 shrink-0">
+                    <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-[#E2F0E4] text-[#0B2B1D] shrink-0 tabular-nums">
                       {pair.scores.combined.toFixed(1)}% Match
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="p-2.5 rounded-xl bg-[#151C19] border border-[#2B3731] space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    <div className="p-2.5 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] space-y-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#996B1D]">
                         Lost Photo
                       </span>
                       <img
                         src={pair.lostImg}
                         alt={`${pair.title} lost`}
-                        className="w-full h-28 object-cover rounded-lg bg-[#111714]"
+                        className="w-full h-28 object-cover rounded-lg bg-[#ECE8DE]"
                       />
-                      <p className="text-[11px] text-[#A9B0AA] leading-relaxed line-clamp-3">
+                      <p className="text-[11px] text-[#3F4742] leading-relaxed line-clamp-3">
                         {pair.lostDesc}
                       </p>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-[#151C19] border border-[#2B3731] space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#45B58A]">
+                    <div className="p-2.5 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] space-y-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#245B45]">
                         Found Photo
                       </span>
                       <img
                         src={pair.foundImg}
                         alt={`${pair.title} found`}
-                        className="w-full h-28 object-cover rounded-lg bg-[#111714]"
+                        className="w-full h-28 object-cover rounded-lg bg-[#ECE8DE]"
                       />
-                      <p className="text-[11px] text-[#A9B0AA] leading-relaxed line-clamp-3">
+                      <p className="text-[11px] text-[#3F4742] leading-relaxed line-clamp-3">
                         {pair.foundDesc}
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-2 pt-2 border-t border-[#2B3731] text-center text-[11px]">
-                    <div className="p-1.5 rounded-lg bg-[#151C19]">
-                      <span className="block text-[#8F9E96]">Photo</span>
-                      <strong className="text-[#F3F4EF]">{pair.scores.visual}%</strong>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-[#151C19]">
-                      <span className="block text-[#8F9E96]">Text</span>
-                      <strong className="text-[#F3F4EF]">{pair.scores.textual}%</strong>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-[#151C19]">
-                      <span className="block text-[#8F9E96]">Area</span>
-                      <strong className="text-[#F3F4EF]">{pair.scores.location}%</strong>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-[#151C19]">
-                      <span className="block text-[#8F9E96]">Time</span>
-                      <strong className="text-[#F3F4EF]">{pair.scores.time}%</strong>
-                    </div>
-                    <div className="p-1.5 rounded-lg bg-[#151C19]">
-                      <span className="block text-[#8F9E96]">Details</span>
-                      <strong className="text-[#F3F4EF]">{pair.scores.attribute}%</strong>
-                    </div>
+                  <div className="grid grid-cols-5 gap-2 pt-2 border-t border-[#DDD7CB] text-center text-[11px]">
+                    {[
+                      { label: "Photo", val: pair.scores.visual },
+                      { label: "Text", val: pair.scores.textual },
+                      { label: "Area", val: pair.scores.location },
+                      { label: "Time", val: pair.scores.time },
+                      { label: "Details", val: pair.scores.attribute },
+                    ].map((s) => (
+                      <div key={s.label} className="p-1.5 rounded-lg bg-[#F3F0EA]">
+                        <span className="block text-[#3F4742]">{s.label}</span>
+                        <strong className="text-[#1E2420] tabular-nums">{s.val}%</strong>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ))}
@@ -870,129 +803,154 @@ export default function BenchmarkEvaluationPage() {
           </div>
         )}
 
-        {/* TAB 1: IR METRICS (Task 3) */}
+        {/* TAB 1: IR METRICS */}
         {activeTab === "metrics" && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            {/* Top Stat Cards */}
+          <div className="space-y-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-5 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-1 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA]">Mean Reciprocal Rank</span>
-                <div className="text-3xl font-black text-[#45B58A]">{ir.mrr.toFixed(3)}</div>
-                <p className="text-[11px] text-[#A9B0AA]">Full {ir.nQueries}-item gallery under hard photo perturbations.</p>
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-1 shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Mean Reciprocal Rank
+                </span>
+                <div className="font-headline text-[32px] font-semibold text-[#245B45] tabular-nums">
+                  {ir.mrr.toFixed(3)}
+                </div>
+                <p className="text-[12px] text-[#3F4742]">
+                  Full {ir.nQueries}-item gallery under hard photo perturbations.
+                </p>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-1 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA]">Recall @ 1</span>
-                <div className="text-3xl font-black text-[#F3F4EF]">{ir.recallAt1.toFixed(1)}%</div>
-                <p className="text-[11px] text-[#A9B0AA]">True match ranked #1 across {ir.nQueries} open-set queries.</p>
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-1 shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Recall @ 1
+                </span>
+                <div className="font-headline text-[32px] font-semibold text-[#1E2420] tabular-nums">
+                  {ir.recallAt1.toFixed(1)}%
+                </div>
+                <p className="text-[12px] text-[#3F4742]">
+                  True match ranked #1 across {ir.nQueries} open-set queries.
+                </p>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-1 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA]">Precision @ 1</span>
-                <div className="text-3xl font-black text-[#45B58A]">{ir.precisionAt1.toFixed(1)}%</div>
-                <p className="text-[11px] text-[#A9B0AA]">Beats Image-only (94.0%) and Text-only (10.0%).</p>
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-1 shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Precision @ 1
+                </span>
+                <div className="font-headline text-[32px] font-semibold text-[#245B45] tabular-nums">
+                  {ir.precisionAt1.toFixed(1)}%
+                </div>
+                <p className="text-[12px] text-[#3F4742]">
+                  Beats Image-only (94.0%) and Text-only (10.0%).
+                </p>
               </div>
 
-              <div className="p-5 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-1 shadow-sm">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9B0AA]">Recall @ 5</span>
-                <div className="text-3xl font-black text-[#F3F4EF]">{ir.recallAt5.toFixed(1)}%</div>
-                <p className="text-[11px] text-[#A9B0AA]">Full coverage within top-5 candidates (R@3: {ir.recallAt3.toFixed(1)}%).</p>
+              <div className="p-5 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-1 shadow-xs">
+                <span className="text-[11px] font-medium uppercase tracking-wider text-[#3F4742]">
+                  Recall @ 5
+                </span>
+                <div className="font-headline text-[32px] font-semibold text-[#1E2420] tabular-nums">
+                  {ir.recallAt5.toFixed(1)}%
+                </div>
+                <p className="text-[12px] text-[#3F4742] tabular-nums">
+                  Full coverage within top-5 candidates (R@3: {ir.recallAt3.toFixed(1)}%).
+                </p>
               </div>
             </div>
 
-            {/* Academic Evaluation Details Table */}
-            <div className="bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 sm:p-8 space-y-6">
+            <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 sm:p-8 space-y-6 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-bold text-[#F3F4EF]">Retrieval Metrics on Open Images ({ir.nQueries} Hard Queries)</h3>
-                  <p className="text-xs text-[#A9B0AA]">
+                  <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
+                    Retrieval Metrics on Open Images ({ir.nQueries} Hard Queries)
+                  </h3>
+                  <p className="text-[13px] text-[#3F4742]">
                     250 Lost queries ranked against 250 cropped/blurred Found photos, compared with the held-out test split (N={ir.testSplit.nQueries}).
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#151C19] text-[#45B58A] border border-[#2B3731] self-start sm:self-auto">
+                <span className="px-3 py-1 rounded-full text-[12px] font-medium bg-[#E2F0E4] text-[#0B2B1D] self-start sm:self-auto">
                   evaluate_real.py
                 </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-[#2B3731] text-[#A9B0AA] uppercase tracking-wider text-[10px]">
+                    <tr className="border-b border-[#DDD7CB] text-[#3F4742] uppercase tracking-wider text-[11px]">
                       <th className="py-3 px-4">Metric</th>
                       <th className="py-3 px-4">Full Hard Set (N={ir.nQueries})</th>
                       <th className="py-3 px-4">Held-Out Test (N={ir.testSplit.nQueries})</th>
                       <th className="py-3 px-4">What It Means</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2B3731] text-[#F3F4EF]">
+                  <tbody className="divide-y divide-[#DDD7CB] text-[#1E2420]">
                     <tr>
-                      <td className="py-3.5 px-4 font-bold flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-[#45B58A]" />
+                      <td className="py-3.5 px-4 font-semibold flex items-center gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#245B45]" />
                         <span>MRR (Mean Reciprocal Rank)</span>
                       </td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-[#45B58A]">{ir.mrr.toFixed(3)}</td>
-                      <td className="py-3.5 px-4 font-mono font-bold text-[#45B58A]">{ir.testSplit.mrr.toFixed(3)}</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Average inverse rank of the right item across all queries</td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-[#245B45] tabular-nums">{ir.mrr.toFixed(3)}</td>
+                      <td className="py-3.5 px-4 font-mono font-bold text-[#245B45] tabular-nums">{ir.testSplit.mrr.toFixed(3)}</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Average inverse rank of the right item across all queries</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Recall@1</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.recallAt1.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.testSplit.recallAt1.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Right item ranked #1 even with cropped or blurred photos</td>
+                      <td className="py-3.5 px-4 font-semibold">Recall@1</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.recallAt1.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.testSplit.recallAt1.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Right item ranked #1 even with cropped or blurred photos</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Precision@1</td>
-                      <td className="py-3.5 px-4 font-mono text-[#45B58A]">{ir.precisionAt1.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 font-mono text-[#45B58A]">{ir.testSplit.precisionAt1.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Share of #1 suggestions that are correct matches</td>
+                      <td className="py-3.5 px-4 font-semibold">Precision@1</td>
+                      <td className="py-3.5 px-4 font-mono text-[#245B45] font-semibold tabular-nums">{ir.precisionAt1.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 font-mono text-[#245B45] font-semibold tabular-nums">{ir.testSplit.precisionAt1.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Share of #1 suggestions that are correct matches</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Recall@3</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.recallAt3.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.testSplit.recallAt3.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Right item found inside top 3 results</td>
+                      <td className="py-3.5 px-4 font-semibold">Recall@3</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.recallAt3.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.testSplit.recallAt3.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Right item found inside top 3 results</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Precision@3</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.precisionAt3.toFixed(2)}%</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.testSplit.precisionAt3.toFixed(2)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Max possible is 33.33% when only 1 true item exists per query</td>
+                      <td className="py-3.5 px-4 font-semibold">Precision@3</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.precisionAt3.toFixed(2)}%</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.testSplit.precisionAt3.toFixed(2)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Max possible is 33.33% when only 1 true item exists per query</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Recall@5</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.recallAt5.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.testSplit.recallAt5.toFixed(1)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Right item captured inside top 5 suggestions</td>
+                      <td className="py-3.5 px-4 font-semibold">Recall@5</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.recallAt5.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.testSplit.recallAt5.toFixed(1)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Right item captured inside top 5 suggestions</td>
                     </tr>
                     <tr>
-                      <td className="py-3.5 px-4 font-bold">Precision@5</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.precisionAt5.toFixed(2)}%</td>
-                      <td className="py-3.5 px-4 font-mono">{ir.testSplit.precisionAt5.toFixed(2)}%</td>
-                      <td className="py-3.5 px-4 text-[#A9B0AA]">Max possible is 20.0% for 1 target in 5 shown candidates</td>
+                      <td className="py-3.5 px-4 font-semibold">Precision@5</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.precisionAt5.toFixed(2)}%</td>
+                      <td className="py-3.5 px-4 font-mono tabular-nums">{ir.testSplit.precisionAt5.toFixed(2)}%</td>
+                      <td className="py-3.5 px-4 text-[#3F4742]">Max possible is 20.0% for 1 target in 5 shown candidates</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Modality Ablation Study Table */}
-            <div className="bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 sm:p-8 space-y-4">
+            <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 sm:p-8 space-y-4 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-bold text-[#F3F4EF]">Single vs. Combined Signals (250 Hard Queries)</h3>
-                  <p className="text-xs text-[#A9B0AA]">
+                  <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
+                    Single vs. Combined Signals (250 Hard Queries)
+                  </h3>
+                  <p className="text-[13px] text-[#3F4742]">
                     Combining photo, text, and attributes beats every single signal on its own when images are rotated or blurred.
                   </p>
                 </div>
-                <span className="px-2.5 py-1 rounded-xl text-xs font-bold uppercase bg-[#151C19] text-[#A9B0AA] border border-[#2B3731]">
+                <span className="px-3 py-1 rounded-full text-[11px] font-medium bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB]">
                   real_evaluation.json
                 </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-[#2B3731] text-[#A9B0AA] uppercase tracking-wider text-[10px]">
+                    <tr className="border-b border-[#DDD7CB] text-[#3F4742] uppercase tracking-wider text-[11px]">
                       <th className="py-3 px-4">Configuration</th>
                       <th className="py-3 px-4">Recall@1</th>
                       <th className="py-3 px-4">Recall@3</th>
@@ -1001,15 +959,15 @@ export default function BenchmarkEvaluationPage() {
                       <th className="py-3 px-4">MRR</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2B3731] text-[#F3F4EF]">
+                  <tbody className="divide-y divide-[#DDD7CB] text-[#1E2420]">
                     {ablationRows.map((row) => (
-                      <tr key={row.name} className={row.highlight ? "bg-[#45B58A]/10 font-bold" : ""}>
-                        <td className="py-3 px-4 text-[#F3F4EF]">{row.name}</td>
-                        <td className="py-3 px-4 font-mono">{row.r1}</td>
-                        <td className="py-3 px-4 font-mono">{row.r3}</td>
-                        <td className="py-3 px-4 font-mono">{row.r5}</td>
-                        <td className="py-3 px-4 font-mono">{row.p5}</td>
-                        <td className="py-3 px-4 font-mono text-[#45B58A] font-bold">{row.mrr}</td>
+                      <tr key={row.name} className={row.highlight ? "bg-[#E2F0E4]/45 font-semibold" : ""}>
+                        <td className="py-3 px-4">{row.name}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums">{row.r1}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums">{row.r3}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums">{row.r5}</td>
+                        <td className="py-3 px-4 font-mono tabular-nums">{row.p5}</td>
+                        <td className="py-3 px-4 font-mono text-[#245B45] font-bold tabular-nums">{row.mrr}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1019,109 +977,119 @@ export default function BenchmarkEvaluationPage() {
           </div>
         )}
 
-        {/* TAB 2: WEIGHT TUNING (Task 2) */}
+        {/* TAB 2: WEIGHT TUNING */}
         {activeTab === "tuning" && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            {/* Comparison Cards */}
+          <div className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Baseline Placeholder */}
-              <div className="bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 space-y-4">
+              <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-[#151C19] border border-[#2B3731] text-[#A9B0AA]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="p-2 rounded-xl bg-[#ECE8DE] border border-[#DDD7CB] text-[#3F4742]">
                       <Sliders className="w-4 h-4" />
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-[#F3F4EF]">Proposal Starting Weights</h3>
-                      <p className="text-xs text-[#A9B0AA]">Initial untuned weights before evaluation</p>
+                      <h3 className="font-headline text-[18px] font-semibold text-[#1E2420]">
+                        Proposal Starting Weights
+                      </h3>
+                      <p className="text-[12px] text-[#3F4742]">
+                        Initial untuned weights before evaluation
+                      </p>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#151C19] text-[#A9B0AA] border border-[#2B3731]">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB]">
                     Baseline
                   </span>
                 </div>
 
                 <div className="space-y-3 pt-2">
                   {[
-                    { label: "Visual Similarity (w₁)", val: "0.40 (40%)", pct: 40, color: "bg-sky-500" },
-                    { label: "Textual Similarity (w₂)", val: "0.25 (25%)", pct: 25, color: "bg-emerald-500" },
-                    { label: "Location Distance (w₃)", val: "0.15 (15%)", pct: 15, color: "bg-amber-500" },
-                    { label: "Time Difference (w₄)", val: "0.10 (10%)", pct: 10, color: "bg-purple-500" },
-                    { label: "Category & Brand (w₅)", val: "0.10 (10%)", pct: 10, color: "bg-rose-500" },
+                    { label: "Visual Similarity (w₁)", val: "0.40 (40%)", pct: 40, color: "bg-[#545D57]" },
+                    { label: "Textual Similarity (w₂)", val: "0.25 (25%)", pct: 25, color: "bg-[#245B45]" },
+                    { label: "Location Distance (w₃)", val: "0.15 (15%)", pct: 15, color: "bg-[#B89B63]" },
+                    { label: "Time Difference (w₄)", val: "0.10 (10%)", pct: 10, color: "bg-[#A8B9A9]" },
+                    { label: "Category & Brand (w₅)", val: "0.10 (10%)", pct: 10, color: "bg-[#3F4742]" },
                   ].map((w, idx) => (
                     <div key={idx} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#A9B0AA]">{w.label}</span>
-                        <span className="font-mono font-bold text-[#F3F4EF]">{w.val}</span>
+                      <div className="flex items-center justify-between text-[12px]">
+                        <span className="text-[#3F4742]">{w.label}</span>
+                        <span className="font-mono font-semibold text-[#1E2420] tabular-nums">{w.val}</span>
                       </div>
-                      <div className="w-full bg-[#151C19] h-2 rounded-full overflow-hidden">
-                        <div className={`h-full ${w.color}`} style={{ width: `${w.pct}%` }} />
+                      <div className="w-full bg-[#DDD7CB] h-1.5 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full ${w.color}`} style={{ width: `${w.pct}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <p className="text-[11px] text-[#A9B0AA] leading-relaxed pt-2 border-t border-[#2B3731]">
+                <p className="text-[12px] text-[#3F4742] leading-relaxed pt-3 border-t border-[#DDD7CB]">
                   Too much weight on raw photo similarity (40%) hurts ranking when lighting or angles differ between lost and found shots.
                 </p>
               </div>
 
-              {/* Active Production Weights (Aligned with ai-service/src/config.py) */}
-              <div className="bg-[#1D2622] rounded-3xl border border-[#45B58A]/50 p-6 space-y-4">
+              <div className="bg-[#FAF8F4] rounded-2xl border-2 border-[#245B45] p-6 space-y-4 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="p-2 rounded-xl bg-[#45B58A]/15 border border-[#45B58A]/30 text-[#45B58A]">
+                  <div className="flex items-center gap-2.5">
+                    <span className="p-2 rounded-xl bg-[#E2F0E4] text-[#245B45]">
                       <Sparkles className="w-4 h-4" />
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-[#F3F4EF]">Production Weights</h3>
-                      <p className="text-xs text-[#45B58A]">
-                        3-factor validation check ({(threeFactorWeights.visual * 100).toFixed(0)}/{(threeFactorWeights.textual * 100).toFixed(0)}/{(threeFactorWeights.attribute * 100).toFixed(0)}) matched defaults on Open Images
+                      <h3 className="font-headline text-[18px] font-semibold text-[#1E2420]">
+                        Production Weights
+                      </h3>
+                      <p className="text-[12px] text-[#245B45]">
+                        3-factor check ({(threeFactorWeights.visual * 100).toFixed(0)}/
+                        {(threeFactorWeights.textual * 100).toFixed(0)}/
+                        {(threeFactorWeights.attribute * 100).toFixed(0)}) matched defaults
                       </p>
                     </div>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#45B58A]/20 text-[#45B58A] border border-[#45B58A]/40">
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D]">
                     Active
                   </span>
                 </div>
 
                 <div className="space-y-3 pt-2">
                   {[
-                    { label: "Visual Similarity (w₁)", val: `${activeWeights.visual.toFixed(2)} (${(activeWeights.visual * 100).toFixed(0)}%)`, pct: activeWeights.visual * 100, color: "bg-sky-400" },
-                    { label: "Textual Similarity (w₂)", val: `${activeWeights.textual.toFixed(2)} (${(activeWeights.textual * 100).toFixed(0)}%)`, pct: activeWeights.textual * 100, color: "bg-[#45B58A]" },
-                    { label: "Location Distance (w₃)", val: `${activeWeights.location.toFixed(2)} (${(activeWeights.location * 100).toFixed(0)}%)`, pct: activeWeights.location * 100, color: "bg-amber-400" },
-                    { label: "Time Difference (w₄)", val: `${activeWeights.time.toFixed(2)} (${(activeWeights.time * 100).toFixed(0)}%)`, pct: activeWeights.time * 100, color: "bg-purple-400" },
-                    { label: "Category & Brand (w₅)", val: `${activeWeights.attribute.toFixed(2)} (${(activeWeights.attribute * 100).toFixed(0)}%)`, pct: activeWeights.attribute * 100, color: "bg-rose-400" },
+                    { label: "Visual Similarity (w₁)", val: `${activeWeights.visual.toFixed(2)} (${(activeWeights.visual * 100).toFixed(0)}%)`, pct: activeWeights.visual * 100, color: "bg-[#245B45]" },
+                    { label: "Textual Similarity (w₂)", val: `${activeWeights.textual.toFixed(2)} (${(activeWeights.textual * 100).toFixed(0)}%)`, pct: activeWeights.textual * 100, color: "bg-[#245B45]" },
+                    { label: "Location Distance (w₃)", val: `${activeWeights.location.toFixed(2)} (${(activeWeights.location * 100).toFixed(0)}%)`, pct: activeWeights.location * 100, color: "bg-[#B89B63]" },
+                    { label: "Time Difference (w₄)", val: `${activeWeights.time.toFixed(2)} (${(activeWeights.time * 100).toFixed(0)}%)`, pct: activeWeights.time * 100, color: "bg-[#A8B9A9]" },
+                    { label: "Category & Brand (w₅)", val: `${activeWeights.attribute.toFixed(2)} (${(activeWeights.attribute * 100).toFixed(0)}%)`, pct: activeWeights.attribute * 100, color: "bg-[#245B45]" },
                   ].map((w, idx) => (
                     <div key={idx} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[#A9B0AA]">{w.label}</span>
-                        <span className="font-mono font-bold text-[#45B58A]">{w.val}</span>
+                      <div className="flex items-center justify-between text-[12px]">
+                        <span className="text-[#3F4742]">{w.label}</span>
+                        <span className="font-mono font-semibold text-[#245B45] tabular-nums">{w.val}</span>
                       </div>
-                      <div className="w-full bg-[#151C19] h-2 rounded-full overflow-hidden">
-                        <div className={`h-full ${w.color}`} style={{ width: `${w.pct}%` }} />
+                      <div className="w-full bg-[#DDD7CB] h-1.5 rounded-full overflow-hidden">
+                        <div className={`h-full rounded-full ${w.color}`} style={{ width: `${w.pct}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                <p className="text-[11px] text-[#A9B0AA] leading-relaxed pt-2 border-t border-[#2B3731]">
-                  <strong>Validation Note:</strong> Because Open Images lacks GPS and timestamps, grid search tuned visual, text, and attributes (0.30/0.40/0.30) with identical MRR. Production keeps balanced 0.20/0.30/0.15/0.15/0.20 weights from <code className="text-[#45B58A] font-mono">config.py</code>.
+                <p className="text-[12px] text-[#3F4742] leading-relaxed pt-3 border-t border-[#DDD7CB]">
+                  <strong className="text-[#1E2420]">Validation Note:</strong> Because Open Images lacks GPS and timestamps, grid search tuned visual, text, and attributes (0.30/0.40/0.30) with identical MRR. Production keeps balanced 0.20/0.30/0.15/0.15/0.20 weights from <code className="text-[#245B45] font-mono">config.py</code>.
                 </p>
               </div>
             </div>
 
-            {/* Weight Playground */}
-            <div className="bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 sm:p-8 space-y-6">
+            <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 sm:p-8 space-y-6 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-bold text-[#F3F4EF]">Weight Playground</h3>
-                  <p className="text-xs text-[#A9B0AA]">Move the sliders to see how normalized weights change the score for Pair #1.</p>
+                  <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
+                    Weight Playground
+                  </h3>
+                  <p className="text-[13px] text-[#3F4742]">
+                    Move the sliders to see how normalized weights change the score for Pair #1.
+                  </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setSimWeights({ visual: 0.20, textual: 0.30, location: 0.15, time: 0.15, attribute: 0.20 })}
-                  className="px-3 py-1.5 rounded-xl bg-[#151C19] hover:bg-[#252B27] border border-[#2B3731] text-xs font-semibold text-[#45B58A] transition self-start cursor-pointer"
+                  onClick={() =>
+                    setSimWeights({ visual: 0.20, textual: 0.30, location: 0.15, time: 0.15, attribute: 0.20 })
+                  }
+                  className="px-3.5 py-2 rounded-lg bg-[#F3F0EA] hover:bg-[#ECE8DE] border border-[#DDD7CB] text-[12px] font-medium text-[#245B45] transition self-start cursor-pointer"
                 >
                   Reset to Production Weights
                 </button>
@@ -1135,10 +1103,13 @@ export default function BenchmarkEvaluationPage() {
                   { key: "time", label: "Time (w₄)", min: 0.05, max: 0.30, step: 0.05 },
                   { key: "attribute", label: "Attributes (w₅)", min: 0.05, max: 0.50, step: 0.05 },
                 ].map((item) => (
-                  <div key={item.key} className="p-4 rounded-2xl bg-[#151C19] border border-[#2B3731] space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#F3F4EF]">{item.label}</span>
-                      <span className="font-mono text-[#45B58A] font-bold">
+                  <div
+                    key={item.key}
+                    className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-semibold text-[#1E2420]">{item.label}</span>
+                      <span className="font-mono text-[#245B45] font-bold tabular-nums">
                         {simWeights[item.key as keyof typeof simWeights].toFixed(2)}
                       </span>
                     </div>
@@ -1154,11 +1125,11 @@ export default function BenchmarkEvaluationPage() {
                           [item.key]: parseFloat(e.target.value),
                         }))
                       }
-                      className="w-full accent-[#45B58A] cursor-pointer"
+                      className="w-full accent-[#245B45] cursor-pointer"
                     />
-                    <div className="text-[10px] text-[#A9B0AA] flex items-center justify-between">
+                    <div className="text-[11px] text-[#3F4742] flex items-center justify-between">
                       <span>Normalized:</span>
-                      <span className="font-mono font-bold text-[#F3F4EF]">
+                      <span className="font-mono font-semibold text-[#1E2420] tabular-nums">
                         {((simWeights[item.key as keyof typeof simWeights] / simWeightSum) * 100).toFixed(1)}%
                       </span>
                     </div>
@@ -1166,20 +1137,21 @@ export default function BenchmarkEvaluationPage() {
                 ))}
               </div>
 
-              {/* Simulator Output Preview on Pair 1 */}
-              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#45B58A]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-[#E2F0E4]/45 border border-[#245B45]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <span className="text-xs font-bold text-[#F3F4EF] flex items-center gap-2">
-                    <Sparkles className="w-3.5 h-3.5 text-[#45B58A]" />
+                  <span className="text-[13px] font-semibold text-[#0B2B1D] flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#245B45]" />
                     Simulated Output on Pair #1 (Apple MacBook Pro):
                   </span>
-                  <p className="text-[11px] text-[#A9B0AA]">
+                  <p className="text-[12px] text-[#3F4742]">
                     Sub-scores: Visual (91.2%), Textual (88.5%), Location (100%), Time (98.5%), Attributes (100%).
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="text-xs text-[#A9B0AA]">Calculated Match Score:</div>
-                  <div className="text-2xl font-black text-[#45B58A]">{simSampleScore}%</div>
+                  <div className="text-[12px] text-[#3F4742]">Calculated Match Score:</div>
+                  <div className="font-headline text-[28px] font-semibold text-[#245B45] tabular-nums">
+                    {simSampleScore}%
+                  </div>
                 </div>
               </div>
             </div>
@@ -1188,36 +1160,38 @@ export default function BenchmarkEvaluationPage() {
 
         {/* TAB 3: THRESHOLD & CONFUSION MATRIX */}
         {activeTab === "threshold" && (
-          <div className="space-y-8 animate-in fade-in duration-200">
-            <div className="bg-[#1D2622] rounded-3xl border border-[#2B3731] p-6 sm:p-8 space-y-6">
+          <div className="space-y-8">
+            <div className="bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] p-6 sm:p-8 space-y-6 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-lg font-bold text-[#F3F4EF]">Score Cutoffs &amp; False Alert Tradeoff</h3>
-                  <p className="text-xs text-[#A9B0AA]">
+                  <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
+                    Score Cutoffs &amp; False Alert Tradeoff
+                  </h3>
+                  <p className="text-[13px] text-[#3F4742]">
                     Tested across 100 real-photo pairs (10 matches, 90 non-matches) from 45% to 70%.
                   </p>
                 </div>
-                <span className="px-3 py-1 rounded-xl text-xs font-semibold bg-[#151C19] text-[#45B58A] border border-[#2B3731]">
+                <span className="px-3 py-1 rounded-full text-[12px] font-medium bg-[#E2F0E4] text-[#0B2B1D] self-start sm:self-auto">
                   Alert Cutoff: 70%
                 </span>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+                <table className="w-full text-left text-[13px] border-collapse">
                   <thead>
-                    <tr className="border-b border-[#2B3731] text-[#A9B0AA] uppercase tracking-wider text-[10px]">
+                    <tr className="border-b border-[#DDD7CB] text-[#3F4742] uppercase tracking-wider text-[11px]">
                       <th className="py-3 px-3">Threshold (&tau;)</th>
                       <th className="py-3 px-3">Precision</th>
                       <th className="py-3 px-3">Recall</th>
                       <th className="py-3 px-3">F1-Score</th>
-                      <th className="py-3 px-3">True Pos (TP)</th>
-                      <th className="py-3 px-3">False Pos (FP)</th>
-                      <th className="py-3 px-3">True Neg (TN)</th>
-                      <th className="py-3 px-3">False Neg (FN)</th>
+                      <th className="py-3 px-3">TP</th>
+                      <th className="py-3 px-3">FP</th>
+                      <th className="py-3 px-3">TN</th>
+                      <th className="py-3 px-3">FN</th>
                       <th className="py-3 px-3">Action Trigger</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#2B3731] text-[#F3F4EF]">
+                  <tbody className="divide-y divide-[#DDD7CB] text-[#1E2420]">
                     {thresholdRows.map((row, idx) => {
                       const tagMap: Record<string, string> = {
                         "0.45": "Permissive Search",
@@ -1230,21 +1204,27 @@ export default function BenchmarkEvaluationPage() {
                       const tauStr = row.threshold.toFixed(2);
                       const isHighlight = row.threshold >= 0.65;
                       return (
-                        <tr key={idx} className={row.threshold === 0.7 ? "bg-[#45B58A]/10 font-bold" : ""}>
-                          <td className="py-3.5 px-3 font-mono text-[#F3F4EF]">{tauStr}</td>
-                          <td className="py-3.5 px-3 font-mono text-[#45B58A]">{(row.precision * 100).toFixed(1)}%</td>
-                          <td className="py-3.5 px-3 font-mono">{(row.recall * 100).toFixed(1)}%</td>
-                          <td className="py-3.5 px-3 font-mono text-[#45B58A]">{row.f1_score.toFixed(3)}</td>
-                          <td className="py-3.5 px-3 font-mono">{row.tp}</td>
-                          <td className="py-3.5 px-3 font-mono text-rose-400">{row.fp}</td>
-                          <td className="py-3.5 px-3 font-mono text-[#45B58A]">{row.tn}</td>
-                          <td className="py-3.5 px-3 font-mono">{row.fn}</td>
+                        <tr key={idx} className={row.threshold === 0.7 ? "bg-[#E2F0E4]/45 font-semibold" : ""}>
+                          <td className="py-3.5 px-3 font-mono tabular-nums">{tauStr}</td>
+                          <td className="py-3.5 px-3 font-mono text-[#245B45] tabular-nums">
+                            {(row.precision * 100).toFixed(1)}%
+                          </td>
+                          <td className="py-3.5 px-3 font-mono tabular-nums">
+                            {(row.recall * 100).toFixed(1)}%
+                          </td>
+                          <td className="py-3.5 px-3 font-mono text-[#245B45] tabular-nums">
+                            {row.f1_score.toFixed(3)}
+                          </td>
+                          <td className="py-3.5 px-3 font-mono tabular-nums">{row.tp}</td>
+                          <td className="py-3.5 px-3 font-mono text-[#BA1A1A] tabular-nums">{row.fp}</td>
+                          <td className="py-3.5 px-3 font-mono text-[#245B45] tabular-nums">{row.tn}</td>
+                          <td className="py-3.5 px-3 font-mono tabular-nums">{row.fn}</td>
                           <td className="py-3.5 px-3">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold ${
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                                 isHighlight
-                                  ? "bg-[#45B58A] text-[#151C19]"
-                                  : "bg-[#151C19] text-[#A9B0AA] border border-[#2B3731]"
+                                  ? "bg-[#245B45] text-[#F5F2EB]"
+                                  : "bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB]"
                               }`}
                             >
                               {tagMap[tauStr] || "Candidate Review"}
@@ -1257,35 +1237,33 @@ export default function BenchmarkEvaluationPage() {
                 </table>
               </div>
 
-              {/* Rationale explanation box */}
-              <div className="p-4 rounded-2xl bg-[#151C19] border border-[#2B3731] text-xs text-[#A9B0AA] space-y-2">
-                <span className="font-bold text-[#F3F4EF] flex items-center gap-1.5">
-                  <ShieldAlert className="w-4 h-4 text-[#45B58A]" />
-                  Why FindIt Uses ≥ 70% for Automatic Match Notifications:
+              <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] text-[13px] text-[#3F4742] space-y-1.5">
+                <span className="font-semibold text-[#1E2420] flex items-center gap-1.5">
+                  <ShieldAlert className="w-4 h-4 text-[#245B45]" />
+                  Why FindIt Uses &ge; 70% for Automatic Match Notifications:
                 </span>
                 <p className="leading-relaxed">
-                  At τ = 0.70, Precision reaches{" "}
-                  <strong>
+                  At &tau; = 0.70, Precision reaches{" "}
+                  <strong className="text-[#1E2420]">
                     {((thresholdRows.find((r) => r.threshold === 0.7)?.precision ?? 0.9091) * 100).toFixed(1)}%
                   </strong>{" "}
                   and F1-score reaches{" "}
-                  <strong>
+                  <strong className="text-[#1E2420]">
                     {(thresholdRows.find((r) => r.threshold === 0.7)?.f1_score ?? 0.9524).toFixed(3)}
                   </strong>{" "}
-                  with zero false negatives (FN = 0), cutting false positives from 81 (at τ = 0.45) down to just 1 while dispatching genuine matches immediately.
+                  with zero false negatives (FN = 0), cutting false positives from 81 (at &tau; = 0.45) down to just 1 while dispatching genuine matches immediately.
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* TAB 4: 350-PAIR BENCHMARK DATASET EXPLORER (Task 2) */}
+        {/* TAB 4: BENCHMARK DATASET EXPLORER */}
         {activeTab === "dataset" && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Filter and Search Bar */}
-            <div className="p-4 rounded-2xl bg-[#1D2622] border border-[#2B3731] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+          <div className="space-y-6">
+            <div className="p-4 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="flex flex-wrap items-center gap-1 bg-[#151C19] p-1 rounded-xl border border-[#2B3731]">
+                <div className="flex flex-wrap items-center gap-1 bg-[#ECE8DE] p-1 rounded-lg border border-[#DDD7CB]">
                   {[
                     { id: "all", label: "All Benchmark Pairs" },
                     { id: "match", label: "Ground Truth Matches" },
@@ -1293,11 +1271,12 @@ export default function BenchmarkEvaluationPage() {
                   ].map((btn) => (
                     <button
                       key={btn.id}
+                      type="button"
                       onClick={() => setFilterType(btn.id as typeof filterType)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer shrink-0 whitespace-nowrap ${
+                      className={`px-3 py-1.5 rounded-md text-[12px] font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
                         filterType === btn.id
-                          ? "bg-[#45B58A] text-[#151C19]"
-                          : "text-[#A9B0AA] hover:text-[#F3F4EF]"
+                          ? "bg-[#245B45] text-[#F5F2EB]"
+                          : "text-[#3F4742] hover:text-[#1E2420]"
                       }`}
                     >
                       {btn.label}
@@ -1308,7 +1287,7 @@ export default function BenchmarkEvaluationPage() {
                 <select
                   value={filterCategory}
                   onChange={(e) => setFilterCategory(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-[#151C19] border border-[#2B3731] text-xs text-[#F3F4EF] focus:outline-none focus:border-[#45B58A] cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-3 py-2 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] text-[12px] text-[#1E2420] focus:outline-none focus:border-[#245B45] cursor-pointer"
                 >
                   <option value="all">All Categories ({SAMPLE_BENCHMARK_PAIRS.length} Pairs)</option>
                   <option value="electronics">Electronics</option>
@@ -1320,47 +1299,47 @@ export default function BenchmarkEvaluationPage() {
               </div>
 
               <div className="relative w-full lg:w-64 shrink-0">
-                <Search className="w-4 h-4 text-[#A9B0AA] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#3F4742] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
-                  type="text"
+                  type="search"
                   placeholder="Search benchmark title, brand..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-[#151C19] border border-[#2B3731] text-xs text-[#F3F4EF] placeholder:text-[#A9B0AA]/50 focus:outline-none focus:border-[#45B58A]"
+                  className="w-full pl-9 pr-4 py-2 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] text-[12px] text-[#1E2420] placeholder:text-[#545D57] focus:outline-none focus:border-[#245B45]"
                 />
               </div>
             </div>
 
-            {/* Pair Cards Grid */}
             <div className="space-y-4">
               {filteredPairs.map((pair) => (
                 <div
                   key={pair.pairId}
-                  className="p-5 rounded-3xl bg-[#1D2622] border border-[#2B3731] hover:border-[#45B58A]/40 transition space-y-4"
+                  className="editorial-card p-5 rounded-2xl space-y-4"
                 >
-                  {/* Pair Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2B3731] pb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD7CB] pb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs text-[#A9B0AA] font-bold">Pair #{pair.pairId}</span>
+                      <span className="font-mono text-[12px] text-[#3F4742] font-semibold">
+                        Pair #{pair.pairId}
+                      </span>
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium uppercase ${
                           pair.isGroundTruthMatch
-                            ? "bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30"
-                            : "bg-rose-950/40 text-rose-300 border border-rose-800/40"
+                            ? "bg-[#E2F0E4] text-[#0B2B1D]"
+                            : "bg-[#FCE2DF] text-[#520808]"
                         }`}
                       >
                         {pair.isGroundTruthMatch ? "Match" : "Non-Match"}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#151C19] text-[#A9B0AA] border border-[#2B3731]">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium uppercase bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB]">
                         {pair.category.replace("_", " ")}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-[#A9B0AA]">Match Score:</span>
+                      <span className="text-[12px] text-[#3F4742]">Match Score:</span>
                       <span
-                        className={`text-base font-black font-mono ${
-                          pair.scores.combined >= 80 ? "text-[#45B58A]" : "text-amber-400"
+                        className={`text-[16px] font-bold font-mono tabular-nums ${
+                          pair.scores.combined >= 80 ? "text-[#245B45]" : "text-[#996B1D]"
                         }`}
                       >
                         {pair.scores.combined}%
@@ -1368,48 +1347,48 @@ export default function BenchmarkEvaluationPage() {
                     </div>
                   </div>
 
-                  {/* Side-by-Side: Lost Item vs Found Item */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    {/* Lost Query */}
-                    <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#2B3731] space-y-1.5">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
+                    <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#996B1D]">
                           Lost Report
                         </span>
-                        <span className="text-[10px] text-[#A9B0AA] flex items-center gap-1">
+                        <span className="text-[11px] text-[#545D57] flex items-center gap-1 tabular-nums">
                           <Clock className="w-3 h-3" />
                           {pair.lost.dateTime.slice(11, 16)}
                         </span>
                       </div>
-                      <h4 className="font-bold text-sm text-[#F3F4EF]">{pair.lost.title}</h4>
-                      <p className="text-[#A9B0AA] leading-relaxed text-[11px]">{pair.lost.desc}</p>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#A9B0AA] pt-1">
-                        <MapPin className="w-3 h-3 text-[#45B58A]" />
+                      <h4 className="font-headline text-[16px] font-semibold text-[#1E2420]">
+                        {pair.lost.title}
+                      </h4>
+                      <p className="text-[#3F4742] leading-relaxed text-[12px]">{pair.lost.desc}</p>
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#3F4742] pt-1">
+                        <MapPin className="w-3 h-3 text-[#245B45]" />
                         <span>{pair.lost.zone}</span>
                       </div>
                     </div>
 
-                    {/* Found Candidate */}
-                    <div className="p-3.5 rounded-2xl bg-[#151C19] border border-[#2B3731] space-y-1.5">
+                    <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#45B58A]">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#245B45]">
                           Found Report
                         </span>
-                        <span className="text-[10px] text-[#A9B0AA] flex items-center gap-1">
+                        <span className="text-[11px] text-[#545D57] flex items-center gap-1 tabular-nums">
                           <Clock className="w-3 h-3" />
                           {pair.found.dateTime.slice(11, 16)}
                         </span>
                       </div>
-                      <h4 className="font-bold text-sm text-[#F3F4EF]">{pair.found.title}</h4>
-                      <p className="text-[#A9B0AA] leading-relaxed text-[11px]">{pair.found.desc}</p>
-                      <div className="flex items-center gap-1.5 text-[10px] text-[#A9B0AA] pt-1">
-                        <MapPin className="w-3 h-3 text-[#45B58A]" />
+                      <h4 className="font-headline text-[16px] font-semibold text-[#1E2420]">
+                        {pair.found.title}
+                      </h4>
+                      <p className="text-[#3F4742] leading-relaxed text-[12px]">{pair.found.desc}</p>
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#3F4742] pt-1">
+                        <MapPin className="w-3 h-3 text-[#245B45]" />
                         <span>{pair.found.zone}</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* 5 Sub-Score Metrics Breakdown */}
                   <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
                     {[
                       { label: "Photo", val: pair.scores.visual },
@@ -1418,22 +1397,28 @@ export default function BenchmarkEvaluationPage() {
                       { label: "Time", val: pair.scores.time },
                       { label: "Details", val: pair.scores.attribute },
                     ].map((s, idx) => (
-                      <div key={idx} className="p-2 rounded-xl bg-[#151C19] border border-[#2B3731] text-center">
-                        <div className="text-[10px] text-[#A9B0AA] truncate">{s.label}</div>
-                        <div className="font-mono font-bold text-xs text-[#F3F4EF]">
-                          {s.val !== null ? `${s.val}%` : <span className="text-amber-400">Text-only</span>}
+                      <div
+                        key={idx}
+                        className="p-2 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] text-center"
+                      >
+                        <div className="text-[11px] text-[#3F4742] truncate">{s.label}</div>
+                        <div className="font-mono font-semibold text-[12px] text-[#1E2420] tabular-nums">
+                          {s.val !== null ? (
+                            `${s.val}%`
+                          ) : (
+                            <span className="text-[#996B1D]">Text-only</span>
+                          )}
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  {/* Top Cues */}
-                  <div className="pt-2 border-t border-[#2B3731] flex flex-wrap items-center gap-2 text-[11px]">
-                    <span className="text-[#A9B0AA] font-semibold">Matched Clues:</span>
+                  <div className="pt-2 border-t border-[#DDD7CB] flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="text-[#3F4742] font-semibold">Matched Clues:</span>
                     {pair.cues.map((c, idx) => (
                       <span
                         key={idx}
-                        className="px-2 py-0.5 rounded-lg bg-[#151C19] border border-[#2B3731] text-[#F3F4EF]"
+                        className="px-2.5 py-0.5 rounded-full bg-[#F3F0EA] border border-[#DDD7CB] text-[#1E2420]"
                       >
                         {c}
                       </span>
@@ -1445,83 +1430,87 @@ export default function BenchmarkEvaluationPage() {
           </div>
         )}
 
-        {/* TAB 5: EFFICIENCY GUARDS & FALLBACKS (Task 5) */}
+        {/* TAB 5: EFFICIENCY GUARDS */}
         {activeTab === "guards" && (
-          <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Guard 1 */}
-              <div className="p-6 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center justify-center text-[#45B58A]">
+              <div className="p-6 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-3 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#E2F0E4] flex items-center justify-center text-[#245B45]">
                   <Database className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-[#F3F4EF]">Saved Image &amp; Text Vectors</h3>
-                <p className="text-xs text-[#A9B0AA] leading-relaxed">
-                  OpenCLIP (512-dim) and S-BERT (384-dim) vectors are generated once on upload and saved in MongoDB (<code className="text-[#45B58A] font-mono">imageEmbedding</code>, <code className="text-[#45B58A] font-mono">textEmbedding</code>). Searches compare stored vectors instead of re-running models every time.
+                <h3 className="font-headline text-[18px] font-semibold text-[#1E2420]">
+                  Saved Image &amp; Text Vectors
+                </h3>
+                <p className="text-[13px] text-[#3F4742] leading-relaxed">
+                  OpenCLIP (512-dim) and S-BERT (384-dim) vectors are generated once on upload and saved in MongoDB (<code className="text-[#245B45] font-mono">imageEmbedding</code>, <code className="text-[#245B45] font-mono">textEmbedding</code>). Searches compare stored vectors instead of re-running models every time.
                 </p>
-                <div className="pt-2 border-t border-[#2B3731] text-[11px] text-[#45B58A] font-semibold">
+                <div className="pt-2 border-t border-[#DDD7CB] text-[12px] text-[#245B45] font-medium">
                   Avoids repeated PyTorch inference
                 </div>
               </div>
 
-              {/* Guard 2 */}
-              <div className="p-6 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center justify-center text-[#45B58A]">
+              <div className="p-6 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-3 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#E2F0E4] flex items-center justify-center text-[#245B45]">
                   <Cpu className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-[#F3F4EF]">Matches Without Photos</h3>
-                <p className="text-xs text-[#A9B0AA] leading-relaxed">
+                <h3 className="font-headline text-[18px] font-semibold text-[#1E2420]">
+                  Matches Without Photos
+                </h3>
+                <p className="text-[13px] text-[#3F4742] leading-relaxed">
                   When a report has no photo, the missing visual weight (0.20) is dropped and the remaining text, location, time, and attribute weights scale automatically to sum to 1.00.
                 </p>
-                <div className="pt-2 border-t border-[#2B3731] text-[11px] text-[#45B58A] font-semibold">
+                <div className="pt-2 border-t border-[#DDD7CB] text-[12px] text-[#245B45] font-medium">
                   Supports text-only reports cleanly
                 </div>
               </div>
 
-              {/* Guard 3 */}
-              <div className="p-6 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#151C19] border border-[#2B3731] flex items-center justify-center text-[#45B58A]">
+              <div className="p-6 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-3 shadow-xs">
+                <div className="w-10 h-10 rounded-xl bg-[#E2F0E4] flex items-center justify-center text-[#245B45]">
                   <Layers className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-bold text-[#F3F4EF]">Batch Processing &amp; Timeouts</h3>
-                <p className="text-xs text-[#A9B0AA] leading-relaxed">
-                  FastAPI exposes <code className="text-[#45B58A] font-mono">/api/batch-embed</code> for up to 50 items per request. If the AI service times out, Express falls back to attribute and text scoring so uploads still save.
+                <h3 className="font-headline text-[18px] font-semibold text-[#1E2420]">
+                  Batch Processing &amp; Timeouts
+                </h3>
+                <p className="text-[13px] text-[#3F4742] leading-relaxed">
+                  FastAPI exposes <code className="text-[#245B45] font-mono">/api/batch-embed</code> for up to 50 items per request. If the AI service times out, Express falls back to attribute and text scoring so uploads still save.
                 </p>
-                <div className="pt-2 border-t border-[#2B3731] text-[11px] text-[#45B58A] font-semibold">
+                <div className="pt-2 border-t border-[#DDD7CB] text-[12px] text-[#245B45] font-medium">
                   Safe fallback when AI worker is busy
                 </div>
               </div>
             </div>
 
-            {/* Request Flow */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#1D2622] border border-[#2B3731] space-y-4">
-              <h3 className="text-base font-bold text-[#F3F4EF]">How Reports Move Through FindIt</h3>
-              <p className="text-xs text-[#A9B0AA] leading-relaxed">
-                Submitted items travel from the Next.js upload form &rarr; Express REST API (<code className="text-[#45B58A] font-mono">/api/items</code>) &rarr; FastAPI OpenCLIP + S-BERT service &rarr; MongoDB vector storage.
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#FAF8F4] border border-[#DDD7CB] space-y-4 shadow-xs">
+              <h3 className="font-headline text-[20px] font-semibold text-[#1E2420]">
+                How Reports Move Through FindIt
+              </h3>
+              <p className="text-[13px] text-[#3F4742] leading-relaxed">
+                Submitted items travel from the Next.js upload form &rarr; Express REST API (<code className="text-[#245B45] font-mono">/api/items</code>) &rarr; FastAPI OpenCLIP + S-BERT service &rarr; MongoDB vector storage.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 text-xs font-mono">
-                <div className="p-3 bg-[#151C19] rounded-xl border border-[#2B3731] text-center space-y-1">
-                  <div className="text-[10px] text-[#A9B0AA] uppercase">Step 1: Frontend</div>
-                  <div className="font-bold text-[#F3F4EF]">Next.js Upload UI</div>
-                  <div className="text-[10px] text-[#45B58A]">Multipart FormData</div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 text-[12px] font-mono">
+                <div className="p-3.5 bg-[#F3F0EA] rounded-xl border border-[#DDD7CB] text-center space-y-1">
+                  <div className="text-[10px] text-[#3F4742] uppercase">Step 1: Frontend</div>
+                  <div className="font-bold text-[#1E2420]">Next.js Upload UI</div>
+                  <div className="text-[11px] text-[#245B45]">Multipart FormData</div>
                 </div>
 
-                <div className="p-3 bg-[#151C19] rounded-xl border border-[#2B3731] text-center space-y-1">
-                  <div className="text-[10px] text-[#A9B0AA] uppercase">Step 2: API Gateway</div>
-                  <div className="font-bold text-[#F3F4EF]">Express.js Backend</div>
-                  <div className="text-[10px] text-[#45B58A]">Multer + Cloudinary</div>
+                <div className="p-3.5 bg-[#F3F0EA] rounded-xl border border-[#DDD7CB] text-center space-y-1">
+                  <div className="text-[10px] text-[#3F4742] uppercase">Step 2: API Gateway</div>
+                  <div className="font-bold text-[#1E2420]">Express.js Backend</div>
+                  <div className="text-[11px] text-[#245B45]">Multer + Cloudinary</div>
                 </div>
 
-                <div className="p-3 bg-[#151C19] rounded-xl border border-[#2B3731] text-center space-y-1">
-                  <div className="text-[10px] text-[#A9B0AA] uppercase">Step 3: AI Engine</div>
-                  <div className="font-bold text-[#F3F4EF]">FastAPI PyTorch</div>
-                  <div className="text-[10px] text-[#45B58A]">CLIP &amp; S-BERT Vectors</div>
+                <div className="p-3.5 bg-[#F3F0EA] rounded-xl border border-[#DDD7CB] text-center space-y-1">
+                  <div className="text-[10px] text-[#3F4742] uppercase">Step 3: AI Engine</div>
+                  <div className="font-bold text-[#1E2420]">FastAPI PyTorch</div>
+                  <div className="text-[11px] text-[#245B45]">CLIP &amp; S-BERT Vectors</div>
                 </div>
 
-                <div className="p-3 bg-[#151C19] rounded-xl border border-[#2B3731] text-center space-y-1">
-                  <div className="text-[10px] text-[#A9B0AA] uppercase">Step 4: Persistence</div>
-                  <div className="font-bold text-[#F3F4EF]">MongoDB Cluster</div>
-                  <div className="text-[10px] text-[#45B58A]">Dense Vector Cache</div>
+                <div className="p-3.5 bg-[#F3F0EA] rounded-xl border border-[#DDD7CB] text-center space-y-1">
+                  <div className="text-[10px] text-[#3F4742] uppercase">Step 4: Persistence</div>
+                  <div className="font-bold text-[#1E2420]">MongoDB Cluster</div>
+                  <div className="text-[11px] text-[#245B45]">Dense Vector Cache</div>
                 </div>
               </div>
             </div>

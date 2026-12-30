@@ -4,13 +4,12 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Compass,
   Menu,
   X,
   Search,
   LogOut,
   User as UserIcon,
-  Shield,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
@@ -45,9 +44,14 @@ export default function Navbar({
   const [searchMatchItem, setSearchMatchItem] = useState<StoredItemReport | null>(null);
   const [searchClaimItem, setSearchClaimItem] = useState<StoredItemReport | null>(null);
 
-  const { user, logout } = useAuth();
+  const { user, isLoading: authLoading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+
+  const handleSignOut = async () => {
+    setMobileMenuOpen(false);
+    await logout({ redirect: true });
+  };
 
   const handleOpenSearch = () => {
     if (onOpenSearch) {
@@ -99,279 +103,290 @@ export default function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#2B3731] bg-[#151C19]/85 backdrop-blur-xl animate-slide-down transition-all duration-300">
-      {/* Ultra-subtle specular hairline along top border with emerald shimmer */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#45B58A]/25 to-transparent pointer-events-none" />
+    <header className="sticky top-0 z-40 w-full bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#DDD7CB]">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
+        {/* Brand Logo with Compass Icon + Sylhet Badge */}
+        <div className="flex items-center gap-3 shrink-0">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245B45] rounded-lg"
+          >
+            <span className="w-9 h-9 rounded-xl bg-[#245B45] text-[#F5F2EB] flex items-center justify-center shrink-0 shadow-xs">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 21C12 21 18.5 15.2 18.5 10.2C18.5 6.5 15.6 3.5 12 3.5C8.4 3.5 5.5 6.5 5.5 10.2C5.5 15.2 12 21 12 21Z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="10" r="2.5" fill="#F5F2EB" />
+              </svg>
+            </span>
+            <span className="font-headline text-[24px] leading-[32px] font-semibold text-[#1E2420] tracking-tight">
+              Find<span className="italic text-[#245B45]">It</span>
+            </span>
+          </Link>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative flex items-center justify-between h-16 sm:h-[68px]">
-          {/* Logo / Branding + Live Status Indicator */}
-          <div className="flex items-center gap-3.5 shrink-0">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[#151C19] border border-[#2B3731] text-[#45B58A] group-hover:border-[#45B58A]/60 group-hover:scale-105 transition-all shadow-xs">
-                <Compass className="w-[18px] h-[18px]" />
-              </div>
-              <div className="flex items-center">
-                <span className="font-auth-display text-[21px] font-bold tracking-tight text-[#F3F4EF]">
-                  Find<span className="text-[#45B58A]">It</span>
-                </span>
-              </div>
-            </Link>
+          <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECE8DE] border border-[#DDD7CB] text-[12px] leading-[14px] font-medium uppercase tracking-wider text-[#3F4742]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#245B45]" aria-hidden="true" />
+            <span>Sylhet</span>
+          </span>
+        </div>
 
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-bold tracking-wider uppercase bg-[#151C19] text-[#8F9E96] border border-[#2B3731]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A] animate-pulse" />
-              <span>SYLHET</span>
-            </div>
-          </div>
+        {/* Primary Navigation Links (Desktop) */}
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-8">
+          <Link
+            href="/explore"
+            className={`font-label text-[14px] leading-[20px] font-medium py-1 transition-colors duration-150 whitespace-nowrap ${
+              pathname === "/explore"
+                ? "text-[#245B45] border-b-2 border-[#245B45]"
+                : "text-[#3F4742] hover:text-[#1E2420]"
+            }`}
+          >
+            Explore Items
+          </Link>
 
-          {/* Desktop Navigation Links — Centered at xl+ to prevent overlap with signed-in actions on 1024-1279px */}
-          <nav className="hidden md:flex xl:absolute xl:left-1/2 xl:-translate-x-1/2 items-center gap-1 lg:gap-2.5 xl:gap-6">
-            <Link
-              href="/explore"
-              className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
-                pathname === "/explore"
-                  ? "text-[#F3F4EF] bg-white/[0.08]"
-                  : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
-              }`}
-            >
-              Explore Items
-            </Link>
-
-            {user?.role !== "admin" && (
-              <button
-                onClick={() => scrollTo("how-it-works")}
-                className="interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl cursor-pointer whitespace-nowrap"
-              >
-                How It Works
-              </button>
-            )}
-
-            <Link
-              href="/map"
-              className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
-                pathname === "/map"
-                  ? "text-[#F3F4EF] bg-white/[0.08]"
-                  : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
-              }`}
-            >
-              Map
-            </Link>
-
-            {/* Citizen Protected Nav Links */}
-            {user && user.role !== "admin" && (
-              <Link
-                href="/my-claims"
-                className={`interactive-pill px-3 xl:px-4 py-2 text-[14px] xl:text-[15px] font-medium rounded-xl whitespace-nowrap ${
-                  pathname === "/my-claims"
-                    ? "text-[#F3F4EF] bg-white/[0.08]"
-                    : "text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05]"
-                }`}
-              >
-                My Claims
-              </Link>
-            )}
-
-            {user?.role === "admin" && (
-              <Link
-                href="/admin"
-                className="interactive-pill flex items-center gap-1.5 px-3 xl:px-4 py-2 text-[14px] font-semibold text-[#45B58A] bg-[#45B58A]/15 hover:bg-[#45B58A]/25 rounded-xl border border-[#45B58A]/35 whitespace-nowrap"
-              >
-                <Shield className="w-4 h-4 text-[#45B58A]" />
-                Admin Dashboard
-              </Link>
-            )}
-          </nav>
-
-          {/* Right Status Indicator & Auth Actions */}
-          <div className="hidden sm:flex items-center gap-2 lg:gap-3 xl:gap-4 shrink-0">
+          {user?.role !== "admin" && (
             <button
               type="button"
-              onClick={handleOpenSearch}
-              className="p-2.5 text-[#C4CBC5] hover:text-[#45B58A] hover:bg-[#1D2622] rounded-xl transition cursor-pointer flex items-center justify-center group"
-              title="Search items (Ctrl + K)"
-              aria-label="Search"
+              onClick={() => scrollTo("how-it-works")}
+              className="font-label text-[14px] leading-[20px] font-medium text-[#3F4742] hover:text-[#1E2420] py-1 transition-colors duration-150 cursor-pointer whitespace-nowrap"
             >
-              <Search className="w-[19px] h-[19px] group-hover:scale-110 transition-transform" />
+              How It Works
             </button>
+          )}
 
-            {user ? (
-              <div className="flex items-center gap-2">
-                {/* In-App Notification Bell */}
-                <NotificationBell />
+          <Link
+            href="/map"
+            className={`font-label text-[14px] leading-[20px] font-medium py-1 transition-colors duration-150 whitespace-nowrap ${
+              pathname === "/map"
+                ? "text-[#245B45] border-b-2 border-[#245B45]"
+                : "text-[#3F4742] hover:text-[#1E2420]"
+            }`}
+          >
+            Map
+          </Link>
 
-                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#1D2622] border border-[#2B3731] rounded-xl text-xs font-semibold text-[#F3F4EF]">
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-4 h-4 rounded-full object-cover border border-[#45B58A]/50 shrink-0"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <UserIcon className="w-3.5 h-3.5 text-[#45B58A]" />
-                  )}
-                  <span className="max-w-[115px] xl:max-w-[170px] truncate font-medium">{user.name}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] uppercase font-bold ${
-                      user.role === "admin"
-                        ? "bg-[#45B58A]/20 text-[#45B58A] border border-[#45B58A]/40"
-                        : "bg-[#28322A] text-[#45B58A] border border-[#45B58A]/30"
-                    }`}
-                  >
-                    {user.role === "admin" ? "ADMIN" : "MEMBER"}
-                  </span>
-                </div>
-                <button
-                  onClick={logout}
-                  className="p-2 text-[#A9B0AA] hover:text-rose-400 hover:bg-[#1D2622] rounded-xl transition cursor-pointer"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <button
-                  onClick={() => handleOpenAuth("login")}
-                  className="interactive-pill px-4 py-2 text-[14px] lg:text-[15px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-xl cursor-pointer whitespace-nowrap"
-                >
-                  Sign In
-                </button>
-                <button
-                  onClick={() => handleOpenAuth("register")}
-                  className="interactive-pill inline-flex items-center justify-center px-4 xl:px-5 py-2.5 text-[14px] font-semibold text-[#0B120E] bg-[#45B58A] hover:bg-[#4ed09e] rounded-xl shadow-sm hover:shadow-[0_0_18px_rgba(69,181,138,0.35)] cursor-pointer whitespace-nowrap"
-                >
-                  Create Account
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile menu button & search */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              onClick={handleOpenSearch}
-              className="p-2 rounded-xl text-[#C4CBC5] hover:text-[#45B58A] hover:bg-[#1D2622] transition cursor-pointer"
-              aria-label="Search"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-            {user && <NotificationBell />}
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-[#A9B0AA] hover:text-[#F3F4EF] hover:bg-[#252B27] transition"
-              aria-label="Toggle mobile menu"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile dropdown drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#383E39] bg-[#151C19] p-4 space-y-3 animate-slide-down">
-          <div className="pt-2 space-y-1">
+          {user && user.role !== "admin" && (
             <Link
-              href="/explore"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full px-3 py-2 text-[13px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-lg text-left transition"
+              href="/my-claims"
+              className={`font-label text-[14px] leading-[20px] font-medium py-1 transition-colors duration-150 whitespace-nowrap ${
+                pathname === "/my-claims"
+                  ? "text-[#245B45] border-b-2 border-[#245B45]"
+                  : "text-[#3F4742] hover:text-[#1E2420]"
+              }`}
             >
-              Explore Items
+              My Claims
             </Link>
+          )}
 
-            {user?.role !== "admin" && (
-              <button
-                onClick={() => scrollTo("how-it-works")}
-                className="block w-full px-3 py-2 text-[13px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-lg text-left transition"
-              >
-                How It Works
-              </button>
-            )}
-
+          {user?.role === "admin" && (
             <Link
-              href="/map"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block w-full px-3 py-2 text-[13px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-lg text-left transition"
+              href="/admin"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-label text-[14px] leading-[20px] font-medium transition-colors duration-150 whitespace-nowrap ${
+                pathname === "/admin"
+                  ? "bg-[#E2F0E4] text-[#0B2B1D]"
+                  : "bg-[#ECE8DE] text-[#245B45] hover:bg-[#E2F0E4]"
+              }`}
             >
-              Map
+              <ShieldCheck className="w-4 h-4 text-[#245B45]" aria-hidden="true" />
+              <span>Admin Dashboard</span>
             </Link>
+          )}
+        </nav>
 
-            {user && user.role !== "admin" && (
-              <Link
-                href="/my-claims"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full px-3 py-2 text-[13px] font-medium text-[#B2BEB7] hover:text-[#F3F4EF] hover:bg-white/[0.05] rounded-lg text-left transition"
-              >
-                My Claims
-              </Link>
-            )}
+        {/* Right Utilities & Auth Actions */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleOpenSearch}
+            aria-label="Open quick search"
+            title="Search items (Ctrl + K)"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full text-[#3F4742] bg-[#FAF8F4] border border-[#DDD7CB] hover:text-[#1E2420] hover:bg-[#ECE8DE] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245B45] cursor-pointer"
+          >
+            <Search className="w-4 h-4" aria-hidden="true" />
+          </button>
 
-            {user?.role === "admin" && (
-              <Link
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center gap-2 px-3 py-2 text-[13px] font-semibold text-[#45B58A] hover:bg-[#45B58A]/10 rounded-lg text-left transition"
-              >
-                <Shield className="w-4 h-4 text-[#45B58A]" />
-                Admin Dashboard
-              </Link>
-            )}
-          </div>
+          {authLoading ? (
+            <div className="hidden md:flex items-center gap-2 pl-1" aria-hidden="true">
+              <div className="w-24 h-9 rounded-lg bg-[#ECE8DE] animate-pulse" />
+            </div>
+          ) : user ? (
+            <div className="flex items-center gap-2">
+              <NotificationBell />
 
-          {user ? (
-            <div className="pt-3 border-t border-[#2B3731] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="hidden md:flex items-center gap-2 pl-2 pr-3 py-1 rounded-full bg-[#FAF8F4] border border-[#DDD7CB] h-9">
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={user.name}
-                    className="w-7 h-7 rounded-full object-cover border border-[#45B58A]/50 shrink-0"
+                    className="w-5 h-5 rounded-full object-cover border border-[#DDD7CB] shrink-0"
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-[#1D2622] border border-[#2B3731] flex items-center justify-center shrink-0">
-                    <UserIcon className="w-3.5 h-3.5 text-[#45B58A]" />
+                  <UserIcon className="w-4 h-4 text-[#245B45] shrink-0" aria-hidden="true" />
+                )}
+                <span className="font-label text-[12px] font-medium text-[#1E2420] max-w-[120px] truncate">
+                  {user.name}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-[#E2F0E4] text-[#0B2B1D] font-label text-[11px] font-medium uppercase tracking-wider">
+                  {user.role === "admin" ? "Admin" : "Student"}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                title="Sign Out"
+                aria-label="Sign Out"
+                className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full text-[#464E49] bg-[#FAF8F4] border border-[#DDD7CB] hover:text-[#BA1A1A] hover:bg-[#FCE2DF] transition-colors duration-150 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <div className="hidden md:flex items-center gap-2 pl-1">
+              <button
+                type="button"
+                onClick={() => handleOpenAuth("login")}
+                className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#FAF8F4] text-[#1E2420] border border-[#DDD7CB] font-label text-[12px] font-medium hover:bg-[#ECE8DE] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenAuth("register")}
+                className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[12px] font-medium hover:bg-[#1E2420] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+              >
+                Get Started
+              </button>
+            </div>
+          )}
+
+          {/* Mobile Menu Button */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle navigation menu"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#DDD7CB] text-[#1E2420] bg-[#FAF8F4] hover:bg-[#ECE8DE] transition-colors duration-150 cursor-pointer"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-5 h-5" aria-hidden="true" />
+            ) : (
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#DDD7CB] bg-[#FAF8F4] px-6 py-4 flex flex-col gap-2 animate-slide-down">
+          <Link
+            href="/explore"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`font-label text-[14px] font-medium py-2 transition-colors ${
+              pathname === "/explore" ? "text-[#245B45]" : "text-[#3F4742] hover:text-[#1E2420]"
+            }`}
+          >
+            Explore Items
+          </Link>
+
+          {user?.role !== "admin" && (
+            <button
+              type="button"
+              onClick={() => scrollTo("how-it-works")}
+              className="text-left font-label text-[14px] font-medium text-[#3F4742] hover:text-[#1E2420] py-2 cursor-pointer"
+            >
+              How It Works
+            </button>
+          )}
+
+          <Link
+            href="/map"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`font-label text-[14px] font-medium py-2 transition-colors ${
+              pathname === "/map" ? "text-[#245B45]" : "text-[#3F4742] hover:text-[#1E2420]"
+            }`}
+          >
+            Map
+          </Link>
+
+          {user && user.role !== "admin" && (
+            <Link
+              href="/my-claims"
+              onClick={() => setMobileMenuOpen(false)}
+              className={`font-label text-[14px] font-medium py-2 transition-colors ${
+                pathname === "/my-claims" ? "text-[#245B45]" : "text-[#3F4742] hover:text-[#1E2420]"
+              }`}
+            >
+              My Claims
+            </Link>
+          )}
+
+          {user?.role === "admin" && (
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="inline-flex items-center gap-2 font-label text-[14px] font-medium text-[#245B45] py-2"
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>Admin Dashboard</span>
+            </Link>
+          )}
+
+          {user ? (
+            <div className="pt-3 mt-1 border-t border-[#DDD7CB] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-7 h-7 rounded-full object-cover border border-[#DDD7CB] shrink-0"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-7 h-7 rounded-full bg-[#E2F0E4] text-[#245B45] flex items-center justify-center shrink-0">
+                    <UserIcon className="w-3.5 h-3.5" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#F3F4EF] truncate">{user.name}</p>
-                  <p className="text-[10px] font-semibold uppercase text-[#45B58A]">
-                    {user.role === "admin" ? "ADMIN" : "MEMBER"}
+                  <p className="text-[13px] font-semibold text-[#1E2420] truncate">{user.name}</p>
+                  <p className="text-[11px] font-medium uppercase text-[#245B45]">
+                    {user.role === "admin" ? "Admin" : "Student"}
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  logout();
-                }}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 bg-rose-950/40 hover:bg-rose-950/70 border border-rose-900/50 flex items-center gap-1.5 cursor-pointer shrink-0"
+                onClick={() => void handleSignOut()}
+                className="px-3 py-1.5 rounded-lg text-[12px] font-medium text-[#BA1A1A] bg-[#FCE2DF] border border-[#BA1A1A]/25 flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
               </button>
             </div>
           ) : (
-            <div className="pt-3 border-t border-[#2B3731] flex items-center gap-2">
+            <div className="pt-3 mt-1 border-t border-[#DDD7CB] flex items-center gap-2">
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   handleOpenAuth("login");
                 }}
-                className="flex-1 py-2 text-center text-xs font-semibold text-[#B2BEB7] bg-[#1D2622] hover:bg-[#252B27] rounded-xl border border-[#2B3731]"
+                className="flex-1 py-2 rounded-lg border border-[#DDD7CB] bg-[#FAF8F4] font-label text-[12px] font-medium text-[#1E2420] cursor-pointer"
               >
                 Sign In
               </button>
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   handleOpenAuth("register");
                 }}
-                className="flex-1 py-2 text-center text-xs font-bold text-[#151C19] bg-[#45B58A] hover:bg-[#4EC497] rounded-xl"
+                className="flex-1 py-2 rounded-lg bg-[#245B45] font-label text-[12px] font-medium text-[#F5F2EB] cursor-pointer"
               >
-                Create Account
+                Get Started
               </button>
             </div>
           )}

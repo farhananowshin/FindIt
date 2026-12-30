@@ -6,11 +6,10 @@ import dynamic from "next/dynamic";
 import {
   Search,
   MapPin,
-  Clock,
+  Calendar,
   HelpCircle,
   RefreshCw,
   AlertCircle,
-  Sparkles,
   CheckCircle2,
   Laptop,
   CreditCard,
@@ -23,9 +22,8 @@ import {
   X,
   ArrowRight,
   ShieldCheck,
-  Compass,
 } from "lucide-react";
-import { StoredItemReport, CAMPUS_LOCATIONS, formatSylhetLocation } from "../types/item";
+import { StoredItemReport, formatSylhetLocation } from "../types/item";
 import { resolveImageUrl } from "../services/api";
 import SafeItemImage from "./SafeItemImage";
 import ScrollReveal from "./ScrollReveal";
@@ -33,8 +31,8 @@ import ScrollReveal from "./ScrollReveal";
 const CampusMapView = dynamic(() => import("./CampusMapView"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[480px] bg-[#151C19] rounded-3xl flex items-center justify-center text-[#A9B0AA] text-sm animate-pulse border border-[#2B3731]">
-      Loading Sylhet &amp; Campus Interactive Map...
+    <div className="w-full h-[480px] bg-[#ECE8DE] rounded-2xl flex items-center justify-center text-[#3F4742] text-[14px] border border-[#DDD7CB]">
+      Loading Sylhet Interactive Map...
     </div>
   ),
 });
@@ -106,12 +104,10 @@ export default function RecentItemsList({
     setVisibleCount(DEFAULT_PAGE_SIZE);
   }
 
-  // Human-friendly location name resolution
   const formatLocationName = (locationIdOrName?: string) => {
     return formatSylhetLocation(locationIdOrName);
   };
 
-  // Clean date formatting without unstable new Date() render calls (Next.js 16 compliant)
   const formatReportDate = (dateTimeVal?: string | Date) => {
     if (!dateTimeVal) return "Recently";
     try {
@@ -123,31 +119,31 @@ export default function RecentItemsList({
       return d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
+        year: "numeric",
       });
     } catch {
       return "Recently";
     }
   };
 
-  // Category Icon & label helper
   const getCategoryMeta = (cat?: string) => {
     switch (cat?.toLowerCase()) {
       case "electronics":
-        return { label: "Electronics", icon: <Laptop className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Electronics", icon: <Laptop className="w-5 h-5 text-[#245B45]" /> };
       case "id_cards":
-        return { label: "ID & Docs", icon: <CreditCard className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "ID & Docs", icon: <CreditCard className="w-5 h-5 text-[#245B45]" /> };
       case "books_notes":
-        return { label: "Books & Notes", icon: <BookOpen className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Books & Notes", icon: <BookOpen className="w-5 h-5 text-[#245B45]" /> };
       case "bags_wallets":
-        return { label: "Wallets & Bags", icon: <Briefcase className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Wallets & Bags", icon: <Briefcase className="w-5 h-5 text-[#245B45]" /> };
       case "bottles_accessories":
-        return { label: "Accessories", icon: <Coffee className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Accessories", icon: <Coffee className="w-5 h-5 text-[#245B45]" /> };
       case "keys":
-        return { label: "Keys", icon: <Key className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Keys", icon: <Key className="w-5 h-5 text-[#245B45]" /> };
       case "clothing":
-        return { label: "Clothing", icon: <Shirt className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Clothing", icon: <Shirt className="w-5 h-5 text-[#245B45]" /> };
       default:
-        return { label: "Belonging", icon: <Tag className="w-5 h-5 text-[#45B58A]" /> };
+        return { label: "Belonging", icon: <Tag className="w-5 h-5 text-[#245B45]" /> };
     }
   };
 
@@ -178,7 +174,7 @@ export default function RecentItemsList({
   const hasMore = visibleCount < filteredItems.length;
 
   const CATEGORY_PILLS = [
-    { id: "all", label: "All Items" },
+    { id: "all", label: "All Categories" },
     { id: "electronics", label: "Electronics" },
     { id: "bags_wallets", label: "Wallets & Bags" },
     { id: "id_cards", label: "ID Cards" },
@@ -189,7 +185,6 @@ export default function RecentItemsList({
     { id: "other", label: "Other" },
   ];
 
-  // Only show categories that have items in the dataset or is "all" to prevent empty zero-count pill clutter
   const activeCategories = CATEGORY_PILLS.filter(
     (pill) => pill.id === "all" || items.some((it) => it.category === pill.id)
   );
@@ -198,155 +193,159 @@ export default function RecentItemsList({
   const foundCount = items.filter((i) => (i.type || i.reportType) === "found").length;
 
   return (
-    <section className="relative w-full py-6 overflow-x-clip">
-      {/* Ambient background glow */}
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 w-full max-w-[800px] h-[300px] bg-[#45B58A]/5 blur-[140px] rounded-full pointer-events-none -z-10" />
-
-      {/* ======================================================== */}
-      {/* 1. CLEAN AIRBNB / LINEAR STYLE HEADER                    */}
-      {/* ======================================================== */}
+    <section className="w-full py-4 flex flex-col gap-6">
+      {/* 1. Section Header & Status Tabs + Grid/Map Toggle */}
       <ScrollReveal>
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#252B27]">
-        {/* Left: Prominent Clean Title */}
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-3">
-            <h2 className="text-2xl sm:text-3xl font-black text-[#F3F4EF] tracking-tight">
-              Lost &amp; Found Reports
-            </h2>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1C241E] text-[#45B58A] border border-[#2E3B31] whitespace-nowrap shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A] animate-pulse" />
-              {isLive ? `Live in Sylhet · ${items.length} items` : `Sylhet Network · ${items.length} items`}
-            </span>
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <h2 className="font-display text-[28px] leading-[34px] lg:text-[40px] lg:leading-[48px] font-semibold tracking-[-0.4px] text-[#1E2420]">
+                Recent reports
+              </h2>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E2F0E4] text-[#0B2B1D] font-label text-[12px] font-medium tabular-nums">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#245B45]" aria-hidden="true" />
+                <span>{isLive ? `Live · ${items.length} reports` : `${items.length} reports`}</span>
+              </span>
+            </div>
+            <p className="font-body text-[14px] leading-[22px] text-[#3F4742]">
+              Active lost and found reports across Sylhet.
+            </p>
           </div>
-          <p className="text-xs text-[#8F9E96] font-medium tracking-wide flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#45B58A] shadow-[0_0_8px_#45B58A]" />
-            Browse active lost &amp; found listings across Sylhet
-          </p>
-        </div>
 
-        {/* Right: Unified Linear-Grade Action Toolbar */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Minimal Search Bar */}
-          <div className="relative w-full sm:w-64 group">
-            <Search className="w-4 h-4 text-[#7A857C] group-focus-within:text-[#45B58A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search reports or items..."
-              className="w-full pl-9 pr-8 py-2 rounded-xl border border-[#2B3731] bg-[#151C19]/90 text-xs text-[#F3F4EF] placeholder:text-[#6E7870] focus:outline-none focus:border-[#45B58A]/80 focus:ring-1 focus:ring-[#45B58A]/30 transition-all shadow-xs"
-            />
-            {searchQuery && (
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative w-full sm:w-56 shrink-0">
+              <Search
+                className="w-3.5 h-3.5 text-[#3F4742] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search item, brand, zone..."
+                aria-label="Search lost and found items"
+                className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-[#FAF8F4] border border-[#DDD7CB] text-[#1E2420] font-body text-[12px] placeholder:text-[#636C66] placeholder:opacity-100 focus:border-[#245B45] focus:ring-2 focus:ring-[#245B45]/15 focus:outline-none transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-[#545D57] hover:text-[#1E2420] cursor-pointer p-0.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Lost / Found Tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter by item status"
+              className="inline-flex items-center p-1 rounded-lg bg-[#ECE8DE] border border-[#DDD7CB]"
+            >
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A857C] hover:text-[#F3F4EF] cursor-pointer p-0.5"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          {/* Unified Segmented Filter: All / Lost / Found */}
-          <div className="inline-flex items-center p-1 bg-[#151C19]/90 rounded-xl border border-[#2B3731] shadow-inner">
-            <button
-              type="button"
-              onClick={() => setFilterType("all")}
-              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
-                filterType === "all"
-                  ? "bg-[#28322A] text-[#F3F4EF] shadow-sm"
-                  : "text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-[#1C231F]"
-              }`}
-            >
-              <span>All</span>
-              <span className="text-[10px] opacity-75 font-mono">({items.length})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType("lost")}
-              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
-                filterType === "lost"
-                  ? "bg-amber-950/70 text-amber-300 border border-amber-800/60 shadow-sm"
-                  : "text-[#8F9E96] hover:text-amber-300 hover:bg-[#1C231F]"
-              }`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              <span>Lost</span>
-              <span className="text-[10px] opacity-75 font-mono">({lostCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType("found")}
-              className={`interactive-pill px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
-                filterType === "found"
-                  ? "bg-[#45B58A] text-[#111714] font-bold shadow-sm shadow-[#45B58A]/20"
-                  : "text-[#8F9E96] hover:text-[#45B58A] hover:bg-[#1C231F]"
-              }`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#111714]" />
-              <span>Found</span>
-              <span className="text-[10px] opacity-90 font-mono">({foundCount})</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      </ScrollReveal>
-
-      {/* ======================================================== */}
-      {/* 2. REFINED HORIZONTAL CATEGORY BAR (No 0-item clutter)   */}
-      {/* ======================================================== */}
-      <ScrollReveal delayMs={80}>
-      <div className="mt-5 flex items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2 pb-1">
-          {activeCategories.map((pill) => {
-            const count =
-              pill.id === "all"
-                ? items.length
-                : items.filter((it) => it.category === pill.id).length;
-            const isSelected = selectedCategory === pill.id;
-
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                onClick={() => setSelectedCategory(pill.id)}
-                className={`interactive-pill px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer whitespace-nowrap flex items-center gap-2 ${
-                  isSelected
-                    ? "bg-[#45B58A] text-[#111714] font-bold shadow-md shadow-[#45B58A]/15 scale-102"
-                    : "bg-[#151C19] text-[#A9B0AA] border border-[#262F29] hover:border-[#45B58A]/40 hover:text-[#F3F4EF]"
+                role="tab"
+                aria-selected={filterType === "all"}
+                onClick={() => setFilterType("all")}
+                className={`px-3.5 py-1.5 rounded-md font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer tabular-nums ${
+                  filterType === "all"
+                    ? "bg-[#FAF8F4] text-[#1E2420] shadow-xs"
+                    : "text-[#3F4742] hover:text-[#1E2420]"
                 }`}
               >
-                <span>{pill.label}</span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    isSelected ? "bg-[#111714]/20 text-[#111714]" : "bg-[#111714] text-[#7A857C]"
+                All ({items.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filterType === "found"}
+                onClick={() => setFilterType("found")}
+                className={`px-3.5 py-1.5 rounded-md font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer tabular-nums ${
+                  filterType === "found"
+                    ? "bg-[#FAF8F4] text-[#245B45] shadow-xs"
+                    : "text-[#3F4742] hover:text-[#1E2420]"
+                }`}
+              >
+                Found ({foundCount})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={filterType === "lost"}
+                onClick={() => setFilterType("lost")}
+                className={`px-3.5 py-1.5 rounded-md font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer tabular-nums ${
+                  filterType === "lost"
+                    ? "bg-[#FAF8F4] text-[#996B1D] shadow-xs"
+                    : "text-[#3F4742] hover:text-[#1E2420]"
+                }`}
+              >
+                Lost ({lostCount})
+              </button>
+            </div>
+          </div>
+        </div>
+      </ScrollReveal>
+
+      {/* 2. Single-Line Category Pills + Showing Counter */}
+      <ScrollReveal delayMs={60}>
+        <div className="flex items-center justify-between gap-3">
+          <div
+            className="flex flex-wrap items-center gap-2 min-w-0"
+            role="group"
+            aria-label="Category filters"
+          >
+            {activeCategories.map((pill) => {
+              const count =
+                pill.id === "all"
+                  ? items.length
+                  : items.filter((it) => it.category === pill.id).length;
+              const isSelected = selectedCategory === pill.id;
+
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setSelectedCategory(pill.id)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                    isSelected
+                      ? "bg-[#245B45] text-[#F5F2EB]"
+                      : "bg-[#FAF8F4] text-[#3F4742] border border-[#DDD7CB] hover:bg-[#E3DDD0] hover:text-[#1E2420]"
                   }`}
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span>{pill.label}</span>
+                  <span
+                    className={`text-[11px] tabular-nums ${
+                      isSelected ? "text-[#E6E1D6]" : "text-[#545D57]"
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        <span className="text-xs font-medium text-[#7A857C] shrink-0 hidden md:block">
-          Showing <strong className="text-[#F3F4EF]">{Math.min(visibleCount, filteredItems.length)}</strong> of{" "}
-          <strong className="text-[#F3F4EF]">{filteredItems.length}</strong>
-        </span>
-      </div>
+          <span className="hidden lg:inline-flex shrink-0 text-[12px] text-[#545D57] font-medium tabular-nums">
+            Showing <strong className="text-[#1E2420] mx-1">{displayedItems.length}</strong> of{" "}
+            <strong className="text-[#1E2420] ml-1">{filteredItems.length}</strong>
+          </span>
+        </div>
       </ScrollReveal>
 
       {/* Backend fallback notice */}
       {error && (
-        <div className="mt-4 p-3 rounded-xl bg-[#1D2622] border border-[#2B3731] text-[#A9B0AA] text-xs flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-[#FAF8F4] border border-[#DDD7CB] text-[#3F4742] text-[13px] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-[#996B1D] shrink-0" />
             <span>Displaying local preview data. Live backend is currently unreachable.</span>
           </div>
           {onRefresh && (
             <button
+              type="button"
               onClick={onRefresh}
-              className="px-2.5 py-1 bg-[#28322A] hover:bg-[#344137] text-[#F3F4EF] rounded-lg font-medium text-xs transition"
+              className="px-3 py-1 bg-[#ECE8DE] hover:bg-[#DDD7CB] text-[#1E2420] border border-[#DDD7CB] rounded-lg font-medium text-[12px] transition cursor-pointer"
             >
               Retry
             </button>
@@ -354,11 +353,9 @@ export default function RecentItemsList({
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* 3. CONTENT AREA: MAP OR MINIMALIST AIRBNB-STYLE CARDS    */}
-      {/* ======================================================== */}
+      {/* 3. Content Area: Map or Editorial Grid */}
       {viewMode === "map" ? (
-        <div className="mt-6">
+        <div>
           <CampusMapView
             items={filteredItems}
             onFindMatches={onFindMatches}
@@ -366,16 +363,17 @@ export default function RecentItemsList({
           />
         </div>
       ) : filteredItems.length === 0 ? (
-        /* Clean Empty State */
-        <div className="mt-8 p-12 text-center rounded-3xl border border-[#252B27] bg-[#151C19]">
-          <div className="w-12 h-12 rounded-2xl bg-[#111714] border border-[#252B27] flex items-center justify-center mx-auto mb-3">
-            <HelpCircle className="w-6 h-6 text-[#45B58A]" />
+        <div className="p-12 text-center rounded-2xl border border-[#DDD7CB] bg-[#FAF8F4] shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-[#ECE8DE] border border-[#DDD7CB] flex items-center justify-center mx-auto mb-3 text-[#245B45]">
+            <HelpCircle className="w-6 h-6" />
           </div>
-          <h4 className="text-base font-bold text-[#F3F4EF]">No matching reports found</h4>
-          <p className="text-xs text-[#8F9E96] mt-1 max-w-sm mx-auto">
-            Try adjusting your search query, selecting another category, or reset filters.
+          <h4 className="font-headline text-[20px] font-semibold text-[#1E2420]">
+            No matching reports found
+          </h4>
+          <p className="font-body text-[14px] text-[#3F4742] mt-1 max-w-sm mx-auto">
+            Try adjusting your search query, selecting another category, or resetting filters.
           </p>
-          <div className="mt-4">
+          <div className="mt-5">
             <button
               type="button"
               onClick={() => {
@@ -383,19 +381,16 @@ export default function RecentItemsList({
                 setSelectedCategory("all");
                 setFilterType("all");
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#252B27] hover:bg-[#28322A] text-[#F3F4EF] font-semibold text-xs border border-[#2B3731] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#ECE8DE] hover:bg-[#DDD7CB] text-[#1E2420] font-label text-[13px] font-medium border border-[#DDD7CB] transition cursor-pointer"
             >
-              <RefreshCw className="w-3.5 h-3.5 text-[#45B58A]" />
-              Reset All Filters
+              <RefreshCw className="w-3.5 h-3.5 text-[#245B45]" />
+              <span>Reset All Filters</span>
             </button>
           </div>
         </div>
       ) : (
-        /* ======================================================== */
-        /* 4. MINIMALIST AIRBNB-STYLE CARD GRID                     */
-        /* ======================================================== */
         <div className="space-y-8">
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             {displayedItems.map((item, index) => {
               const isLost = (item.type || item.reportType) === "lost";
               const rawUrl =
@@ -411,17 +406,19 @@ export default function RecentItemsList({
               const categoryMeta = getCategoryMeta(item.category);
               const displayId = item._id || item.id;
 
-              // Clean brand and color formatting to prevent 'None • Blue'
               const rawBrand = item.brand?.trim() || "";
               const hasValidBrand = rawBrand && !/^none$/i.test(rawBrand);
               const rawColor = item.primaryColor?.trim() || "";
               const hasValidColor = rawColor && !/^none$/i.test(rawColor);
-              const itemSubtitle = [
+              const metaLine = [
+                categoryMeta.label,
                 hasValidBrand ? rawBrand : null,
                 hasValidColor ? rawColor : null,
-              ].filter(Boolean).join(" · ") || categoryMeta.label;
+              ]
+                .filter(Boolean)
+                .join(" · ");
 
-              const handleCardClick = () => {
+              const handlePrimaryAction = () => {
                 if (isLost && onFindMatches) {
                   onFindMatches(item);
                 } else if (!isLost && item.status !== "claimed" && onClaimItem) {
@@ -430,134 +427,135 @@ export default function RecentItemsList({
               };
 
               return (
-                <div
+                <article
                   key={displayId}
-                  onClick={handleCardClick}
-                  style={{ animationDelay: `${(index % 6) * 60}ms` }}
-                  className="animate-linear-up group rounded-3xl border border-[#242D26] bg-[#151C19] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_8px_24px_rgba(0,0,0,0.45)] hover:border-[#45B58A]/60 hover:-translate-y-1.5 hover:shadow-[inset_0_1px_0_rgba(69,181,138,0.4),0_20px_48px_-12px_rgba(0,0,0,0.85),0_0_24px_rgba(69,181,138,0.14)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] overflow-hidden flex flex-col justify-between cursor-pointer"
+                  onClick={handlePrimaryAction}
+                  style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
+                  className="editorial-card animate-card-in group h-full rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer"
                 >
-                  {/* Visual Top Preview */}
                   <div>
-                    <div className="relative h-52 bg-[#111714] overflow-hidden flex items-center justify-center">
+                    <div className="relative aspect-[16/10] w-full bg-[#ECE8DE] overflow-hidden">
                       <SafeItemImage
                         src={imageUrl}
                         alt={item.title}
                         eager={index < 6}
                         containerClassName="w-full h-full"
-                        className="w-full h-full object-cover group-hover:scale-106 transition-all duration-700 ease-out"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                         fallback={
-                          <div className="w-full h-full relative flex flex-col items-center justify-center gap-2.5 bg-gradient-to-br from-[#1B221E] via-[#151C19] to-[#0F1210] overflow-hidden">
-                            <div className="absolute inset-0 bg-[radial-gradient(#45B58A_1px,transparent_1px)] [background-size:16px_16px] opacity-10" />
-                            <div className="relative p-3.5 rounded-2xl bg-[#1C2520] border border-[#2B372E] text-[#45B58A] shadow-inner group-hover:scale-110 transition-transform duration-300">
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-[#ECE8DE]">
+                            <div className="p-3 rounded-xl bg-[#FAF8F4] border border-[#DDD7CB] shadow-xs">
                               {categoryMeta.icon}
                             </div>
-                            <span className="relative text-[10px] font-semibold text-[#7E8880] uppercase tracking-wider">
+                            <span className="text-[11px] font-medium text-[#545D57] uppercase tracking-wider">
                               Verified Report
                             </span>
                           </div>
                         }
                       />
 
-                      {/* Subtle Bottom Vignette Gradient for smooth visual flow into card body */}
-                      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#151C19] via-[#151C19]/40 to-transparent pointer-events-none" />
-
-                      {/* Floating Glass Status Pill (Clean & Minimalist - Category box removed) */}
-                      <div className="absolute top-3.5 left-3.5 z-10">
+                      {/* Status Badge */}
+                      <span
+                        role="status"
+                        className={`absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-[12px] leading-[14px] font-medium shadow-sm ${
+                          isLost
+                            ? "bg-[#F9EBD2] text-[#3B2804]"
+                            : "bg-[#E2F0E4] text-[#0B2B1D]"
+                        }`}
+                      >
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold backdrop-blur-xl shadow-lg transition-transform duration-300 group-hover:scale-105 ${
-                            isLost
-                              ? "bg-black/65 text-amber-300 border border-amber-500/35"
-                              : "bg-black/65 text-[#45B58A] border border-[#45B58A]/45"
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isLost ? "bg-[#B89B63]" : "bg-[#245B45]"
                           }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isLost
-                                ? "bg-amber-400 animate-pulse"
-                                : "bg-[#45B58A] shadow-[0_0_8px_#45B58A]"
-                            }`}
-                          />
-                          <span className="capitalize">{isLost ? "Lost" : "Found"}</span>
+                          aria-hidden="true"
+                        />
+                        <span>{isLost ? "Lost" : "Found"}</span>
+                      </span>
+                    </div>
+
+                    <div className="p-4 flex flex-col gap-1.5">
+                      <header className="flex flex-col gap-1">
+                        <span className="font-label text-[11px] leading-[14px] font-medium text-[#245B45] uppercase tracking-wider truncate">
+                          {metaLine}
                         </span>
-                      </div>
-                    </div>
+                        <h3 className="font-headline text-[17px] leading-[23px] font-semibold text-[#1E2420] capitalize line-clamp-1 group-hover:text-[#245B45] transition-colors">
+                          {item.title}
+                        </h3>
+                      </header>
 
-                    {/* Card Body (Clean, High Contrast, Spaced) */}
-                    <div className="p-5 space-y-1.5">
-                      <h4 className="text-base font-bold text-[#F3F4EF] line-clamp-1 group-hover:text-[#45B58A] transition-colors duration-200">
-                        {item.title}
-                      </h4>
-                      <p className="text-xs text-[#8A958D] line-clamp-1 font-medium tracking-wide">
-                        {itemSubtitle}
-                      </p>
+                      <div className="flex items-center justify-between gap-2 text-[#3F4742] pt-0.5">
+                        <div className="flex items-center gap-1.5 font-body text-[12px] leading-[17px] min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-[#245B45] shrink-0" aria-hidden="true" />
+                          <span className="truncate">{zoneName}</span>
+                        </div>
+                        <div className="flex items-center gap-1 font-body text-[11px] leading-[17px] tabular-nums text-[#545D57] shrink-0">
+                          <Calendar className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>{dateLabel}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Card Bottom Meta & Interactive Action Bar */}
-                  <div className="px-5 pb-5 pt-0">
-                    <div className="pt-3 border-t border-[#252B27] flex items-center justify-between text-xs text-[#8A958D]">
-                      {/* Location & Relative Time */}
-                      <div className="flex items-center gap-1.5 min-w-0 pr-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#45B58A] shrink-0" />
-                        <span className="truncate font-medium text-[#C4CBC5]">{zoneName}</span>
+                  <footer className="px-4 pb-4 pt-2.5 border-t border-[#DDD7CB] flex items-center justify-between gap-2">
+                    {isLost ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onFindMatches?.(item);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAF8F4] text-[#245B45] border border-[#245B45]/50 hover:bg-[#E2F0E4]/60 hover:border-[#245B45] font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer"
+                      >
+                        <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>View Matches</span>
+                      </button>
+                    ) : item.status === "claimed" ? (
+                      <div className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB] font-label text-[12px] font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#245B45]" aria-hidden="true" />
+                        <span>Claimed &amp; Resolved</span>
                       </div>
-                      <div className="flex items-center gap-1 text-[11px] text-[#7A857C] shrink-0 font-medium">
-                        <Clock className="w-3 h-3 text-[#7A857C]" />
-                        <span>{dateLabel}</span>
-                      </div>
-                    </div>
-
-                    {/* Action Bar (Tactile Linear Button with Hover Shift) */}
-                    <div className="mt-3.5">
-                      {isLost ? (
-                        <div className="w-full py-2.5 px-3 rounded-xl bg-[#1D2520] group-hover:bg-[#45B58A] text-[#C4CBC5] group-hover:text-[#111714] border border-[#2B3731] group-hover:border-[#45B58A] text-xs font-semibold flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/20">
-                          <Sparkles className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111714] transition-colors" />
-                          <span>View AI Matches</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
-                        </div>
-                      ) : item.status === "claimed" ? (
-                        <div className="w-full py-2.5 px-3 rounded-xl bg-[#151C19] text-[#7A857C] text-xs font-medium flex items-center justify-center gap-2 border border-[#222823]">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#45B58A]" />
-                          <span>Claimed &amp; Resolved</span>
-                        </div>
-                      ) : (
-                        <div className="w-full py-2.5 px-3 rounded-xl bg-[#45B58A]/10 group-hover:bg-[#45B58A] text-[#45B58A] group-hover:text-[#111714] border border-[#45B58A]/30 group-hover:border-[#45B58A] text-xs font-bold flex items-center justify-center gap-2 transition-all duration-300 shadow-xs group-hover:shadow-md group-hover:shadow-[#45B58A]/25">
-                          <ShieldCheck className="w-3.5 h-3.5 text-[#45B58A] group-hover:text-[#111714] transition-colors" />
-                          <span>Claim Item</span>
-                          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform duration-300" />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onClaimItem?.(item);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[12px] font-medium hover:bg-[#1E2420] transition-colors duration-150 cursor-pointer"
+                      >
+                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Claim Item</span>
+                      </button>
+                    )}
+                  </footer>
+                </article>
               );
             })}
           </div>
 
           {/* Pagination Controls */}
           {filteredItems.length > DEFAULT_PAGE_SIZE && (
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#252B27]">
-              <div className="text-xs text-[#8F9E96] font-medium">
-                Showing <strong className="text-[#F3F4EF]">{displayedItems.length}</strong> of{" "}
-                <strong className="text-[#F3F4EF]">{filteredItems.length}</strong> reports
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-[#DDD7CB]">
+              <div className="text-[13px] text-[#3F4742] font-medium tabular-nums">
+                Showing <strong className="text-[#1E2420]">{displayedItems.length}</strong> of{" "}
+                <strong className="text-[#1E2420]">{filteredItems.length}</strong> reports
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <Link
                   href="/explore"
-                  className="px-4 py-2 rounded-xl bg-[#151C19] hover:bg-[#1E2520] text-[#F3F4EF] border border-[#2B3731] font-semibold text-xs transition active:scale-95 flex items-center gap-1.5 shadow-xs"
+                  className="px-4 py-2 rounded-lg bg-[#FAF8F4] hover:bg-[#ECE8DE] text-[#1E2420] border border-[#DDD7CB] font-label text-[13px] font-medium transition inline-flex items-center gap-1.5"
                 >
                   <span>Full Explorer</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#45B58A]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#245B45]" />
                 </Link>
 
                 {hasMore && (
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => Math.min(prev + 6, filteredItems.length))}
-                    className="px-5 py-2 rounded-xl bg-[#45B58A] hover:bg-[#3CA37C] text-[#111714] font-bold text-xs shadow-md shadow-[#45B58A]/15 transition active:scale-95 flex items-center gap-2 cursor-pointer"
+                    className="px-5 py-2 rounded-lg bg-[#245B45] hover:bg-[#1E2420] text-[#F5F2EB] font-label text-[13px] font-medium transition cursor-pointer"
                   >
-                    <span>Load More</span>
+                    Load More
                   </button>
                 )}
 
@@ -568,7 +566,7 @@ export default function RecentItemsList({
                       setVisibleCount(DEFAULT_PAGE_SIZE);
                       document.getElementById("recent-items")?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="px-3.5 py-2 rounded-xl border border-[#2B3731] bg-[#151C19] hover:bg-[#1E2520] text-[#8F9E96] hover:text-[#F3F4EF] font-semibold text-xs transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-lg border border-[#DDD7CB] bg-[#FAF8F4] hover:bg-[#ECE8DE] text-[#3F4742] hover:text-[#1E2420] font-label text-[13px] font-medium transition cursor-pointer"
                   >
                     Show Less
                   </button>

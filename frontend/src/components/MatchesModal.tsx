@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
   X,
-  Sparkles,
+  Search,
   AlertCircle,
   RefreshCw,
   Info,
@@ -83,13 +83,11 @@ export default function MatchesModal({
     if (!raw) return "";
     let cleaned = raw.trim();
 
-    // Replace raw zone IDs like syl_upashahar with clean location names
     for (const loc of CAMPUS_LOCATIONS) {
       const shortName = loc.name.split(" (")[0];
       cleaned = cleaned.replace(new RegExp(`\\b${loc.id}\\b`, "gi"), shortName);
     }
 
-    // Strip redundant score prefix and repeated inline percentages
     cleaned = cleaned
       .replace(/^Match score\s+[\d.]+%\s+based on:\s*/i, "")
       .replace(/\s*\(\d+%\)/g, "");
@@ -99,9 +97,9 @@ export default function MatchesModal({
   };
 
   const getScoreBadge = (score: number) => {
-    if (score >= 70) return "text-[#45B58A] bg-[#45B58A]/12 border-[#45B58A]/35";
-    if (score >= 45) return "text-amber-300 bg-amber-500/10 border-amber-500/30";
-    return "text-[#9BA6A0] bg-[#1D2622] border-[#2B3731]";
+    if (score >= 70) return "bg-[#E2F0E4] text-[#0B2B1D] border-[#245B45]/25";
+    if (score >= 45) return "bg-[#F9EBD2] text-[#3B2804] border-[#B89B63]/40";
+    return "bg-[#ECE8DE] text-[#3F4742] border-[#DDD7CB]";
   };
 
   const getFactorBars = (match: MatchCandidate) => {
@@ -147,27 +145,27 @@ export default function MatchesModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm modal-backdrop-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/40 backdrop-blur-xs modal-backdrop-in"
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Matching Items"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-2xl bg-[#1D2622] rounded-2xl shadow-2xl border border-[#2B3731] overflow-hidden flex flex-col max-h-[88vh] modal-panel-in"
+        className="relative w-full max-w-2xl bg-[#FAF8F4] rounded-2xl shadow-xl border border-[#DDD7CB] overflow-hidden flex flex-col max-h-[88vh] modal-panel-in"
       >
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B3731] bg-[#151C19]">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDD7CB]">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="p-2 bg-[#45B58A]/12 text-[#45B58A] border border-[#45B58A]/25 rounded-xl shrink-0">
-              <Sparkles className="w-4 h-4 text-[#45B58A]" />
+            <div className="w-9 h-9 bg-[#E2F0E4] text-[#245B45] rounded-full flex items-center justify-center shrink-0">
+              <Search className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-auth-display text-lg font-bold text-[#F3F4EF] tracking-tight">
-                Matching Items
+              <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
+                Possible Matches
               </h3>
-              <p className="text-[13px] text-[#8F9E96] truncate">
-                For <span className="text-[#C4CBC5] font-medium">{lostItem.title}</span>
+              <p className="text-[13px] text-[#3F4742] truncate">
+                For <span className="text-[#1E2420] font-medium">{lostItem.title}</span>
               </p>
             </div>
           </div>
@@ -175,62 +173,57 @@ export default function MatchesModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-2 rounded-lg text-[#8F9E96] hover:text-[#F3F4EF] hover:bg-white/[0.06] transition cursor-pointer shrink-0"
+            className="w-8 h-8 rounded-full border border-[#DDD7CB] text-[#3F4742] hover:text-[#1E2420] hover:bg-[#ECE8DE] flex items-center justify-center transition cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-4 flex-1 bg-[#1D2622]">
-          {/* Loading */}
+        {/* Body */}
+        <div className="p-6 overflow-y-auto space-y-4 flex-1 bg-[#F3F0EA]">
           {loading && (
             <div className="py-14 text-center space-y-3">
-              <RefreshCw className="w-7 h-7 text-[#45B58A] animate-spin mx-auto" />
+              <RefreshCw className="w-7 h-7 text-[#245B45] animate-spin mx-auto" />
               <div>
-                <h4 className="text-sm font-semibold text-[#F3F4EF]">
-                  Finding matches...
-                </h4>
-                <p className="text-xs text-[#8F9E96] mt-1">
-                  Comparing photos, descriptions, and locations.
+                <h4 className="text-[15px] font-semibold text-[#1E2420]">Finding matches...</h4>
+                <p className="text-[13px] text-[#3F4742] mt-1">
+                  Comparing photos, descriptions, and Sylhet locations.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Error */}
           {error && !loading && (
-            <div className="p-5 rounded-xl bg-[#151C19] border border-[#2B3731] text-[13px] space-y-3">
+            <div className="p-5 rounded-xl bg-[#FAF8F4] border border-[#DDD7CB] text-[13px] space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2 font-semibold text-[#F3F4EF]">
-                  <AlertCircle className="w-4 h-4 text-[#45B58A] shrink-0" />
+                <div className="flex items-center gap-2 font-semibold text-[#1E2420]">
+                  <AlertCircle className="w-4 h-4 text-[#BA1A1A] shrink-0" />
                   <span>Could not load matches right now</span>
                 </div>
                 <button
                   type="button"
                   onClick={loadMatches}
-                  className="px-3 py-1.5 rounded-lg bg-[#45B58A] hover:bg-[#3CA37C] text-[#0B120E] font-semibold text-xs transition cursor-pointer flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-lg bg-[#245B45] hover:bg-[#1E2420] text-[#F5F2EB] font-medium text-[12px] transition cursor-pointer flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>Retry</span>
                 </button>
               </div>
-              <p className="text-xs text-[#8F9E96]">
+              <p className="text-[12px] text-[#3F4742]">
                 You can still browse all found items directly in the catalog.
               </p>
             </div>
           )}
 
-          {/* No matches at all OR no likely matches */}
           {!loading && !error && matchData && visibleMatches.length === 0 && (
-            <div className="py-10 text-center rounded-xl p-6 bg-[#151C19] border border-[#2B3731] space-y-2.5">
-              <Info className="w-7 h-7 text-[#7A857C] mx-auto" />
-              <h4 className="text-sm font-semibold text-[#F3F4EF]">
+            <div className="py-10 text-center rounded-xl p-6 bg-[#FAF8F4] border border-[#DDD7CB] space-y-2.5">
+              <Info className="w-7 h-7 text-[#545D57] mx-auto" />
+              <h4 className="font-headline text-[18px] font-semibold text-[#1E2420]">
                 {allMatches.length === 0
                   ? "No matching items found yet"
                   : "No strong matches found yet"}
               </h4>
-              <p className="text-xs text-[#8F9E96] max-w-xs mx-auto leading-relaxed">
+              <p className="text-[13px] text-[#3F4742] max-w-xs mx-auto leading-relaxed">
                 {allMatches.length === 0
                   ? "Check back later as new found items are reported."
                   : "None of the current found reports closely match this item."}
@@ -239,7 +232,7 @@ export default function MatchesModal({
                 <button
                   type="button"
                   onClick={() => setShowLowMatches(true)}
-                  className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#1D2622] hover:bg-[#252B27] border border-[#2B3731] text-xs font-medium text-[#C4CBC5] transition cursor-pointer"
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F3F0EA] hover:bg-[#ECE8DE] border border-[#DDD7CB] text-[12px] font-medium text-[#1E2420] transition cursor-pointer"
                 >
                   Show {lowMatches.length} low-similarity{" "}
                   {lowMatches.length === 1 ? "item" : "items"}
@@ -248,14 +241,13 @@ export default function MatchesModal({
             </div>
           )}
 
-          {/* Clean Match Cards */}
           {!loading && !error && visibleMatches.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-[#8F9E96]">
+              <div className="flex items-center justify-between text-[12px] text-[#3F4742]">
                 <span>
                   {likelyMatches.length > 0 ? (
                     <>
-                      <strong className="text-[#F3F4EF]">{likelyMatches.length}</strong>{" "}
+                      <strong className="text-[#1E2420]">{likelyMatches.length}</strong>{" "}
                       {likelyMatches.length === 1 ? "likely match" : "likely matches"} found
                     </>
                   ) : (
@@ -264,7 +256,7 @@ export default function MatchesModal({
                 </span>
               </div>
 
-              {visibleMatches.map((match: MatchCandidate, idx: number) => {
+              {visibleMatches.map((match: MatchCandidate) => {
                 const rawUrl =
                   match.imageUrls && match.imageUrls.length > 0 ? match.imageUrls[0] : null;
                 const imageUrl = resolveImageUrl(rawUrl);
@@ -285,13 +277,11 @@ export default function MatchesModal({
                 return (
                   <div
                     key={match.itemId}
-                    style={{ animationDelay: `${Math.min(idx, 6) * 60}ms` }}
-                    className="p-4 rounded-xl border border-[#2B3731] bg-[#151C19] hover:border-[#45B58A]/45 transition-all duration-300 space-y-3 animate-linear-up"
+                    className="p-4 rounded-xl border border-[#DDD7CB] bg-[#FAF8F4] shadow-xs space-y-3"
                   >
                     <div className="flex items-start gap-3.5">
-                      {/* Thumbnail */}
                       {imageUrl && (
-                        <div className="w-20 h-20 rounded-xl overflow-hidden bg-[#1D2622] border border-[#2B3731] shrink-0">
+                        <div className="w-20 h-20 rounded-lg overflow-hidden bg-[#ECE8DE] border border-[#DDD7CB] shrink-0">
                           <SafeItemImage
                             src={imageUrl}
                             alt={match.title}
@@ -301,32 +291,31 @@ export default function MatchesModal({
                         </div>
                       )}
 
-                      {/* Content */}
                       <div className="flex-1 min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <h4 className="text-[15px] font-semibold text-[#F3F4EF] leading-snug">
+                            <h4 className="font-headline text-[17px] font-semibold text-[#1E2420] leading-snug">
                               {match.title}
                             </h4>
-                            <p className="text-xs text-[#8F9E96] mt-0.5 capitalize truncate">
+                            <p className="text-[12px] text-[#3F4742] mt-0.5 capitalize truncate">
                               {metaParts.join(" · ")}
                             </p>
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
                             <span
-                              className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${getScoreBadge(
+                              className={`px-2.5 py-1 rounded-full text-[12px] font-medium border tabular-nums ${getScoreBadge(
                                 scorePercent
                               )}`}
                             >
-                              {scorePercent}% match
+                              {scorePercent}% Match
                             </span>
 
                             {onClaimCandidate && (
                               <button
                                 type="button"
                                 onClick={() => onClaimCandidate(match)}
-                                className="px-3 py-1 rounded-lg bg-[#45B58A] hover:bg-[#4EC497] text-[#0B120E] font-semibold text-xs transition cursor-pointer"
+                                className="px-3.5 py-1.5 rounded-lg bg-[#245B45] hover:bg-[#1E2420] text-[#F5F2EB] font-medium text-[12px] transition cursor-pointer"
                               >
                                 Claim
                               </button>
@@ -335,7 +324,7 @@ export default function MatchesModal({
                         </div>
 
                         {cleanExplanation && (
-                          <p className="text-[13px] text-[#B2BEB7] leading-relaxed">
+                          <p className="text-[13px] text-[#3F4742] leading-relaxed">
                             {cleanExplanation}
                           </p>
                         )}
@@ -345,7 +334,7 @@ export default function MatchesModal({
                             <button
                               type="button"
                               onClick={() => toggleBreakdown(match.itemId)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-[#8F9E96] hover:text-[#45B58A] transition cursor-pointer"
+                              className="inline-flex items-center gap-1 text-[12px] font-medium text-[#245B45] hover:text-[#1E2420] transition cursor-pointer"
                             >
                               <span>{isExpanded ? "Hide score details" : "Score details"}</span>
                               {isExpanded ? (
@@ -359,18 +348,19 @@ export default function MatchesModal({
                       </div>
                     </div>
 
-                    {/* Collapsible Score Breakdown */}
                     {isExpanded && bars.length > 0 && (
-                      <div className="pt-3 border-t border-[#222E25] grid grid-cols-2 sm:grid-cols-5 gap-3">
+                      <div className="pt-3 border-t border-[#DDD7CB] grid grid-cols-2 sm:grid-cols-5 gap-3">
                         {bars.map((bar) => (
                           <div key={bar.key} className="space-y-1">
                             <div className="flex items-center justify-between text-[11px]">
-                              <span className="text-[#9BA6A0]">{bar.label}</span>
-                              <span className="font-semibold text-[#F3F4EF]">{bar.pct}%</span>
+                              <span className="text-[#3F4742]">{bar.label}</span>
+                              <span className="font-semibold text-[#1E2420] tabular-nums">
+                                {bar.pct}%
+                              </span>
                             </div>
-                            <div className="h-1.5 w-full rounded-full bg-[#1F2922] overflow-hidden">
+                            <div className="h-1.5 w-full rounded-full bg-[#DDD7CB] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-[#45B58A] transition-all duration-300"
+                                className="h-full rounded-full bg-[#245B45] transition-all duration-300"
                                 style={{ width: `${bar.pct}%` }}
                               />
                             </div>
@@ -382,13 +372,12 @@ export default function MatchesModal({
                 );
               })}
 
-              {/* Toggle for low-similarity items */}
               {lowMatches.length > 0 && likelyMatches.length > 0 && (
                 <div className="pt-1 text-center">
                   <button
                     type="button"
                     onClick={() => setShowLowMatches((prev) => !prev)}
-                    className="text-xs font-medium text-[#8F9E96] hover:text-[#F3F4EF] transition cursor-pointer"
+                    className="text-[12px] font-medium text-[#3F4742] hover:text-[#1E2420] transition cursor-pointer"
                   >
                     {showLowMatches
                       ? "Hide low-similarity items"
@@ -402,12 +391,12 @@ export default function MatchesModal({
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-[#2B3731] bg-[#151C19] flex justify-end">
+        {/* Footer */}
+        <div className="px-6 py-3.5 border-t border-[#DDD7CB] bg-[#FAF8F4] flex justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 text-xs font-semibold text-[#F3F4EF] bg-[#1D2622] border border-[#2B3731] rounded-lg hover:bg-[#252B27] transition cursor-pointer"
+            className="px-4 py-2 text-[13px] font-medium text-[#1E2420] bg-[#F3F0EA] border border-[#DDD7CB] rounded-lg hover:bg-[#ECE8DE] transition cursor-pointer"
           >
             Close
           </button>

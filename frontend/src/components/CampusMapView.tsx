@@ -2,7 +2,12 @@
 
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Map as LeafletMap, LayerGroup as LeafletLayerGroup, PopupEvent } from "leaflet";
-import { StoredItemReport, CAMPUS_LOCATIONS, resolveCampusLocation, formatItemCategory } from "../types/item";
+import {
+  StoredItemReport,
+  CAMPUS_LOCATIONS,
+  resolveCampusLocation,
+  formatItemCategory,
+} from "../types/item";
 import { resolveImageUrl } from "../services/api";
 import { attachStreetMapLayer } from "../lib/streetMapLayer";
 import { MapPin, Layers, Info } from "lucide-react";
@@ -40,7 +45,6 @@ export default function CampusMapView({
   const [mapReady, setMapReady] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
-  // 1. Initialize Leaflet map ONCE on mount
   useEffect(() => {
     if (!mounted || !mapContainerRef.current) return;
 
@@ -59,8 +63,8 @@ export default function CampusMapView({
           mapInstanceRef.current.stop();
           mapInstanceRef.current.closePopup();
           mapInstanceRef.current.remove();
-        } catch (e) {
-          // ignore cleanup errors
+        } catch {
+          // ignore
         }
         mapInstanceRef.current = null;
       }
@@ -85,8 +89,8 @@ export default function CampusMapView({
         if (!loc.lat || !loc.lng || loc.id === "other") return;
 
         const hubCircle = L.circle([loc.lat, loc.lng], {
-          color: "#45B58A",
-          fillColor: "#45B58A",
+          color: "#245B45",
+          fillColor: "#245B45",
           fillOpacity: 0.08,
           radius: 120,
           weight: 1.5,
@@ -96,7 +100,7 @@ export default function CampusMapView({
         hubCircle.bindTooltip(
           `<div style="font-family: inherit; font-size: 11px;">
              <b>${loc.name.split(" (")[0]}</b><br/>
-             <span style="font-size: 10px; color: #45B58A;">${loc.zone}</span>
+             <span style="font-size: 10px; color: #245B45;">${loc.zone}</span>
            </div>`,
           { permanent: false, direction: "top", className: "custom-leaflet-tooltip" }
         );
@@ -105,7 +109,7 @@ export default function CampusMapView({
           setSelectedBuilding(loc.id);
           try {
             map.flyTo([loc.lat!, loc.lng!], 15, { duration: 0.8 });
-          } catch (e) {
+          } catch {
             // ignore
           }
         });
@@ -148,7 +152,7 @@ export default function CampusMapView({
           mapInstanceRef.current.stop();
           mapInstanceRef.current.closePopup();
           mapInstanceRef.current.remove();
-        } catch (e) {
+        } catch {
           // ignore
         }
         mapInstanceRef.current = null;
@@ -158,7 +162,6 @@ export default function CampusMapView({
     };
   }, [mounted]);
 
-  // 2. Update markers cleanly without destroying the map
   useEffect(() => {
     if (!mapReady || !mapInstanceRef.current || !markersLayerRef.current || !leafletRef.current) return;
 
@@ -168,7 +171,7 @@ export default function CampusMapView({
 
     try {
       markersLayer.clearLayers();
-    } catch (e) {
+    } catch {
       // ignore
     }
 
@@ -194,7 +197,7 @@ export default function CampusMapView({
       const itemLng = baseLng + radius * Math.sin(angle);
       validPoints.push([itemLat, itemLng]);
 
-      const markerShadow = isLost ? "rgba(245, 158, 11, 0.45)" : "rgba(69,181,138, 0.45)";
+      const markerBg = isLost ? "#B89B63" : "#245B45";
       const typeLabel = isLost ? "LOST" : "FOUND";
 
       const customIcon = L.divIcon({
@@ -202,7 +205,7 @@ export default function CampusMapView({
         html: `
           <div style="position: relative; cursor: pointer;">
             <div style="
-              background: ${isLost ? "linear-gradient(135deg, #F59E0B, #D97706)" : "linear-gradient(135deg, #45B58A, #2E8A66)"};
+              background: ${markerBg};
               width: 30px;
               height: 30px;
               border-radius: 50% 50% 50% 0;
@@ -210,16 +213,15 @@ export default function CampusMapView({
               display: flex;
               align-items: center;
               justify-content: center;
-              box-shadow: 0 4px 12px ${markerShadow}, 0 2px 6px rgba(0,0,0,0.4);
-              border: 2px solid rgba(255, 255, 255, 0.9);
+              box-shadow: 0 4px 12px rgba(32, 39, 34, 0.25);
+              border: 2.5px solid #FAF8F4;
             ">
               <span style="
                 display: block;
                 width: 9px;
                 height: 9px;
                 border-radius: 50%;
-                background: #111714;
-                border: 2px solid #FFFFFF;
+                background: #FAF8F4;
                 transform: rotate(45deg);
               "></span>
             </div>
@@ -237,56 +239,55 @@ export default function CampusMapView({
       const imageUrl = resolveImageUrl(rawUrl);
 
       const imageHtml = imageUrl
-        ? `<div style="width: 100%; height: 105px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #151C19;">
+        ? `<div style="width: 100%; height: 105px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #ECE8DE; border: 1px solid #DDD7CB;">
              <img src="${imageUrl}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
            </div>`
         : "";
 
       const actionBtnHtml = isLost
         ? `<button class="btn-find-matches" data-item-id="${item._id || item.id}" style="
-             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 10px;
-             background: #1C241E; color: #45B58A; border: 1px solid #36443A;
-             font-weight: 700; font-size: 11px; cursor: pointer;
+             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+             background: #245B45; color: #FAF8F4; border: none;
+             font-weight: 600; font-size: 12px; cursor: pointer;
            ">View Matches</button>`
         : `<button class="btn-claim-item" data-item-id="${item._id || item.id}" style="
-             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 10px;
-             background: #45B58A; color: #111714; border: none;
-             font-weight: 800; font-size: 11px; cursor: pointer;
+             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+             background: #245B45; color: #FAF8F4; border: none;
+             font-weight: 600; font-size: 12px; cursor: pointer;
            ">Claim Item</button>`;
 
       const specificSpot = item.location?.specificLocation || item.specificLocation;
       const popupContent = `
-        <div style="font-family: inherit; min-width: 190px; max-width: 230px; background: #1D2622; color: #F3F4EF; padding: 4px; border-radius: 12px;">
+        <div style="font-family: inherit; min-width: 195px; max-width: 235px; background: #FAF8F4; color: #1E2420; padding: 4px; border-radius: 12px;">
           ${imageHtml}
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
             <span style="
-              background: ${isLost ? "rgba(245, 158, 11, 0.15)" : "rgba(69,181,138, 0.15)"};
-              color: ${isLost ? "#F59E0B" : "#45B58A"};
-              border: 1px solid ${isLost ? "rgba(245, 158, 11, 0.3)" : "rgba(69,181,138, 0.3)"};
-              font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 9999px;
+              background: ${isLost ? "#F9EBD2" : "#E2F0E4"};
+              color: ${isLost ? "#3B2804" : "#0B2B1D"};
+              font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;
             ">${typeLabel}</span>
-            <span style="font-size: 10px; color: #8F9E96; font-weight: 600;">${formatItemCategory(item.category)}</span>
+            <span style="font-size: 10px; color: #3F4742; font-weight: 500;">${formatItemCategory(item.category)}</span>
           </div>
-          <h4 style="font-size: 13px; font-weight: 700; color: #F3F4EF; margin: 4px 0; line-height: 1.35;">
+          <h4 style="font-size: 14px; font-weight: 600; color: #1E2420; margin: 4px 0; line-height: 1.35;">
             ${item.title.replace(/^(Found|Lost)\s*[:-]?\s*/i, "").trim()}
           </h4>
-          <div style="font-size: 10px; color: #A9B0AA; border-top: 1px solid #2B3731; padding-top: 5px; margin-top: 4px; line-height: 1.4;">
-            <b style="color: #F3F4EF;">${campusLoc.name.split(" (")[0]}</b>
-            ${specificSpot ? `<br/><span style="color: #7A857C;">${specificSpot}</span>` : ""}
+          <div style="font-size: 11px; color: #3F4742; border-top: 1px solid #DDD7CB; padding-top: 6px; margin-top: 6px; line-height: 1.4;">
+            <b style="color: #1E2420;">${campusLoc.name.split(" (")[0]}</b>
+            ${specificSpot ? `<br/><span style="color: #545D57;">${specificSpot}</span>` : ""}
           </div>
           ${actionBtnHtml}
         </div>
       `;
 
       L.marker([itemLat, itemLng], { icon: customIcon })
-        .bindPopup(popupContent, { maxWidth: 240, className: "custom-dark-popup" })
+        .bindPopup(popupContent, { maxWidth: 245, className: "custom-light-popup" })
         .addTo(markersLayer);
     });
 
     if (validPoints.length > 0) {
       try {
         map.fitBounds(L.latLngBounds(validPoints), { padding: [40, 40], maxZoom: 14 });
-      } catch (e) {
+      } catch {
         // ignore
       }
     }
@@ -305,7 +306,7 @@ export default function CampusMapView({
           mapInstanceRef.current.flyTo([loc.lat, loc.lng], 15, { duration: 0.9 });
         }
       }
-    } catch (e) {
+    } catch {
       // ignore
     }
   };
@@ -314,30 +315,29 @@ export default function CampusMapView({
   const foundCount = items.filter((i) => (i.type || i.reportType) === "found").length;
 
   return (
-    <div className="w-full bg-[#1D2622] rounded-2xl border border-[#2B3731] shadow-xl overflow-hidden flex flex-col">
+    <div className="w-full bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] shadow-sm overflow-hidden flex flex-col">
       {/* Map Control Bar */}
-      <div className="p-4 bg-[#141916] border-b border-[#263029] flex flex-wrap items-center justify-between gap-3">
+      <div className="p-4 bg-[#F3F0EA] border-b border-[#DDD7CB] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-[#45B58A]/15 text-[#45B58A] border border-[#45B58A]/30">
+          <div className="w-9 h-9 rounded-xl bg-[#E2F0E4] text-[#245B45] flex items-center justify-center">
             <MapPin className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#F3F4EF]">
+            <h3 className="font-title text-[14px] font-semibold text-[#1E2420]">
               Sylhet Lost &amp; Found Map
             </h3>
-            <p className="text-xs text-[#8F9E96]">
+            <p className="text-[12px] text-[#3F4742]">
               Explore lost and found reports across Sylhet neighborhoods
             </p>
           </div>
         </div>
 
-        {/* Quick Hub Selector */}
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#8F9E96] font-medium hidden sm:inline">Jump to Area:</span>
+        <div className="flex items-center gap-2 text-[12px]">
+          <span className="text-[#3F4742] font-medium hidden sm:inline">Jump to Area:</span>
           <select
             value={selectedBuilding}
             onChange={(e) => handlePanToBuilding(e.target.value)}
-            className="px-3 py-1.5 rounded-lg border border-[#2D3A31] bg-[#1C231E] text-[#F3F4EF] font-medium text-xs focus:border-[#45B58A] focus:outline-none cursor-pointer"
+            className="px-3 py-1.5 rounded-lg border border-[#DDD7CB] bg-[#FAF8F4] text-[#1E2420] font-medium text-[12px] focus:border-[#245B45] focus:outline-none cursor-pointer"
           >
             <option value="all">All Sylhet Areas</option>
             {CAMPUS_LOCATIONS.filter((l) => l.id !== "other").map((loc) => (
@@ -350,9 +350,9 @@ export default function CampusMapView({
       </div>
 
       {/* Map Canvas */}
-      <div className="relative w-full h-[480px] sm:h-[540px] bg-[#111714]">
+      <div className="relative w-full h-[480px] sm:h-[540px] bg-[#ECE8DE]">
         {!mounted ? (
-          <div className="w-full h-full flex items-center justify-center text-[#8F9E96] text-sm">
+          <div className="w-full h-full flex items-center justify-center text-[#3F4742] text-[14px]">
             Loading Sylhet map...
           </div>
         ) : (
@@ -360,31 +360,31 @@ export default function CampusMapView({
         )}
 
         {/* Floating Legend Overlay */}
-        <div className="absolute bottom-4 left-4 z-[400] bg-[#151C19]/95 backdrop-blur-md px-3.5 py-2.5 rounded-xl border border-[#2B3731] shadow-lg flex flex-wrap items-center gap-3 text-xs">
-          <span className="font-bold text-[#F3F4EF] flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#45B58A]" /> Legend
+        <div className="absolute bottom-4 left-4 z-[400] bg-[#FAF8F4]/95 backdrop-blur-md px-3.5 py-2 rounded-full border border-[#DDD7CB] shadow-sm flex flex-wrap items-center gap-3 text-[12px]">
+          <span className="font-semibold text-[#1E2420] flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[#245B45]" /> Legend
           </span>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white/80 inline-block" />
-            <span className="font-medium text-[#C5D0C8]">Lost ({lostCount})</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#B89B63] inline-block" />
+            <span className="font-medium text-[#3F4742] tabular-nums">Lost ({lostCount})</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#45B58A] border border-white/80 inline-block" />
-            <span className="font-medium text-[#C5D0C8]">Found ({foundCount})</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#245B45] inline-block" />
+            <span className="font-medium text-[#3F4742] tabular-nums">Found ({foundCount})</span>
           </div>
         </div>
 
         {/* Tip Badge */}
-        <div className="absolute top-4 right-4 z-[400] bg-[#151C19]/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-[#2B3731] shadow-sm text-[11px] text-[#A9B0AA] hidden md:flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-[#45B58A]" />
+        <div className="absolute top-4 right-4 z-[400] bg-[#FAF8F4]/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-[#DDD7CB] shadow-sm text-[11px] text-[#3F4742] hidden md:flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5 text-[#245B45]" />
           Click any pin or hub circle to inspect items
         </div>
       </div>
 
       {/* Footer Info */}
-      <div className="px-4 py-2.5 bg-[#141916] border-t border-[#263029] flex items-center justify-between text-xs text-[#8F9E96]">
+      <div className="px-4 py-2.5 bg-[#F3F0EA] border-t border-[#DDD7CB] flex items-center justify-between text-[12px] text-[#3F4742]">
         <span>Sylhet Metropolitan Coverage (Zindabazar, Amberkhana, Bandarbazar, Upashahar, Bateshwar)</span>
-        <span className="font-semibold text-[#F3F4EF]">
+        <span className="font-semibold text-[#1E2420] tabular-nums">
           {items.length} Reports Mapped
         </span>
       </div>
