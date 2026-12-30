@@ -1,17 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { ArrowRight } from "lucide-react";
 
 interface HowItWorksSectionProps {
   onOpenReport?: (type: "lost" | "found") => void;
   onExploreFeed?: () => void;
 }
 
-export default function HowItWorksSection({
-  onOpenReport,
-  onExploreFeed,
-}: HowItWorksSectionProps) {
+export default function HowItWorksSection({}: HowItWorksSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [hasEntered, setHasEntered] = useState(false);
 
@@ -47,24 +43,18 @@ export default function HowItWorksSection({
       title: "Report an item",
       description:
         "Add a photo, mark the Sylhet area, and post in under a minute.",
-      action: () => onOpenReport?.("lost"),
-      actionLabel: "Start a report",
     },
     {
       step: "02",
       title: "Review matches",
       description:
         "We compare photos, details, and nearby locations for you.",
-      action: onExploreFeed,
-      actionLabel: "Browse reports",
     },
     {
       step: "03",
       title: "Verify and pick up",
       description:
         "Answer a quick private check and collect your item safely.",
-      action: () => onOpenReport?.("found"),
-      actionLabel: "Report a found item",
     },
   ];
 
@@ -90,7 +80,6 @@ export default function HowItWorksSection({
           {steps.map((item, index) => (
             <div
               key={item.step}
-              onClick={() => item.action?.()}
               style={{
                 opacity: hasEntered ? 1 : 0,
                 transform: hasEntered
@@ -98,36 +87,19 @@ export default function HowItWorksSection({
                   : "translate3d(0, 16px, 0)",
                 transition: `opacity 600ms cubic-bezier(0.22, 1, 0.36, 1) ${index * 110}ms, transform 640ms cubic-bezier(0.22, 1, 0.36, 1) ${index * 110}ms`,
               }}
-              className="group border-t border-[#C9C1B2] pt-6 flex flex-col justify-between gap-6 cursor-pointer hover:border-[#245B45] transition-colors duration-300"
+              className="group border-t border-[#C9C1B2] pt-6 flex flex-col gap-3 hover:border-[#245B45] transition-colors duration-300"
             >
-              <div className="flex flex-col gap-3">
-                <span className="font-display text-[36px] leading-none font-semibold text-[#245B45]/85 tabular-nums group-hover:text-[#245B45] transition-colors duration-200">
-                  {item.step}
-                </span>
+              <span className="font-display text-[36px] leading-none font-semibold text-[#245B45]/85 tabular-nums group-hover:text-[#245B45] transition-colors duration-200">
+                {item.step}
+              </span>
 
-                <h3 className="font-headline text-[22px] leading-[28px] font-semibold text-[#1E2420] pt-1">
-                  {item.title}
-                </h3>
+              <h3 className="font-headline text-[22px] leading-[28px] font-semibold text-[#1E2420] pt-1">
+                {item.title}
+              </h3>
 
-                <p className="font-body text-[14px] leading-[23px] text-[#3F4742] max-w-[34ch]">
-                  {item.description}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  item.action?.();
-                }}
-                className="self-start inline-flex items-center gap-1.5 font-label text-[13px] font-medium text-[#245B45] group-hover:text-[#1E2420] transition-colors duration-200 cursor-pointer"
-              >
-                <span>{item.actionLabel}</span>
-                <ArrowRight
-                  className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200"
-                  aria-hidden="true"
-                />
-              </button>
+              <p className="font-body text-[14px] leading-[23px] text-[#3F4742] max-w-[34ch]">
+                {item.description}
+              </p>
             </div>
           ))}
         </div>
