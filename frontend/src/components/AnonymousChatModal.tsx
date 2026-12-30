@@ -139,7 +139,7 @@ export default function AnonymousChatModal({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="font-title text-[16px] font-semibold text-[#1E2420] truncate">
-                  Anonymous Handover Channel
+                  Pickup Chat
                 </h3>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D]">
                   <Lock className="w-2.5 h-2.5" />

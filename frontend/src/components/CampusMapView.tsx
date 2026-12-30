@@ -383,7 +383,7 @@ export default function CampusMapView({
 
       {/* Footer Info */}
       <div className="px-4 py-2.5 bg-[#F3F0EA] border-t border-[#DDD7CB] flex items-center justify-between text-[12px] text-[#3F4742]">
-        <span>Sylhet Metropolitan Coverage (Zindabazar, Amberkhana, Bandarbazar, Upashahar, Bateshwar)</span>
+        <span>Showing areas in Sylhet</span>
         <span className="font-semibold text-[#1E2420] tabular-nums">
           {items.length} Reports Mapped
         </span>

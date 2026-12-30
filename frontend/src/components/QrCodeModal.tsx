@@ -115,7 +115,7 @@ export default function QrCodeModal({ isOpen, onClose, item }: QrCodeModalProps)
                 </span>
               </h3>
               <p className="text-[12px] text-[#3F4742]">
-                Printable label for recovered items
+                Print and attach to a found item
               </p>
             </div>
           </div>

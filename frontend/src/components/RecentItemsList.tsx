@@ -447,7 +447,7 @@ export default function RecentItemsList({
                               {categoryMeta.icon}
                             </div>
                             <span className="text-[11px] font-medium text-[#545D57] uppercase tracking-wider">
-                              Verified Report
+                              No Photo
                             </span>
                           </div>
                         }
@@ -545,7 +545,7 @@ export default function RecentItemsList({
                   href="/explore"
                   className="px-4 py-2 rounded-lg bg-[#FAF8F4] hover:bg-[#ECE8DE] text-[#1E2420] border border-[#DDD7CB] font-label text-[13px] font-medium transition inline-flex items-center gap-1.5"
                 >
-                  <span>Full Explorer</span>
+                  <span>Browse All Items</span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#245B45]" />
                 </Link>
 

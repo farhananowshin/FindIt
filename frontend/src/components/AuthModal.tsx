@@ -378,7 +378,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
               Sign In to FindIt
             </h3>
             <p className="text-[14px] text-[#3F4742] mt-1">
-              Welcome back to the Sylhet recovery network.
+              Welcome back to FindIt Sylhet.
             </p>
 
             {/* Mobile Switcher */}
@@ -455,7 +455,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@university.edu"
+                  placeholder="you@example.com"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -634,7 +634,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@university.edu"
+                  placeholder="you@example.com"
                   className={INPUT_CLASS}
                 />
               </div>
@@ -787,7 +787,7 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
             </div>
 
             <div className="relative z-10 text-[12px] text-[#E2DDD0]">
-              Sylhet Community Lost &amp; Found Network
+              FindIt — Sylhet Lost &amp; Found
             </div>
           </div>
         </div>

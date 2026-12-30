@@ -112,14 +112,14 @@ export default function ClaimModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Verify Ownership"
+        aria-label="Claim This Item"
         onClick={(e) => e.stopPropagation()}
         className="relative w-full max-w-lg bg-[#FAF8F4] rounded-2xl border border-[#DDD7CB] shadow-xl overflow-hidden max-h-[90vh] flex flex-col text-[#1E2420] modal-panel-in"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#DDD7CB]">
           <div>
             <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
-              Verify Ownership
+              Claim This Item
             </h3>
             <p className="text-[12px] text-[#3F4742] mt-0.5">
               Quick private ownership check before handover

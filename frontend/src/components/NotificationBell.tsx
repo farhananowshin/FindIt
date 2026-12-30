@@ -282,7 +282,7 @@ export default function NotificationBell() {
                 <div className="w-10 h-10 bg-[#ECE8DE] border border-[#DDD7CB] rounded-full flex items-center justify-center mx-auto mb-2.5 text-[#245B45]">
                   <Bell className="w-4 h-4" />
                 </div>
-                <p className="text-[13px] font-semibold text-[#1E2420]">No Alerts Yet</p>
+                <p className="text-[13px] font-semibold text-[#1E2420]">No notifications yet</p>
                 <p className="text-[12px] text-[#3F4742] mt-1 max-w-[220px] mx-auto leading-relaxed">
                   When matching items are found or claim updates arrive, alerts appear here.
                 </p>

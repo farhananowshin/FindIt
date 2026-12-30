@@ -269,7 +269,7 @@ function LoginPageContent() {
               </h1>
               <p className="text-[14px] text-[#464E49] mt-1">
                 {tab === "login"
-                  ? "Welcome back to the Sylhet lost & found recovery network."
+                  ? "Welcome back to FindIt Sylhet."
                   : "Join FindIt to post reports, track matches, and verify claims."}
               </p>
             </div>
@@ -353,7 +353,7 @@ function LoginPageContent() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@university.edu"
+                    placeholder="you@example.com"
                     className={INPUT_CLASS}
                   />
                 </div>
@@ -426,7 +426,7 @@ function LoginPageContent() {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@university.edu"
+                    placeholder="you@example.com"
                     className={INPUT_CLASS}
                   />
                 </div>

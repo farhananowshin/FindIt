@@ -350,7 +350,7 @@ const SAMPLE_BENCHMARK_PAIRS = [
     scores: { visual: 86.5, textual: 89.0, location: 100.0, time: 97.0, attribute: 100.0, combined: 91.8 },
     cues: [
       "Brand matched: Honda",
-      "Location matched: Campus Bus Stop / Terminal",
+      "Location matched: Zindabazar Area",
       "Time proximity within 45 minutes",
     ],
   },
@@ -1266,8 +1266,8 @@ export default function BenchmarkEvaluationPage() {
                 <div className="flex flex-wrap items-center gap-1 bg-[#ECE8DE] p-1 rounded-lg border border-[#DDD7CB]">
                   {[
                     { id: "all", label: "All Benchmark Pairs" },
-                    { id: "match", label: "Ground Truth Matches" },
-                    { id: "distractor", label: "Negative Distractors" },
+                    { id: "match", label: "True Matches" },
+                    { id: "distractor", label: "Non-Matches" },
                   ].map((btn) => (
                     <button
                       key={btn.id}

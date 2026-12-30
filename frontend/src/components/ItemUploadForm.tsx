@@ -341,14 +341,14 @@ export default function ItemUploadForm({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#E2F0E4] text-[#0B2B1D] border border-[#245B45]/20">
-                    Report Registered Successfully
+                    Item Posted
                   </span>
                   <h3 className="font-headline text-2xl font-bold text-[#1E2420] mt-1.5">
                     {submittedReport.reportType === "lost" ? "Lost Item Report" : "Found Item Report"} #{submittedReport.id}
                   </h3>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs text-[#3F4742] block">System Tracking Code</span>
+                  <span className="text-xs text-[#3F4742] block">Reference ID</span>
                   <span className="text-sm font-mono font-bold text-[#245B45] bg-[#F3F0EA] px-2.5 py-1 rounded-md border border-[#DDD7CB]">
                     {submittedReport.id}
                   </span>
@@ -828,7 +828,7 @@ export default function ItemUploadForm({
                     className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-[#E2F0E4] hover:bg-[#D5EDD5] text-[#0B2B1D] border border-[#245B45]/20 transition disabled:opacity-50 cursor-pointer"
                   >
                     <Sparkles className="w-3 h-3 text-[#245B45]" />
-                    <span>{isGeneratingChallenge ? "Suggesting..." : "Suggest ideas"}</span>
+                    <span>{isGeneratingChallenge ? "Suggesting..." : "Need ideas?"}</span>
                   </button>
                 </div>
                 <input

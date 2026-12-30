@@ -356,7 +356,7 @@ export default function MyClaimsPage() {
                     <div className="p-4 rounded-xl bg-[#E2F0E4]/50 border border-[#245B45]/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex flex-col gap-1">
                         <span className="font-title text-[14px] font-semibold text-[#0B2B1D]">
-                          Ready for Collection
+                          Ready for Pickup
                         </span>
                         <p className="font-body text-[13px] text-[#3F4742]">
                           Your ownership is confirmed. Please bring a photo ID to the Lost &amp; Found desk to pick up your item.
@@ -381,7 +381,7 @@ export default function MyClaimsPage() {
                   {isPending && (
                     <div className="p-4 rounded-xl bg-[#F9EBD2]/45 border border-[#B89B63]/40 flex flex-col gap-1">
                       <span className="font-title text-[14px] font-semibold text-[#3B2804]">
-                        Review in Progress
+                        Under Review
                       </span>
                       <p className="font-body text-[13px] text-[#3F4742]">
                         An administrator is reviewing your verification details against the physical item. You will be notified once verified.
@@ -429,7 +429,7 @@ export default function MyClaimsPage() {
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-[#DDD7CB] bg-[#FAF8F4] font-label text-[13px] font-medium text-[#1E2420] hover:bg-[#ECE8DE] transition cursor-pointer"
                       >
                         <MessageSquare className="w-4 h-4 text-[#245B45]" />
-                        <span>Handover Chat</span>
+                        <span>Message</span>
                       </button>
                     </div>
 
@@ -485,7 +485,7 @@ export default function MyClaimsPage() {
                 Authorized Collection
               </span>
               <h3 className="font-headline text-[22px] font-semibold text-[#1E2420]">
-                Item Pickup Slip
+                Pickup Pass
               </h3>
               <p className="text-[13px] text-[#3F4742]">
                 Show this slip at the desk to collect your item.

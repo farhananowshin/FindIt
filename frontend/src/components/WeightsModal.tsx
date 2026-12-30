@@ -220,7 +220,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
             }`}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span>Interactive Weight Tuning (Live)</span>
+            <span>Adjust Match Weights</span>
           </button>
           <button
             onClick={() => setActiveTab("specs")}
@@ -298,7 +298,7 @@ export default function WeightsModal({ isOpen, onClose }: WeightsModalProps) {
                 <div>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-[#1E2420] font-semibold flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-[#245B45]" /> Semantic Text Weight (S-BERT)
+                      <FileText className="w-3.5 h-3.5 text-[#245B45]" /> Description Match
                     </span>
                     <span className="font-mono text-[#245B45] font-bold tabular-nums">{textualWeight}%</span>
                   </div>

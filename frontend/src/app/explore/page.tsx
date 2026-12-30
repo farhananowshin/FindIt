@@ -455,7 +455,7 @@ export default function ExplorePage() {
                               <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-[#ECE8DE]">
                                 <Compass className="w-7 h-7 text-[#245B45]" />
                                 <span className="text-[11px] font-medium text-[#545D57] uppercase tracking-wider">
-                                  Verified Report
+                                  No Photo
                                 </span>
                               </div>
                             }
