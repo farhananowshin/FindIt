@@ -367,8 +367,10 @@ async function runDay5Tests() {
     );
     const matchingFoundId = createMatchingFoundRes.data.data._id;
 
-    // Request matches for the lost item
-    const matchRes = await request("GET", `/api/items/${lostItemId}/matches?topK=5`);
+    // Request matches for the lost item (authenticated as owner Alice)
+    const matchRes = await request("GET", `/api/items/${lostItemId}/matches?topK=5`, null, {
+      Authorization: `Bearer ${aliceToken}`,
+    });
     console.log(`📡 Matching response status: ${matchRes.statusCode}`);
 
     if (matchRes.statusCode === 200) {
@@ -391,7 +393,9 @@ async function runDay5Tests() {
 
         // Test Deduplication: Calling matches route again should NOT create duplicate notifications
         const notifCountBefore = aliceNotifsAfterMatch.data.total;
-        await request("GET", `/api/items/${lostItemId}/matches?topK=5`);
+        await request("GET", `/api/items/${lostItemId}/matches?topK=5`, null, {
+          Authorization: `Bearer ${aliceToken}`,
+        });
         const aliceNotifsAfterSecondCall = await request("GET", "/api/notifications", null, {
           Authorization: `Bearer ${aliceToken}`,
         });

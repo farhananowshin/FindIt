@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useAuth } from "../context/AuthContext";
 import dynamic from "next/dynamic";
 import {
   Search,
@@ -64,6 +65,7 @@ export default function RecentItemsList({
   externalType,
   externalViewMode,
 }: RecentItemsListProps) {
+  const { user } = useAuth();
   const DEFAULT_PAGE_SIZE = 6;
   const [filterType, setFilterType] = useState<"all" | "lost" | "found">(externalType || "all");
   const [searchQuery, setSearchQuery] = useState(externalSearch || "");
@@ -418,9 +420,16 @@ export default function RecentItemsList({
                 .filter(Boolean)
                 .join(" · ");
 
+              const canViewMatches =
+                Boolean(user) &&
+                (user?.role === "admin" ||
+                  (Boolean(item.submitterId) && String(item.submitterId) === String(user?._id)));
+
               const handlePrimaryAction = () => {
-                if (isLost && onFindMatches) {
-                  onFindMatches(item);
+                if (isLost) {
+                  if (canViewMatches && onFindMatches) {
+                    onFindMatches(item);
+                  }
                 } else if (!isLost && item.status !== "claimed" && onClaimItem) {
                   onClaimItem(item);
                 }
@@ -497,17 +506,32 @@ export default function RecentItemsList({
 
                   <footer className="px-4 pb-4 pt-2.5 border-t border-[#DDD7CB] flex items-center justify-between gap-2">
                     {isLost ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onFindMatches?.(item);
-                        }}
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAF8F4] text-[#245B45] border border-[#245B45]/50 hover:bg-[#E2F0E4]/60 hover:border-[#245B45] font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer"
-                      >
-                        <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>View Matches</span>
-                      </button>
+                      canViewMatches ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onFindMatches?.(item);
+                          }}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAF8F4] text-[#245B45] border border-[#245B45]/50 hover:bg-[#E2F0E4]/60 hover:border-[#245B45] font-label text-[12px] font-medium transition-colors duration-150 cursor-pointer"
+                        >
+                          <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>View Matches</span>
+                        </button>
+                      ) : !user ? (
+                        <Link
+                          href="/login"
+                          onClick={(e) => e.stopPropagation()}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#FAF8F4] text-[#3F4742] border border-[#DDD7CB] hover:bg-[#ECE8DE] hover:text-[#1E2420] font-label text-[12px] font-medium transition-colors duration-150"
+                        >
+                          <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Sign in to View Matches</span>
+                        </Link>
+                      ) : (
+                        <div className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#ECE8DE] text-[#545D57] border border-[#DDD7CB] font-label text-[12px] font-medium">
+                          <span>Owner Only</span>
+                        </div>
+                      )
                     ) : item.status === "claimed" ? (
                       <div className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB] font-label text-[12px] font-medium">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#245B45]" aria-hidden="true" />

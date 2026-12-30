@@ -86,6 +86,9 @@ export function normalizeItemReport(raw: Record<string, unknown>): StoredItemRep
     // Note: secretVerificationDetail is intentionally omitted by backend security rules
     secretVerificationHint: (raw.secretVerificationDetail || raw.secretVerificationHint || "") as string,
     reporterName: (raw.submitterName || raw.reporterName || "Anonymous") as string,
+    submitterId: raw.submitterId
+      ? String(typeof raw.submitterId === "object" ? (raw.submitterId as Record<string, unknown>)._id || "" : raw.submitterId)
+      : undefined,
     submitterName: raw.submitterName as string | undefined,
     studentId: (raw.submitterStudentId || raw.studentId || "") as string,
     contactEmail: (raw.submitterEmail || raw.contactEmail || "") as string,

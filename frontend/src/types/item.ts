@@ -68,6 +68,7 @@ export interface StoredItemReport {
   secretVerificationHint?: string;
   secretVerificationDetail?: string;
   reporterName?: string;
+  submitterId?: string;
   submitterName?: string;
   studentId?: string;
   submitterStudentId?: string;
