@@ -381,8 +381,8 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             lostItemId: String(claim.itemId?._id || claim.itemId),
-            candidateFoundId: String(claim.itemId?._id || claim.itemId),
-            isApproved: true,
+            candidateItemId: String(claim.itemId?._id || claim.itemId),
+            feedbackType: "accepted_claim",
           }),
         }).catch((err) => {
           console.warn("Non-blocking feedback sync advisory:", err.message);
@@ -460,8 +460,8 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             lostItemId: String(claim.itemId?._id || claim.itemId),
-            candidateFoundId: String(claim.itemId?._id || claim.itemId),
-            isApproved: false,
+            candidateItemId: String(claim.itemId?._id || claim.itemId),
+            feedbackType: "rejected_claim",
           }),
         }).catch((err) => {
           console.warn("Non-blocking feedback sync advisory:", err.message);

@@ -2,12 +2,37 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
+const rateLimit = require("express-rate-limit");
+const jwt = require("jsonwebtoken");
 const router = express.Router();
 const ItemReport = require("../models/ItemReport");
 const Notification = require("../models/Notification");
 const upload = require("../middleware/upload");
-const { escapeRegex } = require("../config/security");
-const { authenticateToken, requireRole } = require("../middleware/auth");
+const { escapeRegex, getJwtSecret } = require("../config/security");
+const { authenticateToken, requireRole, extractAuthToken } = require("../middleware/auth");
+
+const challengeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many challenge generation requests. Please try again later.",
+  },
+});
+
+async function isRequestFromAdmin(req) {
+  try {
+    const token = extractAuthToken(req);
+    if (!token) return false;
+    const decoded = jwt.verify(token, getJwtSecret());
+    const reqUser = await User.findById(decoded.id).select("role").lean();
+    return reqUser?.role === "admin";
+  } catch {
+    return false;
+  }
+}
 const storageService = require("../services/storageService");
 const emailService = require("../services/emailService");
 const smsService = require("../services/smsService");
@@ -498,7 +523,7 @@ router.post("/weights/reset", authenticateToken, requireRole(["admin"]), async (
  * @desc    Submit positive/negative match verification feedback for continuous learning
  * @access  Public
  */
-router.post("/match-feedback", authenticateToken, async (req, res) => {
+router.post("/match-feedback", authenticateToken, requireRole(["admin"]), async (req, res) => {
   try {
     const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
     const response = await fetch(`${aiServiceUrl}/api/weights/feedback`, {
@@ -692,7 +717,7 @@ function tokenizeText(str) {
 async function computeFallbackMatches(lostItem, topK = 5, customWeights = null) {
   const weights = { ...DEFAULT_FALLBACK_WEIGHTS, ...(customWeights || {}) };
   const candidates = await ItemReport.find({ type: "found", status: "active" })
-    .select("-secretVerificationDetail -submitterEmail -submitterPhone -submitterStudentId")
+    .select("+imageEmbedding +textEmbedding -secretVerificationDetail -submitterEmail -submitterPhone -submitterStudentId")
     .lean();
 
   const lostTokens = tokenizeText(
@@ -854,9 +879,9 @@ router.get("/:id/matches", async (req, res) => {
     const { id } = req.params;
     const topK = req.query.topK ? parseInt(req.query.topK, 10) : 5;
 
-    // Optional dynamic custom weights passed as JSON string in query
+    // Optional dynamic custom weights (restricted to verified administrators)
     let customWeights = null;
-    if (req.query.weights) {
+    if (req.query.weights && (await isRequestFromAdmin(req))) {
       try {
         customWeights = typeof req.query.weights === "string" ? JSON.parse(req.query.weights) : req.query.weights;
       } catch (wErr) {
@@ -880,8 +905,8 @@ router.get("/:id/matches", async (req, res) => {
       });
     }
 
-    // Verify item exists and is a lost item
-    const item = await ItemReport.findById(id).lean();
+    // Verify item exists and is a lost item (include embeddings for fallback matcher)
+    const item = await ItemReport.findById(id).select("+imageEmbedding +textEmbedding").lean();
     if (!item) {
       return res.status(404).json({
         success: false,
@@ -1003,7 +1028,7 @@ router.get("/:id/matches", async (req, res) => {
  * @desc    Generate AI-powered zero-knowledge ownership verification questions (Groq LLM + Smart Heuristic Engine)
  * @access  Public
  */
-router.post("/generate-challenge", async (req, res) => {
+router.post("/generate-challenge", challengeLimiter, async (req, res) => {
   try {
     const { title, description, category, brand, uniqueMarks } = req.body;
 
