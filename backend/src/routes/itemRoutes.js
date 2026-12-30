@@ -290,7 +290,7 @@ router.get("/", async (req, res) => {
 
     // Fetch from MongoDB, sorting newest first, strictly excluding secretVerificationDetail
     const items = await ItemReport.find(query)
-      .select("-secretVerificationDetail -submitterEmail -submitterPhone -submitterStudentId")
+      .select("-secretVerificationDetail -uniqueMarks -submitterEmail -submitterPhone -submitterStudentId")
       .sort({ createdAt: -1 })
       .lean();
 
@@ -585,7 +585,7 @@ router.get("/:id", async (req, res) => {
     }
 
     const item = await ItemReport.findById(id)
-      .select("-secretVerificationDetail -submitterEmail -submitterPhone -submitterStudentId")
+      .select("-secretVerificationDetail -uniqueMarks -submitterEmail -submitterPhone -submitterStudentId")
       .lean();
 
     if (!item) {
