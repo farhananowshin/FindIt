@@ -111,15 +111,16 @@ export default function Navbar({
             href="/"
             className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#245B45] rounded-lg"
           >
-            <span className="w-9 h-9 rounded-xl bg-[#245B45] text-[#F5F2EB] flex items-center justify-center shrink-0 shadow-xs">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <span className="w-9 h-9 rounded-full bg-[#245B45] text-[#F5F2EB] flex items-center justify-center shrink-0">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
                 <path
-                  d="M12 21C12 21 18.5 15.2 18.5 10.2C18.5 6.5 15.6 3.5 12 3.5C8.4 3.5 5.5 6.5 5.5 10.2C5.5 15.2 12 21 12 21Z"
+                  d="M15.8 8.2L13.6 13.6L8.2 15.8L10.4 10.4L15.8 8.2Z"
                   stroke="currentColor"
-                  strokeWidth="2"
+                  strokeWidth="1.75"
                   strokeLinejoin="round"
                 />
-                <circle cx="12" cy="10" r="2.5" fill="#F5F2EB" />
+                <circle cx="12" cy="12" r="1.25" fill="currentColor" />
               </svg>
             </span>
             <span className="font-headline text-[24px] leading-[32px] font-semibold text-[#1E2420] tracking-tight">
