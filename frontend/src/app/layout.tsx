@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 import { AuthProvider } from "../context/AuthContext";
+import ScrollProgressBar from "../components/ScrollProgressBar";
 
 export default function RootLayout({
   children,
@@ -41,6 +42,7 @@ export default function RootLayout({
         className="font-body min-h-full flex flex-col bg-[#F3F0EA] text-[#1E2420] antialiased selection:bg-[#E2F0E4] selection:text-[#0B2B1D]"
         suppressHydrationWarning
       >
+        <ScrollProgressBar />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

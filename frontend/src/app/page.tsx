@@ -250,7 +250,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleOpenLostReport}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[14px] font-medium hover:bg-[#1C4736] transition-colors duration-150 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#18221D] cursor-pointer"
+                  className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[14px] font-medium hover:bg-[#1C4736] transition-colors duration-150 shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#18221D] cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" aria-hidden="true" />
                   <span>Report Lost Item</span>

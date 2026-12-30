@@ -19,6 +19,14 @@ const router = express.Router();
  */
 router.post("/", authenticateToken, claimLimiter, async (req, res) => {
   try {
+    // Separation of duties: admins review claims and must not submit claims themselves
+    if (req.user.role === "admin") {
+      return res.status(403).json({
+        success: false,
+        message: "Administrator accounts cannot submit ownership claims. Please use a student account.",
+      });
+    }
+
     const { itemId, secretVerificationAnswer, proofDetails } = req.body;
 
     // 1. Validate required fields

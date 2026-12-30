@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -71,13 +71,36 @@ export default function AdminDashboardPage() {
     title: string;
   } | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
+  const bannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [aiExplanations, setAiExplanations] = useState<{
     [claimId: string]: ClaimAiExplanationResponse | null;
   }>({});
+  const [aiErrors, setAiErrors] = useState<{ [claimId: string]: boolean }>({});
   const [loadingAi, setLoadingAi] = useState<{ [claimId: string]: boolean }>({});
   const [expandedAi, setExpandedAi] = useState<{ [claimId: string]: boolean }>({});
+
+  useEffect(() => {
+    return () => {
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+    };
+  }, []);
+
+  const fetchAiForClaim = async (claimId: string) => {
+    if (!token) return;
+    setLoadingAi((prev) => ({ ...prev, [claimId]: true }));
+    setAiErrors((prev) => ({ ...prev, [claimId]: false }));
+    try {
+      const data = await fetchClaimAiExplanation(claimId, token);
+      setAiExplanations((prev) => ({ ...prev, [claimId]: data }));
+    } catch (err: unknown) {
+      console.warn("Match explanation fetch fallback:", err);
+      setAiErrors((prev) => ({ ...prev, [claimId]: true }));
+    } finally {
+      setLoadingAi((prev) => ({ ...prev, [claimId]: false }));
+    }
+  };
 
   const toggleAiExplanation = async (claimId: string) => {
     if (expandedAi[claimId]) {
@@ -86,16 +109,7 @@ export default function AdminDashboardPage() {
     }
     setExpandedAi((prev) => ({ ...prev, [claimId]: true }));
     if (aiExplanations[claimId] || !token) return;
-
-    setLoadingAi((prev) => ({ ...prev, [claimId]: true }));
-    try {
-      const data = await fetchClaimAiExplanation(claimId, token);
-      setAiExplanations((prev) => ({ ...prev, [claimId]: data }));
-    } catch (err: unknown) {
-      console.warn("Match explanation fetch fallback:", err);
-    } finally {
-      setLoadingAi((prev) => ({ ...prev, [claimId]: false }));
-    }
+    await fetchAiForClaim(claimId);
   };
 
   const loadClaims = useCallback(async () => {
@@ -143,7 +157,6 @@ export default function AdminDashboardPage() {
     }
 
     const timer = setTimeout(() => {
-      setClaims([]);
       void loadClaims();
     }, 0);
     return () => clearTimeout(timer);
@@ -175,17 +188,28 @@ export default function AdminDashboardPage() {
     setActionNotes(
       type === "approve"
         ? "Ownership verified. Ready for pickup at the Sylhet collection point."
-        : "Provided details did not match the item record."
+        : "The details provided didn't match the item on file."
     );
     setActionError(null);
   };
 
-  const closeActionModal = () => {
+  const closeActionModal = useCallback(() => {
     setSelectedClaim(null);
     setActionType(null);
     setActionNotes("");
     setActionError(null);
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedClaim || !actionType) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isSubmittingAction) {
+        closeActionModal();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedClaim, actionType, isSubmittingAction, closeActionModal]);
 
   const handleConfirmAction = async () => {
     if (!selectedClaim || !actionType || !token) return;
@@ -210,7 +234,8 @@ export default function AdminDashboardPage() {
           : `Claim #${claimId.slice(-6).toUpperCase()} rejected.`
       );
 
-      setTimeout(() => setSuccessBanner(null), 5000);
+      if (bannerTimerRef.current) clearTimeout(bannerTimerRef.current);
+      bannerTimerRef.current = setTimeout(() => setSuccessBanner(null), 5000);
 
       closeActionModal();
       loadClaims();
@@ -233,16 +258,22 @@ export default function AdminDashboardPage() {
 
     const claimantName = claimant?.name?.toLowerCase() || "";
     const claimantEmail = claimant?.email?.toLowerCase() || "";
+    const claimantPhone = claimant?.phone?.toLowerCase() || "";
     const claimantIdNum = claimant?.studentId?.toLowerCase() || "";
     const itemTitle = item?.title?.toLowerCase() || "";
     const claimNotes = c.proofDetails?.toLowerCase() || "";
+    const claimIdFull = (c._id || (c as unknown as { id: string }).id || "").toLowerCase();
+    const claimIdShort = claimIdFull.slice(-6);
 
     return (
       claimantName.includes(query) ||
       claimantEmail.includes(query) ||
+      claimantPhone.includes(query) ||
       claimantIdNum.includes(query) ||
       itemTitle.includes(query) ||
-      claimNotes.includes(query)
+      claimNotes.includes(query) ||
+      claimIdFull.includes(query.replace(/^#/, "")) ||
+      claimIdShort.includes(query.replace(/^#/, ""))
     );
   });
 
@@ -322,9 +353,8 @@ export default function AdminDashboardPage() {
                     isSelected ? "ring-2 ring-[#245B45]/40 border-[#245B45]" : ""
                   }`}
                 >
-                  <span className="font-label text-[12px] uppercase tracking-wider text-[#3F4742] flex items-center justify-between">
+                  <span className="font-label text-[12px] uppercase tracking-wider text-[#3F4742]">
                     {kpi.label}
-                    <span className={`w-2 h-2 rounded-full ${kpi.dot}`} />
                   </span>
                   <span className={`font-headline text-[32px] leading-[40px] font-semibold tabular-nums ${kpi.accent}`}>
                     {kpi.count}
@@ -370,7 +400,7 @@ export default function AdminDashboardPage() {
                 Admin access only
               </h2>
               <p className="font-body text-[13px] text-[#3F4742]">
-                Signed in as <strong className="text-[#1E2420]">{user.email}</strong> (member). Only admins can review claims.
+                Signed in as <strong className="text-[#1E2420]">{user.email}</strong> (student). Only admins can review claims.
               </p>
             </div>
             <Link
@@ -382,40 +412,33 @@ export default function AdminDashboardPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {/* Filter Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[#ECE8DE] border border-[#DDD7CB]">
-              <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F3F0EA] border border-[#DDD7CB] overflow-x-auto">
-                {(["all", "pending", "approved", "rejected"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setStatusFilter(tab)}
-                    className={`px-3.5 py-1.5 rounded-md font-label text-[13px] font-medium capitalize flex items-center gap-1.5 shrink-0 cursor-pointer transition ${
-                      statusFilter === tab
-                        ? "bg-[#FAF8F4] text-[#1E2420] shadow-xs"
-                        : "text-[#3F4742] hover:text-[#1E2420]"
-                    }`}
-                  >
-                    <span>{tab}</span>
-                    {tab === "pending" && pendingCount > 0 && (
-                      <span className="px-1.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E2F0E4] text-[#0B2B1D] tabular-nums">
-                        {pendingCount}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-
-              <div className="relative w-full sm:w-72">
+            {/* Search Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="relative w-full sm:max-w-md">
                 <Search className="w-4 h-4 text-[#3F4742] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
-                  placeholder="Search claimant, email, or item..."
+                  placeholder="Search claims or items..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#DDD7CB] text-[13px] bg-[#FAF8F4] text-[#1E2420] placeholder:text-[#545D57] focus:outline-none focus:border-[#245B45] focus:ring-2 focus:ring-[#245B45]/15 transition"
+                  className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-[#DDD7CB] text-[13px] bg-[#FAF8F4] text-[#1E2420] placeholder:text-[#545D57] focus:outline-none focus:border-[#245B45] focus:ring-2 focus:ring-[#245B45]/15 transition shadow-xs"
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#545D57] hover:text-[#1E2420] p-0.5 rounded cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
+
+              <span className="text-[12px] text-[#3F4742] font-medium tabular-nums">
+                Showing <strong className="text-[#1E2420]">{filteredClaims.length}</strong>{" "}
+                {statusFilter === "all" ? "total" : statusFilter} claims
+              </span>
             </div>
 
             {error && (
@@ -439,7 +462,7 @@ export default function AdminDashboardPage() {
                 </h3>
                 <p className="font-body text-[13px] text-[#3F4742]">
                   {statusFilter === "pending"
-                    ? "All incoming ownership claims have been reviewed."
+                    ? "You're caught up — no pending claims right now."
                     : "Try switching tabs or clearing your search filter."}
                 </p>
               </div>
@@ -518,7 +541,7 @@ export default function AdminDashboardPage() {
                             </div>
 
                             <h2 className="font-headline text-[22px] leading-[28px] font-semibold text-[#1E2420] truncate">
-                              {item?.title || `Item #${String(claim.itemId)}`}
+                              {item?.title || "Removed Item Report"}
                             </h2>
 
                             {item && (
@@ -548,7 +571,7 @@ export default function AdminDashboardPage() {
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD7CB] bg-[#F3F0EA] font-label text-[12px] font-medium text-[#1E2420] hover:bg-[#ECE8DE] transition cursor-pointer"
                             >
                               <QrCode className="w-3.5 h-3.5 text-[#245B45]" />
-                              <span>QR Tag</span>
+                              <span>QR Label</span>
                             </button>
                           )}
 
@@ -565,7 +588,7 @@ export default function AdminDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DDD7CB] bg-[#F3F0EA] font-label text-[12px] font-medium text-[#245B45] hover:bg-[#ECE8DE] transition cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
-                            <span>Chat</span>
+                            <span>Message</span>
                           </button>
                         </div>
                       </div>
@@ -621,7 +644,8 @@ export default function AdminDashboardPage() {
                         </div>
                       )}
 
-                      {/* Explainable AI Match Breakdown */}
+                      {/* Match Breakdown (only when item still exists) */}
+                      {item && (
                       <div className="p-4 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] flex flex-col gap-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -712,13 +736,28 @@ export default function AdminDashboardPage() {
                                 );
                               })()
                             ) : (
-                              <p className="text-[12px] text-[#3F4742] py-2 text-center">
-                                Detailed match score unavailable for this claim.
-                              </p>
+                              <div className="text-[12px] text-[#3F4742] py-2 flex flex-col items-center gap-2">
+                                <span>
+                                  {aiErrors[claimId]
+                                    ? "Could not load match score right now."
+                                    : "Detailed match score unavailable for this claim."}
+                                </span>
+                                {aiErrors[claimId] && (
+                                  <button
+                                    type="button"
+                                    onClick={() => void fetchAiForClaim(claimId)}
+                                    className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-[#FAF8F4] border border-[#DDD7CB] text-[11px] font-medium text-[#245B45] hover:bg-[#ECE8DE] cursor-pointer"
+                                  >
+                                    <RefreshCw className="w-3 h-3" />
+                                    <span>Retry</span>
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </div>
                         )}
                       </div>
+                      )}
 
                       {/* Actions Footer */}
                       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#DDD7CB]">
@@ -764,7 +803,10 @@ export default function AdminDashboardPage() {
                                 {isApproved ? "Approved" : "Rejected"}
                               </span>
                               {claim.reviewNotes && (
-                                <span className="text-[#3F4742] truncate max-w-md">
+                                <span
+                                  title={claim.reviewNotes}
+                                  className="text-[#3F4742] truncate max-w-md cursor-help"
+                                >
                                   · &ldquo;{claim.reviewNotes}&rdquo;
                                 </span>
                               )}
@@ -803,8 +845,19 @@ export default function AdminDashboardPage() {
 
       {/* Review Decision Modal */}
       {selectedClaim && actionType && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/40 backdrop-blur-xs modal-backdrop-in">
-          <div className="bg-[#FAF8F4] rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#DDD7CB] space-y-4 text-[#1E2420] modal-panel-in">
+        <div
+          onClick={() => {
+            if (!isSubmittingAction) closeActionModal();
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1E2420]/40 backdrop-blur-xs modal-backdrop-in"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={actionType === "approve" ? "Approve Claim" : "Reject Claim"}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#FAF8F4] rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#DDD7CB] space-y-4 text-[#1E2420] modal-panel-in"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-[#DDD7CB]">
               <div className="flex items-center gap-2.5">
                 {actionType === "approve" ? (
@@ -836,6 +889,23 @@ export default function AdminDashboardPage() {
                 <span>{actionError}</span>
               </div>
             )}
+
+            {/* Claim & Item Summary */}
+            <div className="p-3 rounded-xl bg-[#F3F0EA] border border-[#DDD7CB] text-[12px] space-y-0.5">
+              <p className="font-semibold text-[#1E2420] truncate">
+                {typeof selectedClaim.itemId === "object" && selectedClaim.itemId
+                  ? (selectedClaim.itemId as StoredItemReport).title
+                  : "Removed Item Report"}
+              </p>
+              <p className="text-[#3F4742] truncate">
+                Claimant:{" "}
+                <strong className="text-[#1E2420]">
+                  {typeof selectedClaim.claimantId === "object" && selectedClaim.claimantId
+                    ? (selectedClaim.claimantId as UserProfile).name
+                    : `User #${String(selectedClaim.claimantId)}`}
+                </strong>
+              </p>
+            </div>
 
             <p className="text-[13px] text-[#3F4742] leading-relaxed">
               {actionType === "approve"
