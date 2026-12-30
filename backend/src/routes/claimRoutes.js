@@ -375,18 +375,36 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
 
       // Non-blocking closed-loop AI learning feedback (Positive Match)
       try {
-        const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
-        fetch(`${aiServiceUrl}/api/weights/feedback`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lostItemId: String(claim.itemId?._id || claim.itemId),
-            candidateItemId: String(claim.itemId?._id || claim.itemId),
-            feedbackType: "accepted_claim",
-          }),
-        }).catch((err) => {
-          console.warn("Non-blocking feedback sync advisory:", err.message);
-        });
+        const claimantKey = claim.claimantId?._id || claim.claimantId;
+        let lostReport = await ItemReport.findOne({
+          submitterId: claimantKey,
+          type: "lost",
+          category: item.category,
+        })
+          .select("_id")
+          .lean();
+        if (!lostReport) {
+          lostReport = await ItemReport.findOne({
+            submitterId: claimantKey,
+            type: "lost",
+          })
+            .select("_id")
+            .lean();
+        }
+        if (lostReport) {
+          const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
+          fetch(`${aiServiceUrl}/api/weights/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lostItemId: String(lostReport._id),
+              candidateItemId: String(item._id),
+              feedbackType: "accepted_claim",
+            }),
+          }).catch((err) => {
+            console.warn("Non-blocking feedback sync advisory:", err.message);
+          });
+        }
       } catch (err) {}
 
       // Update item status to 'claimed'
@@ -454,18 +472,36 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
 
       // Non-blocking closed-loop AI learning feedback (Negative Match)
       try {
-        const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
-        fetch(`${aiServiceUrl}/api/weights/feedback`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lostItemId: String(claim.itemId?._id || claim.itemId),
-            candidateItemId: String(claim.itemId?._id || claim.itemId),
-            feedbackType: "rejected_claim",
-          }),
-        }).catch((err) => {
-          console.warn("Non-blocking feedback sync advisory:", err.message);
-        });
+        const claimantKey = claim.claimantId?._id || claim.claimantId;
+        let lostReport = await ItemReport.findOne({
+          submitterId: claimantKey,
+          type: "lost",
+          category: item.category,
+        })
+          .select("_id")
+          .lean();
+        if (!lostReport) {
+          lostReport = await ItemReport.findOne({
+            submitterId: claimantKey,
+            type: "lost",
+          })
+            .select("_id")
+            .lean();
+        }
+        if (lostReport) {
+          const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
+          fetch(`${aiServiceUrl}/api/weights/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              lostItemId: String(lostReport._id),
+              candidateItemId: String(item._id),
+              feedbackType: "rejected_claim",
+            }),
+          }).catch((err) => {
+            console.warn("Non-blocking feedback sync advisory:", err.message);
+          });
+        }
       } catch (err) {}
 
       // Trigger Notification for Rejected Claimant

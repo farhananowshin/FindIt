@@ -7,6 +7,7 @@ const jwt = require("jsonwebtoken");
 const router = express.Router();
 const ItemReport = require("../models/ItemReport");
 const Notification = require("../models/Notification");
+const TokenBlacklist = require("../models/TokenBlacklist");
 const upload = require("../middleware/upload");
 const { escapeRegex, getJwtSecret } = require("../config/security");
 const { authenticateToken, requireRole, extractAuthToken } = require("../middleware/auth");
@@ -26,6 +27,8 @@ async function isRequestFromAdmin(req) {
   try {
     const token = extractAuthToken(req);
     if (!token) return false;
+    const isBlacklisted = await TokenBlacklist.exists({ token });
+    if (isBlacklisted) return false;
     const decoded = jwt.verify(token, getJwtSecret());
     const reqUser = await User.findById(decoded.id).select("role").lean();
     return reqUser?.role === "admin";

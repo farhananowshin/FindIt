@@ -685,16 +685,24 @@ export async function resetAIWeights(): Promise<{
 /**
  * Submit positive/negative match verification feedback for continuous learning.
  */
-export async function submitMatchFeedback(payload: {
-  lostItemId: string;
-  candidateItemId: string;
-  feedbackType: "confirmed_match" | "accepted_claim" | "rejected_claim" | "false_match";
-  reportedScore?: number;
-  notes?: string;
-}): Promise<{ success: boolean; message: string }> {
+export async function submitMatchFeedback(
+  payload: {
+    lostItemId: string;
+    candidateItemId: string;
+    feedbackType: "confirmed_match" | "accepted_claim" | "rejected_claim" | "false_match";
+    reportedScore?: number;
+    notes?: string;
+  },
+  token?: string | null
+): Promise<{ success: boolean; message: string }> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   const res = await fetch(`${API_BASE}/api/items/match-feedback`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
+    credentials: "include",
     body: JSON.stringify(payload),
   });
   const json = await res.json();
