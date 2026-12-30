@@ -103,6 +103,7 @@ export default function Navbar({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 w-full bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#DDD7CB]">
       <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
         {/* Brand Logo with Compass Icon + Sylhet Badge */}
@@ -393,6 +394,7 @@ export default function Navbar({
           )}
         </div>
       )}
+    </header>
 
       {!onOpenSearch && (
         <>
@@ -453,6 +455,6 @@ export default function Navbar({
           defaultTab={internalAuthTab}
         />
       )}
-    </header>
+    </>
   );
 }
