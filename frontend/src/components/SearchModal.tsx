@@ -11,7 +11,8 @@ import {
   Smartphone,
   FileText,
 } from "lucide-react";
-import { StoredItemReport, formatSylhetLocation } from "../types/item";
+import { StoredItemReport, formatSylhetLocation, canViewMatches } from "../types/item";
+import { useAuth } from "../context/AuthContext";
 import { resolveImageUrl } from "../services/api";
 import SafeItemImage from "./SafeItemImage";
 
@@ -32,6 +33,7 @@ export default function SearchModal({
   onClaimItem,
   onApplySearch,
 }: SearchModalProps) {
+  const { user } = useAuth();
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<"all" | "lost" | "found">("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -85,8 +87,12 @@ export default function SearchModal({
 
   const handleSelectItem = (item: StoredItemReport) => {
     const isLost = (item.type || item.reportType) === "lost";
-    if (isLost && onFindMatches) {
-      onFindMatches(item);
+    if (isLost) {
+      if (canViewMatches(user, item) && onFindMatches) {
+        onFindMatches(item);
+      } else {
+        onApplySearch?.(item.title || query, "lost", item.category || categoryFilter);
+      }
     } else if (!isLost && onClaimItem) {
       onClaimItem(item);
     } else {

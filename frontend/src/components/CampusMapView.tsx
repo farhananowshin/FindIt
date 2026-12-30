@@ -7,7 +7,9 @@ import {
   CAMPUS_LOCATIONS,
   resolveCampusLocation,
   formatItemCategory,
+  canViewMatches,
 } from "../types/item";
+import { useAuth } from "../context/AuthContext";
 import { resolveImageUrl } from "../services/api";
 import { attachStreetMapLayer } from "../lib/streetMapLayer";
 import { MapPin, Layers, Info } from "lucide-react";
@@ -26,6 +28,7 @@ export default function CampusMapView({
   onFindMatches,
   onClaimItem,
 }: CampusMapViewProps) {
+  const { user } = useAuth();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const markersLayerRef = useRef<LeafletLayerGroup | null>(null);
@@ -245,11 +248,24 @@ export default function CampusMapView({
         : "";
 
       const actionBtnHtml = isLost
-        ? `<button class="btn-find-matches" data-item-id="${item._id || item.id}" style="
-             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
-             background: #245B45; color: #FAF8F4; border: none;
-             font-weight: 600; font-size: 12px; cursor: pointer;
-           ">View Matches</button>`
+        ? canViewMatches(user, item)
+          ? `<button class="btn-find-matches" data-item-id="${item._id || item.id}" style="
+               width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+               background: #245B45; color: #FAF8F4; border: none;
+               font-weight: 600; font-size: 12px; cursor: pointer;
+             ">View Matches</button>`
+          : !user
+          ? `<a href="/login" style="
+               display: block; text-align: center; text-decoration: none;
+               width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+               background: #ECE8DE; color: #1E2420; border: 1px solid #DDD7CB;
+               font-weight: 600; font-size: 12px; box-sizing: border-box;
+             ">Sign in to View Matches</a>`
+          : `<div style="
+               text-align: center; width: 100%; padding: 8px 12px; margin-top: 8px;
+               border-radius: 8px; background: #ECE8DE; color: #545D57;
+               font-weight: 600; font-size: 12px; box-sizing: border-box;
+             ">Owner Only</div>`
         : `<button class="btn-claim-item" data-item-id="${item._id || item.id}" style="
              width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
              background: #245B45; color: #FAF8F4; border: none;
@@ -291,7 +307,7 @@ export default function CampusMapView({
         // ignore
       }
     }
-  }, [items, mapReady]);
+  }, [items, mapReady, user]);
 
   const handlePanToBuilding = (buildingId: string) => {
     setSelectedBuilding(buildingId);

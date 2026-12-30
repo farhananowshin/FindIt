@@ -24,7 +24,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
-import { StoredItemReport, formatSylhetLocation } from "../types/item";
+import { StoredItemReport, formatSylhetLocation, canViewMatches } from "../types/item";
 import { resolveImageUrl } from "../services/api";
 import SafeItemImage from "./SafeItemImage";
 import ScrollReveal from "./ScrollReveal";
@@ -420,14 +420,11 @@ export default function RecentItemsList({
                 .filter(Boolean)
                 .join(" · ");
 
-              const canViewMatches =
-                Boolean(user) &&
-                (user?.role === "admin" ||
-                  (Boolean(item.submitterId) && String(item.submitterId) === String(user?._id)));
+              const allowedMatches = canViewMatches(user, item);
 
               const handlePrimaryAction = () => {
                 if (isLost) {
-                  if (canViewMatches && onFindMatches) {
+                  if (allowedMatches && onFindMatches) {
                     onFindMatches(item);
                   }
                 } else if (!isLost && item.status !== "claimed" && onClaimItem) {
@@ -506,7 +503,7 @@ export default function RecentItemsList({
 
                   <footer className="px-4 pb-4 pt-2.5 border-t border-[#DDD7CB] flex items-center justify-between gap-2">
                     {isLost ? (
-                      canViewMatches ? (
+                      allowedMatches ? (
                         <button
                           type="button"
                           onClick={(e) => {

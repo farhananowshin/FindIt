@@ -14,7 +14,9 @@ import {
   CAMPUS_LOCATIONS,
   resolveCampusLocation,
   formatItemCategory,
+  canViewMatches,
 } from "../../types/item";
+import { useAuth } from "../../context/AuthContext";
 import { resolveImageUrl } from "../../services/api";
 import { attachStreetMapLayer } from "../../lib/streetMapLayer";
 
@@ -37,6 +39,7 @@ export default function MapCanvas({
   selectedZone = "all",
   onSelectZone,
 }: MapCanvasProps) {
+  const { user } = useAuth();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
   const markersLayerRef = useRef<LeafletLayerGroup | null>(null);
@@ -314,12 +317,26 @@ export default function MapCanvas({
         : "";
 
       const actionBtnHtml = isLost
-        ? `<button class="btn-map-matches" data-item-id="${item._id || item.id}" style="
-             display: flex; align-items: center; justify-content: center;
-             width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
-             background: #245B45; color: #FAF8F4; border: none;
-             font-weight: 600; font-size: 12px; cursor: pointer;
-           ">View Matches</button>`
+        ? canViewMatches(user, item)
+          ? `<button class="btn-map-matches" data-item-id="${item._id || item.id}" style="
+               display: flex; align-items: center; justify-content: center;
+               width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+               background: #245B45; color: #FAF8F4; border: none;
+               font-weight: 600; font-size: 12px; cursor: pointer;
+             ">View Matches</button>`
+          : !user
+          ? `<a href="/login" style="
+               display: flex; align-items: center; justify-content: center; text-decoration: none;
+               width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+               background: #ECE8DE; color: #1E2420; border: 1px solid #DDD7CB;
+               font-weight: 600; font-size: 12px; box-sizing: border-box;
+             ">Sign in to View Matches</a>`
+          : `<div style="
+               display: flex; align-items: center; justify-content: center;
+               width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
+               background: #ECE8DE; color: #545D57;
+               font-weight: 600; font-size: 12px; box-sizing: border-box;
+             ">Owner Only</div>`
         : `<button class="btn-map-claim" data-item-id="${item._id || item.id}" style="
              display: flex; align-items: center; justify-content: center;
              width: 100%; padding: 8px 12px; margin-top: 8px; border-radius: 8px;
@@ -371,7 +388,7 @@ export default function MapCanvas({
         // ignore
       }
     }
-  }, [items, mapReady]);
+  }, [items, mapReady, user]);
 
   useEffect(() => {
     if (flyToTimerRef.current) {

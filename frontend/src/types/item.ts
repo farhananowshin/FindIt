@@ -343,3 +343,17 @@ export interface NotificationsResponse {
   data: NotificationItem[];
 }
 
+/**
+ * Authorization helper matching the backend GET /api/items/:id/matches rule:
+ * only the report owner or an administrator may trigger/view matches.
+ */
+export const canViewMatches = (
+  user: UserProfile | null | undefined,
+  item: StoredItemReport
+): boolean =>
+  Boolean(
+    user &&
+      (user.role === "admin" ||
+        (Boolean(item.submitterId) && String(item.submitterId) === String(user._id)))
+  );
+

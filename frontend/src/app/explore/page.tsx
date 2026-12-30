@@ -9,7 +9,8 @@ import ClaimModal from "../../components/ClaimModal";
 import AuthModal from "../../components/AuthModal";
 import WeightsModal from "../../components/WeightsModal";
 import { SAMPLE_CAMPUS_ITEMS } from "../../data/sampleItems";
-import { StoredItemReport, CAMPUS_LOCATIONS, formatSylhetLocation } from "../../types/item";
+import { StoredItemReport, CAMPUS_LOCATIONS, formatSylhetLocation, canViewMatches } from "../../types/item";
+import { useAuth } from "../../context/AuthContext";
 import { fetchItems, resolveImageUrl } from "../../services/api";
 import SafeItemImage from "../../components/SafeItemImage";
 import {
@@ -36,6 +37,7 @@ const CATEGORIES = [
 ];
 
 export default function ExplorePage() {
+  const { user } = useAuth();
   const [items, setItems] = useState<StoredItemReport[]>(SAMPLE_CAMPUS_ITEMS);
 
   // Filters
@@ -499,14 +501,28 @@ export default function ExplorePage() {
 
                       <footer className="px-4 pb-4 pt-2.5 border-t border-[#DDD7CB]">
                         {isLost ? (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedLostItem(item)}
-                            className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#245B45] text-[#F5F2EB] font-label text-[13px] font-medium hover:bg-[#1E2420] transition-colors duration-150 cursor-pointer"
-                          >
-                            <Search className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Check Matching Items</span>
-                          </button>
+                          canViewMatches(user, item) ? (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedLostItem(item)}
+                              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#FAF8F4] text-[#245B45] border border-[#245B45]/50 hover:bg-[#E2F0E4]/60 hover:border-[#245B45] font-label text-[13px] font-medium transition-colors duration-150 cursor-pointer"
+                            >
+                              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>View Matches</span>
+                            </button>
+                          ) : !user ? (
+                            <Link
+                              href="/login"
+                              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#FAF8F4] text-[#3F4742] border border-[#DDD7CB] hover:bg-[#ECE8DE] hover:text-[#1E2420] font-label text-[13px] font-medium transition-colors duration-150"
+                            >
+                              <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Sign in to View Matches</span>
+                            </Link>
+                          ) : (
+                            <div className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#ECE8DE] text-[#545D57] border border-[#DDD7CB] font-label text-[13px] font-medium">
+                              <span>Owner Only</span>
+                            </div>
+                          )
                         ) : item.status === "claimed" ? (
                           <div className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-[#ECE8DE] text-[#3F4742] border border-[#DDD7CB] font-label text-[13px] font-medium">
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#245B45]" />
