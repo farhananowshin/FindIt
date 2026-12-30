@@ -12,7 +12,7 @@ FindIt is an intelligent, privacy-first, explainable lost-and-found matching pla
 
 ```
   ┌───────────────────────┐
-  │ Next.js 16 Frontend   │ (TypeScript, Tailwind, Linear/Vercel Dark UI, Leaflet Maps)
+  │ Next.js 16 Frontend   │ (TypeScript, Tailwind, Warm Ivory Editorial UI, Live Satellite Map)
   └──────────┬────────────┘
              │ multipart/form-data (Images, GPS/Zone, Metadata)
              ▼
@@ -115,6 +115,7 @@ GROQ_API_KEY=your_optional_groq_api_key
 
 # Frontend (.env.local)
 NEXT_PUBLIC_API_URL=http://localhost:5000
+BACKEND_TARGET_URL=http://localhost:5000
 
 # AI Service (.env)
 PORT=8001
