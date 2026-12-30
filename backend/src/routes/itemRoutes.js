@@ -875,30 +875,12 @@ async function computeFallbackMatches(lostItem, topK = 5, customWeights = null) 
 /**
  * @route   GET /api/items/:id/matches
  * @desc    Proxy matching request to the FastAPI AI service (OpenCLIP + S-BERT) with in-memory TTL caching
- * @access  Public
+ * @access  Private (Report Owner or Admin)
  */
-router.get("/:id/matches", async (req, res) => {
+router.get("/:id/matches", authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
     const topK = req.query.topK ? parseInt(req.query.topK, 10) : 5;
-
-    // Optional dynamic custom weights (restricted to verified administrators)
-    let customWeights = null;
-    if (req.query.weights && (await isRequestFromAdmin(req))) {
-      try {
-        customWeights = typeof req.query.weights === "string" ? JSON.parse(req.query.weights) : req.query.weights;
-      } catch (wErr) {
-        console.warn("Could not parse query weights JSON, falling back to server default:", wErr.message);
-      }
-    }
-
-    // Check short-term in-memory cache
-    const cacheKey = `${id}_${topK}_${customWeights ? JSON.stringify(customWeights) : "default"}`;
-    const cachedResponse = getCachedMatches(cacheKey);
-    if (cachedResponse) {
-      res.setHeader("X-Cache", "HIT");
-      return res.status(200).json(cachedResponse);
-    }
 
     // Validate MongoDB ObjectId format
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -922,6 +904,32 @@ router.get("/:id/matches", async (req, res) => {
         success: false,
         message: `Item "${id}" is of type "${item.type}". AI matching is initiated from Lost item reports.`,
       });
+    }
+
+    // Enforce ownership or admin access before reading cache or triggering AI/notifications
+    if (req.user.role !== "admin" && String(item.submitterId) !== String(req.user._id)) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed to view matches for this report.",
+      });
+    }
+
+    // Optional dynamic custom weights (restricted to verified administrators)
+    let customWeights = null;
+    if (req.query.weights && req.user.role === "admin") {
+      try {
+        customWeights = typeof req.query.weights === "string" ? JSON.parse(req.query.weights) : req.query.weights;
+      } catch (wErr) {
+        console.warn("Could not parse query weights JSON, falling back to server default:", wErr.message);
+      }
+    }
+
+    // Check short-term in-memory cache ONLY after authorization passes
+    const cacheKey = `${id}_${topK}_${customWeights ? JSON.stringify(customWeights) : "default"}`;
+    const cachedResponse = getCachedMatches(cacheKey);
+    if (cachedResponse) {
+      res.setHeader("X-Cache", "HIT");
+      return res.status(200).json(cachedResponse);
     }
 
     // Call FastAPI AI service

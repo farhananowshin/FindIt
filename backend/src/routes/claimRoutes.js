@@ -376,21 +376,13 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
       // Non-blocking closed-loop AI learning feedback (Positive Match)
       try {
         const claimantKey = claim.claimantId?._id || claim.claimantId;
-        let lostReport = await ItemReport.findOne({
+        const lostReport = await ItemReport.findOne({
           submitterId: claimantKey,
           type: "lost",
           category: item.category,
         })
           .select("_id")
           .lean();
-        if (!lostReport) {
-          lostReport = await ItemReport.findOne({
-            submitterId: claimantKey,
-            type: "lost",
-          })
-            .select("_id")
-            .lean();
-        }
         if (lostReport) {
           const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
           fetch(`${aiServiceUrl}/api/weights/feedback`, {
@@ -473,21 +465,13 @@ router.patch("/:id/status", authenticateToken, requireRole(["admin"]), async (re
       // Non-blocking closed-loop AI learning feedback (Negative Match)
       try {
         const claimantKey = claim.claimantId?._id || claim.claimantId;
-        let lostReport = await ItemReport.findOne({
+        const lostReport = await ItemReport.findOne({
           submitterId: claimantKey,
           type: "lost",
           category: item.category,
         })
           .select("_id")
           .lean();
-        if (!lostReport) {
-          lostReport = await ItemReport.findOne({
-            submitterId: claimantKey,
-            type: "lost",
-          })
-            .select("_id")
-            .lean();
-        }
         if (lostReport) {
           const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8001";
           fetch(`${aiServiceUrl}/api/weights/feedback`, {
