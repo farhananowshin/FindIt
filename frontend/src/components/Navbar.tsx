@@ -46,6 +46,10 @@ export default function Navbar({
   const [searchClaimItem, setSearchClaimItem] = useState<StoredItemReport | null>(null);
   const [signedOutToast, setSignedOutToast] = useState(false);
 
+  const { user, isLoading: authLoading, logout } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     try {
@@ -62,10 +66,6 @@ export default function Navbar({
       // Ignore storage errors
     }
   }, [pathname, user]);
-
-  const { user, isLoading: authLoading, logout } = useAuth();
-  const pathname = usePathname();
-  const router = useRouter();
 
   const handleSignOut = async () => {
     setMobileMenuOpen(false);
