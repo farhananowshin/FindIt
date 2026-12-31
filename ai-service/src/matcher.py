@@ -207,13 +207,14 @@ def extract_shared_cues(
         "is", "it", "my", "this", "that", "lost", "found", "near", "from", "has", "have", "some", "was"
     }
 
-    def get_keywords(item: Dict[str, Any]):
-        text = f"{item.get('title', '')} {item.get('description', '')} {item.get('brand', '')} {item.get('uniqueMarks', '')}".lower()
+    def get_keywords(item: Dict[str, Any], include_unique: bool = True):
+        unique_part = item.get("uniqueMarks", "") if include_unique else ""
+        text = f"{item.get('title', '')} {item.get('description', '')} {item.get('brand', '')} {unique_part}".lower()
         words = re.findall(r"\b[a-z0-9_-]{3,}\b", text)
         return set(w for w in words if w not in stop_words)
 
-    kw_lost = get_keywords(lost_item)
-    kw_found = get_keywords(found_item)
+    kw_lost = get_keywords(lost_item, include_unique=True)
+    kw_found = get_keywords(found_item, include_unique=False)
     shared_keywords = sorted(list(kw_lost.intersection(kw_found)))
 
     # Textual cues

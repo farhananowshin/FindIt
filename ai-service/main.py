@@ -54,6 +54,13 @@ async def lifespan(app: FastAPI):
 
     yield
 
+
+def verify_ai_secret_header(request_secret: str | None) -> bool:
+    expected = (os.getenv("AI_SERVICE_SECRET") or "").strip()
+    if not expected:
+        return True
+    return request_secret == expected
+
     logger.info("Shutting down FindIt AI Service...")
 
 app = FastAPI(

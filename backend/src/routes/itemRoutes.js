@@ -718,7 +718,7 @@ async function computeFallbackMatches(lostItem, topK = 5, customWeights = null) 
     const visual = cosineSimilarityVec(lostItem.imageEmbedding, cand.imageEmbedding);
 
     const candTokens = tokenizeText(
-      `${cand.title || ""} ${cand.description || ""} ${cand.brand || ""} ${cand.uniqueMarks || ""}`
+      `${cand.title || ""} ${cand.description || ""} ${cand.brand || ""}`
     );
     const sharedKeywords = [...lostTokens].filter((t) => candTokens.has(t)).sort();
     let textual = cosineSimilarityVec(lostItem.textEmbedding, cand.textEmbedding);

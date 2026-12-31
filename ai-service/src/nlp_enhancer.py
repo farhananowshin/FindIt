@@ -94,7 +94,11 @@ def enrich_multilingual_text(text: str) -> str:
     discovered_concepts = set()
 
     for pattern, concepts in BENGALI_CONCEPT_MAP.items():
-        if re.search(pattern, lower_text, re.IGNORECASE):
+        # Enforce word boundaries on Latin/ASCII patterns to prevent substring false positives
+        bounded_pattern = (
+            rf"\b(?:{pattern})\b" if pattern.isascii() else pattern
+        )
+        if re.search(bounded_pattern, lower_text, re.IGNORECASE):
             for c in concepts.split():
                 discovered_concepts.add(c)
 
