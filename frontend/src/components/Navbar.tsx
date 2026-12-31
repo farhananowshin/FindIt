@@ -10,6 +10,7 @@ import {
   LogOut,
   User as UserIcon,
   ShieldCheck,
+  CheckCircle2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
@@ -43,6 +44,24 @@ export default function Navbar({
   const [internalAuthTab, setInternalAuthTab] = useState<"login" | "register">("login");
   const [searchMatchItem, setSearchMatchItem] = useState<StoredItemReport | null>(null);
   const [searchClaimItem, setSearchClaimItem] = useState<StoredItemReport | null>(null);
+  const [signedOutToast, setSignedOutToast] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (sessionStorage.getItem("findit_signed_out_toast") === "1") {
+        sessionStorage.removeItem("findit_signed_out_toast");
+        const showTimer = window.setTimeout(() => setSignedOutToast(true), 0);
+        const hideTimer = window.setTimeout(() => setSignedOutToast(false), 3500);
+        return () => {
+          window.clearTimeout(showTimer);
+          window.clearTimeout(hideTimer);
+        };
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, [pathname, user]);
 
   const { user, isLoading: authLoading, logout } = useAuth();
   const pathname = usePathname();
@@ -454,6 +473,25 @@ export default function Navbar({
           onClose={() => setInternalAuthOpen(false)}
           defaultTab={internalAuthTab}
         />
+      )}
+
+      {signedOutToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#245B45]/30 shadow-lg text-[13px] font-medium text-[#0B2B1D] animate-slide-up"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#245B45] shrink-0" aria-hidden="true" />
+          <span>You&apos;ve been signed out.</span>
+          <button
+            type="button"
+            onClick={() => setSignedOutToast(false)}
+            aria-label="Dismiss notification"
+            className="ml-1 text-[#545D57] hover:text-[#1E2420] cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </div>
       )}
     </>
   );

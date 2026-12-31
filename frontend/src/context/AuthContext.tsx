@@ -275,6 +275,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (reason === "expired") {
           router.replace("/login?reason=expired");
         } else {
+          try {
+            sessionStorage.setItem("findit_signed_out_toast", "1");
+          } catch {
+            // Ignore storage errors
+          }
           router.replace("/");
         }
       }
