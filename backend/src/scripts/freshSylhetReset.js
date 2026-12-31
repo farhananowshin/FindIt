@@ -52,7 +52,10 @@ async function runFreshSylhetReset() {
   // 2. Seed Verified Users & Admin Account
   console.log("👤 [2/5] Seeding Verified Admin & Campus Users...");
   // User model pre-save hook handles bcrypt hashing automatically
-  const defaultPassword = process.env.ADMIN_PASSWORD || "AdminSecure2026!";
+  const defaultPassword = process.env.ADMIN_PASSWORD;
+  if (!defaultPassword) {
+    throw new Error("ADMIN_PASSWORD environment variable is required.");
+  }
   const studentPassword = "Student2026!";
 
   const admin = await User.create({

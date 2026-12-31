@@ -22,6 +22,10 @@ interface CampusMapViewProps {
 
 const SYLHET_METRO_CENTER: [number, number] = [24.8949, 91.8687];
 const emptySubscribe = () => () => {};
+const esc = (s: unknown): string =>
+  String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!)
+  );
 
 export default function CampusMapView({
   items,
@@ -243,7 +247,7 @@ export default function CampusMapView({
 
       const imageHtml = imageUrl
         ? `<div style="width: 100%; height: 105px; overflow: hidden; border-radius: 10px; margin-bottom: 8px; background: #ECE8DE; border: 1px solid #DDD7CB;">
-             <img src="${imageUrl}" alt="${item.title}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
+             <img src="${esc(imageUrl)}" alt="${esc(item.title)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'" />
            </div>`
         : "";
 
@@ -285,11 +289,11 @@ export default function CampusMapView({
             <span style="font-size: 10px; color: #3F4742; font-weight: 500;">${formatItemCategory(item.category)}</span>
           </div>
           <h4 style="font-size: 14px; font-weight: 600; color: #1E2420; margin: 4px 0; line-height: 1.35;">
-            ${item.title.replace(/^(Found|Lost)\s*[:-]?\s*/i, "").trim()}
+            ${esc(item.title.replace(/^(Found|Lost)\s*[:-]?\s*/i, "").trim())}
           </h4>
           <div style="font-size: 11px; color: #3F4742; border-top: 1px solid #DDD7CB; padding-top: 6px; margin-top: 6px; line-height: 1.4;">
-            <b style="color: #1E2420;">${campusLoc.name.split(" (")[0]}</b>
-            ${specificSpot ? `<br/><span style="color: #545D57;">${specificSpot}</span>` : ""}
+            <b style="color: #1E2420;">${esc(campusLoc.name.split(" (")[0])}</b>
+            ${specificSpot ? `<br/><span style="color: #545D57;">${esc(specificSpot)}</span>` : ""}
           </div>
           ${actionBtnHtml}
         </div>

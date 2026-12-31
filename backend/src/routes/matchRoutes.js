@@ -55,6 +55,12 @@ router.post("/", authenticateToken, async (req, res) => {
         message: 'Item type must be "lost" for matching',
       });
     }
+    if (req.user.role !== "admin" && String(item.submitterId) !== String(req.user._id)) {
+      return res.status(403).json({
+        success: false,
+        message: "Not allowed to run matching for this report.",
+      });
+    }
 
     // ---- Build request to AI service --------------------------------------
     const aiBase = process.env.AI_SERVICE_URL || "http://127.0.0.1:8001";

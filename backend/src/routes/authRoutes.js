@@ -328,7 +328,14 @@ router.post("/google", googleAuthLimiter, async (req, res) => {
         });
       }
 
-      if (!tokenInfo || (!tokenInfo.email_verified && tokenInfo.email_verified !== "true")) {
+      if (!tokenInfo || tokenInfo.aud !== googleClientId.trim()) {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid token audience.",
+        });
+      }
+
+      if (!tokenInfo.email_verified && tokenInfo.email_verified !== "true") {
         return res.status(401).json({
           success: false,
           message: "Google email address is not verified by Google.",

@@ -66,7 +66,10 @@ async function cleanAndOrganizeDatabase() {
   // 3. Ensure Admin account is seeded and healthy
   console.log("\n🔹 [3/4] Ensuring Verified Admin Account exists...");
   const adminEmail = process.env.ADMIN_EMAIL || "admin@campus.edu";
-  const adminPassword = process.env.ADMIN_PASSWORD || "AdminSecure2026!";
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminPassword) {
+    throw new Error("ADMIN_PASSWORD environment variable is required.");
+  }
   const adminName = process.env.ADMIN_NAME || "Campus Security Admin";
 
   let adminUser = await User.findOne({ email: adminEmail });
