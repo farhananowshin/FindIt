@@ -272,9 +272,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoggingOutRef.current = false;
 
       if (redirect) {
-        const loginUrl =
-          reason === "expired" ? "/login?reason=expired" : "/login?loggedOut=1";
-        router.replace(loginUrl);
+        if (reason === "expired") {
+          router.replace("/login?reason=expired");
+        } else {
+          router.replace("/");
+        }
       }
     },
     [token, router]
