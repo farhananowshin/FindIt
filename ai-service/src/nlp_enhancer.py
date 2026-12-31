@@ -27,7 +27,7 @@ BENGALI_CONCEPT_MAP = {
     r'(ক্যালকুলেটর|হিসাবের\s*যন্ত্র|calculator|kelkuletor)': 'scientific calculator engineering calculator casio',
     r'(আইডি\s*কার্ড|পরিচয়পত্র|স্টুডেন্ট\s*কার্ড|id\s*card|student\s*card)': 'student identification card badge lanyard credentials',
     r'(হেডফোন|ইয়ারবাড|ইয়ারফোন|হেডসেট|headphone|earbuds|airpods)': 'wireless bluetooth earbuds headphones earphones audio',
-    r'(বই|খাতা|নোটবই|নোট|textbook|boi|khata|not)': 'textbook reference book notebook paper study notes',
+    r'(বই|খাতা|নোটবই|নোট|textbook|boi|khata|note|notes)': 'textbook reference book notebook paper study notes',
     r'(চশমা|রোদ\s*চশমা|choshma|chasma|sunglass)': 'eyeglasses spectacle frames sunglasses vision glasses',
     
     # Colors
@@ -94,10 +94,13 @@ def enrich_multilingual_text(text: str) -> str:
     discovered_concepts = set()
 
     for pattern, concepts in BENGALI_CONCEPT_MAP.items():
-        # Enforce word boundaries on Latin/ASCII patterns to prevent substring false positives
-        bounded_pattern = (
-            rf"\b(?:{pattern})\b" if pattern.isascii() else pattern
-        )
+        # Strip outer capturing group if present so every alternative gets word boundaries
+        inner = pattern[1:-1] if pattern.startswith("(") and pattern.endswith(")") else pattern
+        parts = [
+            rf"\b(?:{part})\b" if part.isascii() else part
+            for part in inner.split("|")
+        ]
+        bounded_pattern = "(?:" + "|".join(parts) + ")"
         if re.search(bounded_pattern, lower_text, re.IGNORECASE):
             for c in concepts.split():
                 discovered_concepts.add(c)
