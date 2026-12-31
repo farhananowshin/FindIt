@@ -503,30 +503,17 @@ export default function AuthModal({ isOpen, onClose, defaultTab = "login" }: Aut
 
           <div className="pt-4 mt-5 border-t border-[#DDD7CB]">
             <p className="text-[12px] text-[#545D57] mb-2">Quick demo login</p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  resetAlerts();
-                  setEmail("admin@campus.edu");
-                  setPassword("AdminSecure2026!");
-                }}
-                className="h-9 px-3 rounded-lg bg-[#F3F0EA] hover:bg-[#ECE8DE] border border-[#DDD7CB] text-[13px] font-medium text-[#1E2420] transition cursor-pointer"
-              >
-                Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  resetAlerts();
-                  setEmail("tanvir.syl@gmail.com");
-                  setPassword("Student2026!");
-                }}
-                className="h-9 px-3 rounded-lg bg-[#F3F0EA] hover:bg-[#ECE8DE] border border-[#DDD7CB] text-[13px] font-medium text-[#1E2420] transition cursor-pointer"
-              >
-                Member
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetAlerts();
+                setEmail("tanvir.syl@gmail.com");
+                setPassword("Student2026!");
+              }}
+              className="w-full h-9 px-3 rounded-lg bg-[#F3F0EA] hover:bg-[#ECE8DE] border border-[#DDD7CB] text-[13px] font-medium text-[#1E2420] transition cursor-pointer"
+            >
+              Student Demo Account
+            </button>
           </div>
         </div>
 
